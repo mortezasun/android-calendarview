@@ -115,7 +115,7 @@ internal fun SampleHomeScreen(
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
                     Text(
-                        text = "KMP 3.1.0-beta · Compose Multiplatform",
+                        text = "KMP 3.1.0 · Compose Multiplatform",
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )

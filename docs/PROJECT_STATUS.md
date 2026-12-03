@@ -1,8 +1,25 @@
 # Project status
 
-Last updated: 2026-11-24 (UTC)
-Version: `3.1.0-beta` pre-release preparation (latest tagged release: `3.0.0` at `a0c686e`; `master`/`kmp` base `a116b81`)
-Branches: `master` and `kmp` synced at `c8b1287` (following `e5e7c73`); `3.1.0-beta` tag and GitHub Pre-Release await manual debug APK verification and explicit release approval.
+Last updated: 2026-12-03 (UTC)
+Version: `3.1.0` release preparation (latest tagged release: `3.0.0` at `a0c686e`; `master`/`kmp` base `a116b81`)
+Branches: `kmp` updated to `3.1.0` on stable `Kotlin 2.5.0`, `Compose Multiplatform 1.13.0`, `AGP 9.5.3`, `Compose BOM 2026.12.00`, and `Gradle 9.9.3`; `3.1.0` release tag awaits full CI verification and explicit release approval.
+
+## Stable Kotlin 2.5.0, library update & `3.1.0` version prep (`kmp`, 2026-12-03)
+
+- **Updated versions:** `kotlin` `2.5.0-RC` -> `2.5.0`, `compose-multiplatform` & `compose-material3`
+  `1.13.0-beta02` -> `1.13.0`, `agp` `9.5.1` -> `9.5.3`, `composeBom` `2026.09.00` -> `2026.12.00`,
+  and Gradle wrapper `9.9.1` -> `9.9.3` (also aligned `tools/consumer-check`). All other catalog
+  dependencies (`coreKtx 1.19.1`, `activityCompose 1.13.0`, `window 1.5.1`, `dokka 2.3.0`,
+  `kotlinx-benchmark 0.5.0`, `junit 4.13.2`, `androidx-junit 1.3.0`, `espressoCore 3.7.0`) were
+  already at their latest stable versions.
+- **Verification:** `scripts/check-commonmain-purity.sh`, `scripts/test_*.py` (12 tests), and
+  `tools/chinese-calendar/test_*.py` (7 tests) passed locally. **Not run / blocked:** all Gradle
+  compilation, test, lint, API/KLIB guard, and publication tasks could not resolve plugins/artifacts
+  on this VM because Maven Central (`repo.maven.apache.org` / `repo1.maven.org`) returned HTTP `429
+  Too Many Requests` (starting at `foojay-resolver-convention` in `settings.gradle.kts`). Note that
+  GitHub Actions runs `45911807747` (`Android publishing verification`) and `45911807518` (`Android
+  tablet verification`) on `244cfd5` hit the same transient `foojay-resolver-convention` resolution
+  error. Full Gradle + CI verification is required after pushing or from an unthrottled network.
 
 ## First-day-of-week unification & KMP sample configurability (`kmp`, 2026-11-24)
 

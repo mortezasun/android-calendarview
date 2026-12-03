@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased (`3.1.0-beta` pre-release preparation; tag pending CI and device verification)
+## Unreleased (`3.1.0` release preparation; tag pending CI and verification)
 
-Post-`3.0.0` tooling (`a116b81`) plus preparation for **`3.1.0-beta`** on **Kotlin `2.5.0-RC`**,
-**Compose Multiplatform `1.13.0-beta02`**, Android SDK Platform `37.1`, and full multiplatform target
-expansion; tag `3.1.0-beta` awaits CI and manual debug-APK verification before release.
+Post-`3.0.0` tooling (`a116b81`) plus preparation for **`3.1.0`** on **Kotlin `2.5.0`**,
+**Compose Multiplatform `1.13.0`**, **AGP `9.5.3`**, **Compose BOM `2026.12.00`**, **Gradle `9.9.3`**,
+Android SDK Platform `37.1`, and full multiplatform target expansion; release tagging awaits CI and
+manual verification.
 
 ### Added
 

@@ -17,11 +17,11 @@ plugins {
     `maven-publish`
 }
 
-// Compose Multiplatform 1.13.0-beta02 still leaves `outputDirectory` unconfigured for the resource
-// copy task of KMP device-test compilations. The instrumentation tests do not use Compose resources,
-// so the task is disabled instead of failing every `compileAndroidDeviceTest` run.
+// Compose Multiplatform 1.13.0 (previously 1.13.0-beta02) leaves `outputDirectory` unconfigured
+// for the resource copy task of KMP device-test compilations. The instrumentation tests do not use
+// Compose resources, so the task is disabled instead of failing `compileAndroidDeviceTest`.
 
-// The five modules below declare `internal expect object` platform adapters. Kotlin 2.5.0-RC still
+// The five modules below declare `internal expect object` platform adapters. Kotlin 2.5.0 still
 // reports expect/actual classes as a Beta feature and recommends -Xexpect-actual-classes on both
 // the expect and the actual declaration. The opt-in is scoped to those modules instead of every
 // KMP module so that a new expect/actual class elsewhere keeps reporting the warning.
@@ -93,7 +93,7 @@ dependencies {
 // projects as com.github.USER.REPO:MODULE:VERSION.
 allprojects {
     group = "com.github.mortezasun.android-calendarview"
-    version = "3.1.0-beta"
+    version = "3.1.0"
 
     // Required by Maven Central for every published artifact. Signing, credentials and
     // namespace verification remain release-operator responsibilities.

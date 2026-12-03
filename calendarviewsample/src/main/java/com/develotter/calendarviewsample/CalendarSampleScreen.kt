@@ -146,7 +146,7 @@ internal fun CalendarSample(onHeatmap: () -> Unit) {
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Text(
-                                            text = "KMP 3.1.0-beta · All calendar modules",
+                                            text = "KMP 3.1.0 · All calendar modules",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,

@@ -1,34 +1,34 @@
-# Kotlin 2.5.0 upgrade plan and RC validation
+# Kotlin 2.5.0 upgrade plan and validation
 
-Status: active **`3.1.0-beta` pre-release preparation** (`Kotlin 2.5.0-RC` and Compose
-Multiplatform `1.13.0-beta02`, compiled against Android SDK Platform `37.1`, Gradle `9.9.1`, AGP
-`9.5.1`). The experimental `.kar` `KOTLIN_ARCHIVE` publication format remains disabled. The
-`3.1.0-beta` version is configured for CI and manual APK verification; the `3.1.0-beta` release tag
-is pending test confirmation, and stable releases await final Kotlin `2.5.0` / Compose Multiplatform
-`1.13.0`.
+Status: **`3.1.0` release preparation** updated to stable **Kotlin `2.5.0`**, **Compose
+Multiplatform `1.13.0`** (including `compose-material3` `1.13.0`), **AGP `9.5.3`**, **Compose BOM
+`2026.12.00`**, and **Gradle `9.9.3`** against Android SDK Platform `37.1`. The experimental `.kar`
+`KOTLIN_ARCHIVE` publication format remains disabled. Full Gradle/CI verification against the final
+stable `2.5.0` / `1.13.0` artifacts is pending (blocked locally on 2026-12-03 by Maven Central
+HTTP 429 rate-limiting on the VM).
 
 Notice the tagged `3.0.0` release on GitHub used Kotlin `2.4.21` and Compose Multiplatform `1.12.2`;
-this document tracks the uncommitted Kotlin `2.5.0-RC` upgrade and cross-target expansion ahead of
-eventual Kotlin `2.5.0` stable adoption.
+this document tracks the Kotlin `2.5.0` upgrade and cross-target expansion ahead of `3.1.0`.
 
 Official references:
 
 - [Kotlin release process and upcoming releases](https://kotlinlang.org/docs/releases.html)
-- [What's new in Kotlin 2.5.0-RC](https://kotlinlang.org/docs/whatsnew-eap.html)
+- [What's new in Kotlin 2.5.0](https://kotlinlang.org/docs/whatsnew25.html)
 - [Gradle compatibility matrix](https://docs.gradle.org/current/userguide/compatibility.html)
 - [Compose Multiplatform releases](https://github.com/JetBrains/compose-multiplatform/releases)
 
-## Current RC baseline (uncommitted)
+## Current baseline
 
 Read these values from the repository before changing anything:
 
 | Item | Current value | Source |
 |---|---|---|
-| Kotlin | `2.5.0-RC` (tagged `3.0.0` used `2.4.21`) | `gradle/libs.versions.toml` |
-| Compose Multiplatform | `1.13.0-beta02` (tagged `3.0.0` used `1.12.2`) | `gradle/libs.versions.toml` |
-| Compose Material 3 | `1.13.0-beta02` | `gradle/libs.versions.toml` |
-| Gradle wrapper | `9.9.1` | `gradle/wrapper/gradle-wrapper.properties` |
-| Android Gradle Plugin | `9.5.1` (`compileSdk` `37.1` via `platforms;android-37.1`) | `gradle/libs.versions.toml` |
+| Kotlin | `2.5.0` (tagged `3.0.0` used `2.4.21`) | `gradle/libs.versions.toml` |
+| Compose Multiplatform | `1.13.0` (tagged `3.0.0` used `1.12.2`) | `gradle/libs.versions.toml` |
+| Compose Material 3 | `1.13.0` | `gradle/libs.versions.toml` |
+| Compose BOM (Android) | `2026.12.00` | `gradle/libs.versions.toml` |
+| Gradle wrapper | `9.9.3` | `gradle/wrapper/gradle-wrapper.properties` |
+| Android Gradle Plugin | `9.5.3` (`compileSdk` `37.1` via `platforms;android-37.1`) | `gradle/libs.versions.toml` |
 | Kotlin/JVM target | `17` | module build files and CI |
 | CI JDK | `17` | `.github/workflows/*.yml` |
 | Local verification JDK | `17.0.21` (OpenJDK 17) | [SETUP.md](SETUP.md) |

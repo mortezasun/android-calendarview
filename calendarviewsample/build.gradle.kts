@@ -17,7 +17,7 @@ extensions.configure<ApplicationExtension> {
         minSdk = 27
         targetSdk = 37
         versionCode = 30100
-        versionName = "3.1.0-beta"
+        versionName = "3.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

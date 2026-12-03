@@ -50,8 +50,8 @@ is not part of your task and never reset, stash or overwrite it without explicit
   JS/Wasm browser/Node formatters.
 - Public API lives in `com.develotter.calendarview.*`; calendar-specific types live in
   `com.develotter.calendarview.calendars.*`.
-- Toolchain: Kotlin `2.5.0-RC`, Compose Multiplatform `1.13.0-beta02`, AGP `9.5.1`, Gradle `9.9.1`,
-  Compose BOM `2026.09.00`, `compileSdk 37.1` (`platforms;android-37.1`), `minSdk` 27, Java 17.
+- Toolchain: Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`,
+  Compose BOM `2026.12.00`, `compileSdk 37.1` (`platforms;android-37.1`), `minSdk` 27, Java 17.
 - UI is **100% Jetpack Compose**. There are no XML layouts, no ViewBinding, no custom view
   measurement, no ViewModel/Flow, no DI framework, no network and no persistence layer.
 

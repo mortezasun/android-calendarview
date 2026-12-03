@@ -10,17 +10,17 @@ recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| JDK | 17 | Minimum and default for AGP 9.5 and Kotlin `2.5.0-RC` compiler; local & CI verification use JDK 17 (`17.0.21`). |
-| Gradle | 9.9.1 | Provided by the wrapper; do not install a separate Gradle. |
-| Android Gradle Plugin | 9.5.1 | Resolved from `google()` via `gradle/libs.versions.toml`. |
-| Android SDK Platform | API 37.1 | SDK Manager package `platforms;android-37.1`. Required by `compileSdk` `37` (`minorApiLevel = 1`) for Compose Multiplatform `1.13.0-beta02`. |
+| JDK | 17 | Minimum and default for AGP 9.5 and Kotlin `2.5.0` compiler; local & CI verification use JDK 17 (`17.0.21`). |
+| Gradle | 9.9.3 | Provided by the wrapper; do not install a separate Gradle. |
+| Android Gradle Plugin | 9.5.3 | Resolved from `google()` via `gradle/libs.versions.toml`. |
+| Android SDK Platform | API 37.1 | SDK Manager package `platforms;android-37.1`. Required by `compileSdk` `37` (`minorApiLevel = 1`) for Compose Multiplatform `1.13.0`. |
 | Android SDK Build-Tools | 36.0.0 / 37.0.0 | Minimum 36.0.0 for AGP 9.5; 37.0.0 is installed for local verification. |
 | Android SDK Platform-Tools | current | Only needed to install/run the APK on a device. |
 | Node.js / Yarn / Chrome | managed + system Chrome | Gradle fetches Node/Yarn/Binaryen via central Ivy repos; headless Chrome is needed for `jsBrowserTest` and `wasmJsBrowserTest`. |
 
 `targetSdk` is 37 and `minSdk` is 27. Java/Kotlin target is JVM 17. Kotlin compilation goes through
 AGP 9's built-in Kotlin support; the `kotlin-android` plugin is intentionally not applied in the
-modules, and the Kotlin version in the catalog matches Kotlin Multiplatform (`2.5.0-RC`).
+modules, and the Kotlin version in the catalog matches Kotlin Multiplatform (`2.5.0`).
 
 ## Android SDK configuration
 

@@ -19,6 +19,6 @@ application {
 }
 
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.0-beta"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.0"))
     implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native")
 }

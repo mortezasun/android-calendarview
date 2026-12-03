@@ -66,7 +66,7 @@ kotlin {
 ### Bill of Materials (BOM)
 
 The BOM constrains all seven published modules at the same version (`3.0.0` for the latest stable
-JitPack release; `3.1.0-beta` on the Kotlin `2.5.0-RC` multi-target pre-release line once tagged):
+JitPack release; `3.1.0` on the Kotlin `2.5.0` multi-target release line once tagged):
 
 ```kotlin
 dependencies {
@@ -83,7 +83,7 @@ dependencies {
 The BOM is part of the same publication set as the library modules and is included by `jitpack.yml`
 and the publishing workflow. If you only need one engine, keep its explicit version and omit the
 BOM. Note that Maven Central signing, namespace verification, and upload are not configured;
-JitPack (or `publishToMavenLocal` for pre-tag/local testing of `3.1.0-beta`) is the active
+JitPack (or `publishToMavenLocal` for pre-tag/local testing of `3.1.0`) is the active
 distribution path.
 
 ---
@@ -157,8 +157,8 @@ Requirements:
 - Node.js / Yarn toolchain (downloaded automatically by Gradle when testing JS/Wasm) and
   Chromium/Chrome for headless JS and Compose Wasm browser tests (`jsBrowserTest`, `wasmJsBrowserTest`)
 
-Toolchain (`3.1.0-beta` multi-target pre-release line): Kotlin `2.5.0-RC`,
-Compose Multiplatform `1.13.0-beta02`, AGP `9.5.1`, Gradle `9.9.1`, Compose BOM `2026.09.00`,
+Toolchain (`3.1.0` multi-target release line): Kotlin `2.5.0`,
+Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`, Compose BOM `2026.12.00`,
 `compileSdk` 37.1, `minSdk` 27. See [SETUP.md](SETUP.md) for detailed environment notes.
 
 ```bash
