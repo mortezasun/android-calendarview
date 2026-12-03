@@ -7,14 +7,13 @@ import com.develotter.calendarview.calendars.gregorian.GregorianYearMonth
 import com.develotter.calendarview.calendars.gregorian.compose.gregorianMonthData
 import com.develotter.calendarview.calendars.hijri.HijriDateProvider
 import com.develotter.calendarview.calendars.hijri.UmmAlQuraHijriDateProvider
-import com.develotter.calendarview.calendars.hijri.compose.HijriDefaultFirstDayOfWeek
 import com.develotter.calendarview.calendars.hijri.compose.hijriMonthData
 import com.develotter.calendarview.calendars.solarHijri.compose.solarHijriMonthData
 import com.develotter.calendarview.calendars.solarHijriNative.SolarHijriDate
-import com.develotter.calendarview.calendars.solarHijriNative.compose.SolarHijriNativeDefaultFirstDayOfWeek
 import com.develotter.calendarview.calendars.solarHijriNative.compose.solarHijriNativeMonthData
 import com.develotter.calendarview.compose.CalendarMonthData
 import com.develotter.calendarview.locale.asCalendarLocale
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -37,6 +36,7 @@ fun sampleMonthData(
     val todayEpochDay = today.toEpochDay()
     val calendarLocale = locale.asCalendarLocale()
     val localeFirstDay = WeekFields.of(locale).firstDayOfWeek.value
+    val saturday = DayOfWeek.SATURDAY.value
     return when (calendar) {
         SampleCalendar.Gregorian -> gregorianMonthData(
             month = GregorianYearMonth.fromEpochDay(anchorEpochDay),
@@ -47,7 +47,7 @@ fun sampleMonthData(
         )
         SampleCalendar.Hijri -> hijriMonthData(
             month = hijriDateProvider.dateForEpochDay(anchorEpochDay),
-            firstDayOfWeek = firstDayOfWeek ?: HijriDefaultFirstDayOfWeek,
+            firstDayOfWeek = firstDayOfWeek ?: saturday,
             todayEpochDay = todayEpochDay,
             dateProvider = hijriDateProvider,
             isDateEnabled = isDateEnabled,
@@ -55,14 +55,14 @@ fun sampleMonthData(
         )
         SampleCalendar.SolarHijri -> solarHijriMonthData(
             month = SolarHijriDate.fromEpochDay(anchorEpochDay),
-            firstDayOfWeek = firstDayOfWeek ?: SolarHijriNativeDefaultFirstDayOfWeek,
+            firstDayOfWeek = firstDayOfWeek ?: saturday,
             todayEpochDay = todayEpochDay,
             isDateEnabled = isDateEnabled,
             locale = calendarLocale,
         )
         SampleCalendar.SolarHijriNative -> solarHijriNativeMonthData(
             month = SolarHijriDate.fromEpochDay(anchorEpochDay),
-            firstDayOfWeek = firstDayOfWeek ?: SolarHijriNativeDefaultFirstDayOfWeek,
+            firstDayOfWeek = firstDayOfWeek ?: saturday,
             todayEpochDay = todayEpochDay,
             isDateEnabled = isDateEnabled,
             locale = calendarLocale,

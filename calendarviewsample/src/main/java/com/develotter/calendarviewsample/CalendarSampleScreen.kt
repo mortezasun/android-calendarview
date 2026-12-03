@@ -53,13 +53,11 @@ import com.develotter.calendarview.calendars.hijri.HijriDate
 import com.develotter.calendarview.calendars.hijri.HijriDateProvider
 import com.develotter.calendarview.calendars.hijri.OffsetHijriDateProvider
 import com.develotter.calendarview.calendars.hijri.compose.HijriCalendarMonth
-import com.develotter.calendarview.calendars.hijri.compose.HijriDefaultFirstDayOfWeek
 import com.develotter.calendarview.calendars.hijri.compose.hijriWeekData
 import com.develotter.calendarview.calendars.solarHijri.compose.SolarHijriCalendarMonth
 import com.develotter.calendarview.calendars.solarHijri.compose.solarHijriWeekData
 import com.develotter.calendarview.calendars.solarHijriNative.SolarHijriDate
 import com.develotter.calendarview.calendars.solarHijriNative.compose.SolarHijriNativeCalendarMonth
-import com.develotter.calendarview.calendars.solarHijriNative.compose.SolarHijriNativeDefaultFirstDayOfWeek
 import com.develotter.calendarview.calendars.solarHijriNative.compose.solarHijriNativeWeekData
 import com.develotter.calendarview.compose.CalendarAgenda
 import com.develotter.calendarview.compose.CalendarDayAppearance
@@ -80,6 +78,7 @@ import com.develotter.calendarview.locale.asCalendarLocale
 import com.develotter.calendarview.selection.CalendarRangePolicy
 import com.develotter.calendarview.selection.CalendarSelection
 import com.develotter.calendarview.selection.isoWeekNumber
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -244,8 +243,10 @@ internal fun sampleEffectiveFirstDayOfWeek(
     locale: Locale,
     overrideFirstDay: Int?,
 ): Int = overrideFirstDay ?: when (calendar) {
-    SampleCalendar.Hijri -> HijriDefaultFirstDayOfWeek
-    SampleCalendar.SolarHijri, SampleCalendar.SolarHijriNative -> SolarHijriNativeDefaultFirstDayOfWeek
+    SampleCalendar.Hijri,
+    SampleCalendar.SolarHijri,
+    SampleCalendar.SolarHijriNative,
+    -> DayOfWeek.SATURDAY.value
     SampleCalendar.Gregorian, SampleCalendar.Chinese -> WeekFields.of(locale).firstDayOfWeek.value
 }
 

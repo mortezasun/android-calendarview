@@ -358,24 +358,21 @@ internal fun SampleCalendarsScreen(
                 AssistChip(
                     onClick = {
                         ui.modeName = TypeSelectDay.Range.name
-                        val days = presets.thisWeek.selectedDays
-                        if (days.size >= 2) state.selectRange(days.first(), days.last())
+                        state.selectRange(presets.thisWeek.first, presets.thisWeek.last)
                     },
                     label = { Text("Preset: This week") },
                 )
                 AssistChip(
                     onClick = {
                         ui.modeName = TypeSelectDay.Range.name
-                        val days = presets.thisMonth.selectedDays
-                        if (days.size >= 2) state.selectRange(days.first(), days.last())
+                        state.selectRange(presets.thisMonth.first, presets.thisMonth.last)
                     },
                     label = { Text("Preset: This month") },
                 )
                 AssistChip(
                     onClick = {
                         ui.modeName = TypeSelectDay.Range.name
-                        val days = presets.lastSevenDays.selectedDays
-                        if (days.size >= 2) state.selectRange(days.first(), days.last())
+                        state.selectRange(presets.lastSevenDays.first, presets.lastSevenDays.last)
                     },
                     label = { Text("Preset: Last 7d") },
                 )
