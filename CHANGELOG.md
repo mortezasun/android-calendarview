@@ -1,158 +1,29 @@
 # Changelog
 
-## Unreleased (`3.1.0` release preparation; tag pending CI and verification)
+## 3.1.0 - 2026-12-03
 
-Post-`3.0.0` tooling (`a116b81`) plus preparation for **`3.1.0`** on **Kotlin `2.5.0`**,
-**Compose Multiplatform `1.13.0`**, **AGP `9.5.3`**, **Compose BOM `2026.12.00`**, **Gradle `9.9.3`**,
-Android SDK Platform `37.1`, and full multiplatform target expansion; release tagging awaits CI and
-manual verification.
+Multiplatform target expansion, new calendar views and helpers, and stable Kotlin `2.5.0` / Compose Multiplatform `1.13.0` toolchain update. Binary-compatible with `3.0.0`.
 
 ### Added
 
-- `CalendarLocale.French`, `Spanish` and `Chinese` (`fr`, `es`, `zh`) with self-written
-  Gregorian, Hijri and Solar Hijri tables and per-language date order; `supportedLanguages` lists
-  them. The sample apps keep their four translated languages.
-- `CalendarRangeDrag` (pure range-drag state) and `CalendarSelectionState.selectRange(drag, window)`;
-  the pointer gesture stays a host concern.
-- `CalendarDayAppearance`, `calendarDayContent` and `calendarWeekendAppearance`: per-day styling
-  through the existing `dayContent` slot, with no bundled holiday data and no signature changes.
-- `CalendarDayView`, `CalendarDayEvent`, `PositionedDayEvent` and `layoutDayEvents`: stateless hour
-  timeline in `:library` with minute-based events, overlap columns, a visible hour window, an
-  optional "now" line and caller-supplied hour labels.
-- `CalendarDateWindow(minEpochDay, maxEpochDay)`: immutable inclusive selectable-day window with
-  `contains`, `allows(start, end)` and an `isDateEnabled` adapter, complementing the length-only
-  `CalendarRangePolicy` (which is unchanged).
-- `ChineseCalendarMonth` data builders and heatmaps accept `locale: CalendarLocale?` for weekday
-  labels (`chineseMonthData`, `chineseYearHeatmap`, `chineseMonthHeatmap`); titles and day labels
-  still follow `ChineseTextStyle`.
-- Keyboard navigation reaches the engine facades: `keyboardNavigation` (default `false`) and
-  `onMonthStep` are parameters of all five engine month composables and
-  `GregorianChineseCalendarMonth`, forwarded to `CalendarMonthGrid`.
-- Selection presets: `CalendarSelection.presets(firstDayOfWeek, todayEpochDay)` returns
-  `CalendarSelectionPresets` (`today`, `thisWeek`, `thisMonth`, `lastSevenDays`) on the shared
-  epoch-day identity. `thisWeek` honours `firstDayOfWeek`, `thisMonth` is the civil Gregorian
-  month and `lastSevenDays` ends on `today`; no platform clock is read and `CalendarRangePolicy`
-  is unchanged.
-- ISO-8601 week numbers: `isoWeekNumber` / `isoWeekYear` in `:library`, plus an opt-in
-  `useIsoWeekNumber` (default `false`, placed before `isDateEnabled`) on every `*WeekData`
-  builder. Digits follow the selected language; the Gregorian default keeps its week-based-year
-  number and the other engines keep `null` unless the option is enabled.
-- Heatmap buckets and legend: `HeatmapBuckets(thresholds)` snaps `colorForIntensity` lookups to
-  ascending steps, a `buckets` parameter is available on all three heatmaps, and
-  `HeatmapLegend` draws the same steps with caller-supplied labels. Intensities, selection and
-  accessibility descriptions keep the exact value.
-- `CalendarMonthPicker`: stateless, keyboard-operable and RTL-aware month grid with optional year
-  stepping and caller-supplied labels (ADR 0008).
-- `CalendarMonthColumns(maxColumns = Int.MAX_VALUE)`: caps the width-derived column count and wraps
-  the remaining months into further rows, so a wide window shows a readable number of columns
-  instead of stretching the grid. The pure `calendarMonthColumns(width, minMonthWidth, spacing,
-  maxColumns)` overload exposes the same rule; the default keeps the previous unbounded layout.
-- `:kmp-sample` demonstrates the new APIs: the Calendars page opens a `CalendarMonthPicker` that
-  drives its Gregorian month state, and the Heatmaps page renders a `HeatmapLegend` from the same
-  `HeatmapBuckets` its heatmap uses. Its Playground forwards keyboard navigation to every engine
-  month.
-- Caller-selected label language (ADR 0007): `CalendarLocale` in `:library` with `English`, `German`,
-  `Persian` and `Arabic`, and an optional `locale: CalendarLocale? = null` on the month titles,
-  secondary and accessibility labels, day cells, month and week data, `*MonthState.title()` and the
-  month composables of every engine. `null` keeps the platform formatter, so earlier behaviour and
-  the `3.0.0` binary-compatibility overloads are unchanged. Labels come from pure Kotlin tables; other
-  languages render English labels and Western digits.
-- `GregorianChineseCalendarMonth` accepts `locale` for its Gregorian primary layer; the Chinese
-  secondary labels stay on `ChineseTextStyle`. The previous signature remains as a hidden
-  binary-compatibility overload.
-- `CalendarLocale.supportedLanguages`, `CalendarLocale.systemDefault()`, `CalendarLocale.isRightToLeft`,
-  the opt-in `ProvideCalendarLocaleLayoutDirection` helper and the JVM/Android extension
-  `java.util.Locale.asCalendarLocale()`. Layout direction stays a host decision unless the helper is used.
-- Golden and completeness tests for the Gregorian, Hijri, Solar Hijri and Solar Hijri native label
-  tables, English-fallback tests, and a string-parity test for `:kmp-sample`.
-- Opt-in keyboard navigation on `CalendarMonthGrid`: `keyboardNavigation` (default `false`) and
-  `onMonthStep`. Arrow keys move one day or one week in the ambient layout direction, Page Up/Down
-  request a month step, Enter/Space activate the focused day, and the focused cell draws a border.
-  The grid keeps only a focus position; selection, semantics and the default behaviour are unchanged.
-- `:kmp-sample` selects its language from the library locales and passes it to every calendar;
-  `:calendarviewsample` shows a language switch in its top bar and drives all engines from the same
-  selection, with instrumentation tests whose expectations come from the library tables.
-- Shared `appleMain` and `webMain` (`jsMain` / `wasmJsMain`) platform formatters and `currentEpochDay`
-  actuals across `:library`, `:calendar-gregorian`, `:calendar-hijri`, `:calendar-solarHijri-native`,
-  and `:calendar-chinese-compose`.
-- Additional published KMP targets: `jvm()`, `macosArm64()`, `js()` (`browser` + `nodejs`), and
-  `wasmJs()` (`browser`) on all six Compose modules; plus `linuxArm64()`, `mingwX64()`,
-  `macosArm64()`, `js()`, and `wasmJs()` on `:calendar-chinese-native` (60 artifact directories total).
-- `SolarHijriComposeRegressionTest` verifying saved-instance restoration and updated
-  `currentEpochDay` wiring for `rememberSolarHijriNativeMonthState` and `rememberSolarHijriMonthState`.
-- Dokka `2.3.0` API documentation for all seven published KMP modules, generated by
-  `:dokkaGenerate` into `build/dokka/html` and published by the `API documentation` workflow.
-- A standalone `:benchmarks` module using kotlinx-benchmark `0.5.0` (JMH `1.37`) for Gregorian and
-  Hijri month calculations and their shared heatmap adapters. Benchmarks are not part of `check`,
-  `build` or CI.
+- Multiplatform targets: `jvm`, `macosArm64`, `js`, and `wasmJs` across all six Compose modules, plus `linuxArm64`, `mingwX64`, `macosArm64`, `js`, and `wasmJs` on `:calendar-chinese-native`, backed by shared `appleMain` and `webMain` platform adapters.
+- Caller-selected locale (`CalendarLocale` with `en`, `de`, `fa`, `ar`, `fr`, `es`, `zh`, `supportedLanguages`, `systemDefault()`, `isRightToLeft`, `ProvideCalendarLocaleLayoutDirection`, and JVM `Locale.asCalendarLocale()`) across all engines (ADR 0007).
+- Cross-calendar secondary labels (`secondaryLabel`, `secondaryAccessibilityLabel`, and engine helper functions) across month, week, and agenda views.
+- New stateless views and helpers: `CalendarDayView` (with `layoutDayEvents`), `CalendarMonthPicker` (ADR 0008), `CalendarDateWindow`, `CalendarRangeDrag`, `calendarDayContent` / `CalendarDayAppearance` / `calendarWeekendAppearance`, `CalendarSelection.presets(...)`, `HeatmapBuckets` and `HeatmapLegend`, opt-in `useIsoWeekNumber` (`isoWeekNumber` / `isoWeekYear`), `CalendarMonthColumns(maxColumns = ...)`, and unified first-day-of-week helpers (ADR 0009).
+- Opt-in keyboard navigation (`keyboardNavigation`, `onMonthStep`) on `CalendarMonthGrid` and all engine month composables.
+- Dokka `2.3.0` API documentation (`:dokkaGenerate`) and a standalone JVM `:benchmarks` module.
 
 ### Changed
 
-- `:calendarviewsample` uses the library's `Locale.asCalendarLocale()` instead of its own copy.
-- `-Xexpect-actual-classes` is scoped to the five modules that declare `internal expect object`
-  platform adapters instead of every KMP module, so a new expect/actual class elsewhere still
-  reports the Beta warning.
-- `:kmp-sample` derives the layout direction from the selected language through
-  `ProvideCalendarLocaleLayoutDirection`; the Playground RTL switch remains a narrower override.
-- The `:calendarviewsample` top-bar language chips scroll inside a width cap, so a 320 dp app bar
-  keeps its title and no chip is clipped.
-- ADR 0007 now allows hosts to derive `LayoutDirection` from the language through the opt-in helpers;
-  the calendar composables themselves still never change the direction.
-- Version prepared as `3.1.0-beta` across `build.gradle.kts`, `:calendarviewsample` (`versionCode`
-  `30100`, `versionName` `"3.1.0-beta"`), and `tools/consumer-check` BOM references.
-- Updated `:calendarviewsample` header (`KMP 3.1.0-beta · All calendar modules` subtitle and
-  `CN Leap` showcase badge replacing the legacy `CN 2.4.0` label).
-- Ignored generated `kotlin-js-store/` Yarn lockfiles in `.gitignore`.
-- Toolchain raised to Kotlin `2.5.0-RC`, Compose Multiplatform `1.13.0-beta02` (with experimental
-  `KOTLIN_ARCHIVE` `.kar` format kept disabled), `compileSdk 37.1` (`platforms;android-37.1`), and
-  Gradle wrapper `9.9.1`.
-- Configured `binaries.executable()` alongside `useChromeHeadlessNoSandbox()` for JS/Wasm browser tests
-  so Compose JS browser suites satisfy `checkComposeUiTestConfigurationForJs`, and declared central
-  Node/Yarn/Binaryen Ivy repositories in `settings.gradle.kts` under `FAIL_ON_PROJECT_REPOS`.
-- Hardened `scripts/verify-publication.sh`, `scripts/check-commonmain-purity.sh`, and CI workflows
-  to validate all 60 Maven publication directories, JS/Wasm Node/Chrome tests, and Apple/ARM/MinGW KLIBs.
-- Split [README.md](README.md) into a concise landing overview plus [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
-  and [docs/USAGE_GUIDE.md](docs/USAGE_GUIDE.md).
-- KDoc links that Dokka could not resolve were replaced with inline code; Dokka generation reports
-  no unresolved KDoc link warnings.
+- Updated toolchain to Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`, and `compileSdk 37.1`.
+- Scoped `-Xexpect-actual-classes` to the five modules declaring internal platform adapters and hardened `api-check.sh`, `klib-api-check.sh`, and `verify-publication.sh` for all 60 publication directories.
+- Refreshed `:calendarviewsample` and `:kmp-sample` to demonstrate multi-calendar pairing, locales, picker, heatmap legend, and first-day-of-week configuration.
 
 ### Fixed
 
-- `appleMain` actuals now derive `currentEpochDay()` from the local civil day, set explicit local time
-  zones and Gregorian/Umm-al-Qura calendar IDs, and anchor `HijriPlatform` consistently at 12:00 UTC.
-- `HijriMonthData` / `HijriWeekData` (`HijriPlatform.formatFullDate`) now keep the timeline weekday
-  consistent with `weekdayEpochDay` when `OffsetHijriDateProvider` shifts Hijri dates.
-- `rememberSolarHijriMonthState` and `rememberSolarHijriNativeMonthState` now capture `currentEpochDay`
-  via `rememberUpdatedState` so replacing the provider does not reset visible month navigation.
-- Filtered internal platform adapter bytecode names cleanly in `scripts/api-check.sh` and aligned
-  platform test assertions and container KDoc.
-- `scripts/api-check.sh` also filters and rejects the internal top-level `gregorianOverlayData`
-  function, so the JVM dump no longer lists a declaration that is not public API.
-- `SampleStringsParityTest` documents each non-English exception (product name, German homographs)
-  instead of skipping it without a reason.
-
-### Verification
-
-- `169` `jvmTest` (`168` `commonTest` + `1` JVM benchmark), `152` `testAndroidHostTest`, `62` sample
-  unit tests, `168` `jsNodeTest`, `168` `jsBrowserTest`, `16` `:calendar-chinese-native:wasmJsNodeTest`,
-  `168` `wasmJsBrowserTest`, `16` `linuxX64Test`, and Python test suites in `scripts/` & `tools/chinese-calendar/`.
-- `lint`, sample release APK, Android AARs + engine JVM JAR, `46` compiled instrumentation tests
-  (not executed on a live emulator), `api-check`, `klib-api-check` (all Apple/ARM/MinGW KLIBs),
-  `commonMain` purity check, 60-module isolated publication verification + `:jvm-consumer:run` +
-  `:android-consumer:assembleRelease`, `:dokkaGenerate`, and `:benchmarks:mainBenchmark` (results in
-  [docs/BENCHMARKS.md](docs/BENCHMARKS.md)).
-- Locale-review and keyboard-navigation session on `kmp`: `208` `jvmTest` and `188`
-  `testAndroidHostTest` tests across the seven modules (including the new locale fallback and JVM
-  bridge cases), `68` sample unit tests, `2` `:kmp-sample` tests per host runner, `lint` without
-  errors, `api-check` and `klib-api-check` after regenerating both surfaces, and
-  `check-commonmain-purity.sh`. The new Compose device tests (`CalendarMonthGridKeyboardTest`,
-  `CalendarLocaleLayoutDirectionComposeTest`, `SampleLanguageSwitchTest`) are compiled only.
-- Library-extension batch (T1-T6) on `kmp`: `245` `jvmTest` and `227` `testAndroidHostTest` tests
-  across the seven modules (selection presets, ISO weeks and localized digits, heatmap buckets,
-  picker contract and one week-numbering class per engine), `68` sample unit tests, `2`
-  `:kmp-sample` host tests, `lint` without errors, both API surfaces regenerated and re-checked,
-  and `check-commonmain-purity.sh`. The new Compose device tests (`CalendarMonthPickerComposeTest`,
-  `HeatmapLegendComposeTest`) are compiled only because no emulator is available on this host.
+- Fixed `appleMain` local civil day, time-zone/calendar ID, and Hijri noon-anchor handling.
+- Fixed Hijri accessibility weekday alignment when `OffsetHijriDateProvider` shifts dates.
+- Fixed `rememberSolarHijriMonthState` and `rememberSolarHijriNativeMonthState` to keep `currentEpochDay` current via `rememberUpdatedState` without resetting navigation.
 
 ## 3.0.0 - 2026-11-16
 

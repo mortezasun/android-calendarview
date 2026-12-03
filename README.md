@@ -14,8 +14,7 @@
 A **Kotlin Multiplatform** Jetpack Compose calendar library built around a shared, calendar-independent core (`CalendarMonthGrid`, epoch-day selection engine, month containers, product views, heatmaps) and pluggable calendar engines for **Gregorian**, **Islamic Hijri**, **Solar Hijri (Jalali / Persian)**, and the **Chinese lunisolar calendar** — with full RTL support.
 
 - **Guides:** [Getting Started](docs/GETTING_STARTED.md) · [Usage Guide](docs/USAGE_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Project Status](docs/PROJECT_STATUS.md)
-- **Latest Stable Release (`3.0.0`):** Released via [ADR 0006](docs/decisions/0006-kotlin-multiplatform-calendar-modules.md) ([Release notes](docs/releases/3.0.0.md) · [Changelog](docs/releases/3.0.0-changelog.md)).
-- **`3.1.0` Release Line (Pending Tag):** Expands KMP targets (`JVM`, `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` on `:calendar-chinese-native`) on Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`, Compose BOM `2026.12.00` (see [Project Status](docs/PROJECT_STATUS.md) and [Kotlin 2.5 Upgrade Notes](docs/KOTLIN_2_5_UPGRADE.md) for verified vs. hardware-pending platforms).
+- **Latest Stable Release (`3.1.0`):** Full KMP target expansion (`Android`, `JVM`, `iOS`, `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` on `:calendar-chinese-native`) on Kotlin `2.5.0` and Compose Multiplatform `1.13.0` ([Changelog](docs/releases/3.1.0-changelog.md) · [Full Changelog](CHANGELOG.md)).
 
 ---
 
@@ -64,7 +63,7 @@ Add the BOM and calendar dependencies in `build.gradle.kts` (see [Getting Starte
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.0.0"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.0"))
     implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
 }
 ```
@@ -104,7 +103,7 @@ For full examples across Hijri, Solar Hijri, Chinese, week/agenda views, month n
 | [Usage Guide](docs/USAGE_GUIDE.md) | Complete examples for all 5 calendar engines, selection modes, navigation, week/agenda, markers, adaptive columns, styling, heatmaps, and `CalendarMonthGrid` |
 | [Architecture](docs/ARCHITECTURE.md) | Module graph, rendering pipeline, epoch-day state, product views, and distribution layout |
 | [Project Status](docs/PROJECT_STATUS.md) | Verified checks, CI/JitPack history, and open platform/hardware gates |
-| [Kotlin 2.5 Upgrade](docs/KOTLIN_2_5_UPGRADE.md) | Kotlin `2.5.0-RC` / Compose Multiplatform `1.13.0-beta02` preparation notes and checklist |
+| [Kotlin 2.5 Upgrade](docs/KOTLIN_2_5_UPGRADE.md) | Kotlin `2.5.0` / Compose Multiplatform `1.13.0` upgrade notes and checklist |
 | [Setup](docs/SETUP.md) · [Development](docs/DEVELOPMENT.md) | Local SDK toolchain, API/KLIB/purity guards, and contribution conventions |
 | [CI Workflows](docs/CI.md) · [Benchmarks](docs/BENCHMARKS.md) | GitHub Actions verification/publishing pipelines and JVM performance baseline |
 | [Chinese Calendar Spec](docs/CHINESE_CALENDAR_SPEC.md) · [Quality](docs/CHINESE_CALENDAR_QUALITY.md) | Lunisolar table provenance, API contract, and test matrix |

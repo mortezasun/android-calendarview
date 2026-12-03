@@ -1,11 +1,22 @@
 # Release acceptance
 
-Status: `3.0.0` is the current Kotlin Multiplatform release; `2.4.0` was the previous Android-only release. The documented external gates remain open.
+Status: `3.1.0` is the current Kotlin Multiplatform release distributed via JitPack and GitHub Releases; `3.0.0` was the previous KMP release.
 
-> Historical sections below the current 3.0.0 block are retained for audit. Unchecked boxes in
-them describe past release work and are not current 3.0.0 blockers.
+> Historical sections below the current `3.1.0` block are retained for audit. Unchecked boxes in
+them describe past release work and are not current `3.1.0` blockers.
 
-## 0. Current release: 3.0.0 (Kotlin Multiplatform, 2026-11-16)
+## 0. Current release: 3.1.0 (Kotlin Multiplatform, 2026-12-03)
+
+- [x] Root version `3.1.0`; sample `versionCode 30100` (monotonic after `30000`) and `versionName "3.1.0"`.
+- [x] Toolchain updated to stable Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, and Gradle `9.9.3`.
+- [x] Multiplatform target expansion (`jvm`, `macosArm64`, `js`, `wasmJs`, plus `linuxArm64`/`mingwX64`/`iosX64` on `:calendar-chinese-native`) with shared `appleMain` and `webMain` adapters.
+- [x] `Android verification` (including `assemble`, `unit-tests`, `native-engine`, `lint`, `api-check`, `klib-api`, `commonMain` purity), `Android publishing verification` (60 publication directories + isolated JVM and minified Android consumers), and `API documentation` (Dokka) passed on GitHub Actions (`d50e571`).
+- [x] GitHub Actions workflows cleaned up (removed obsolete `archive/` and `publish-3-0-0.yml`, added Gradle caching, removed redundant `update` trigger).
+- [x] Brief, neutral release notes prepared in `docs/releases/3.1.0-changelog.md` and `CHANGELOG.md`; README and Getting Started updated to `3.1.0` (JitPack distribution; Maven Central removed for now).
+- [ ] All 5 GitHub Actions workflows (including API 29 phone & tablet instrumentation) green on the final `3.1.0` release commit, followed by tag `3.1.0`, GitHub Release `3.1.0`, merge to `master`, and JitPack build verification.
+- [ ] Apple (`ios*`, `macosArm64`), `linuxArm64`, and Windows (`mingwX64`) native hardware runtime execution (cross-compiled and KLIB-ABI-checked only on Linux).
+
+## 0.1 Historical release: 3.0.0 (Kotlin Multiplatform, 2026-11-16)
 
 - [x] Root version `3.0.0`; sample `versionCode 30000` (monotonic after `20400`) and `versionName "3.0.0"`.
 - [x] KMP sources, iOS platform actuals, iOS klib publication and the seven-module BOM are in place.

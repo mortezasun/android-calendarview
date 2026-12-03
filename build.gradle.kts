@@ -95,8 +95,7 @@ allprojects {
     group = "com.github.mortezasun.android-calendarview"
     version = "3.1.0"
 
-    // Required by Maven Central for every published artifact. Signing, credentials and
-    // namespace verification remain release-operator responsibilities.
+    // Standard POM metadata for published JitPack / Maven artifacts.
     plugins.withId("maven-publish") {
         extensions.configure<PublishingExtension> {
             publications.withType<MavenPublication>().configureEach {

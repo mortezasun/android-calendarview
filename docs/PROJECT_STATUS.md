@@ -1,25 +1,27 @@
 # Project status
 
 Last updated: 2026-12-03 (UTC)
-Version: `3.1.0` release preparation (latest tagged release: `3.0.0` at `a0c686e`; `master`/`kmp` base `a116b81`)
-Branches: `kmp` updated to `3.1.0` on stable `Kotlin 2.5.0`, `Compose Multiplatform 1.13.0`, `AGP 9.5.3`, `Compose BOM 2026.12.00`, and `Gradle 9.9.3`; `3.1.0` release tag awaits full CI verification and explicit release approval.
+Version: `3.1.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
+Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
 
-## Stable Kotlin 2.5.0, library update & `3.1.0` version prep (`kmp`, 2026-12-03)
+## Release `3.1.0` & CI workflow cleanup (`kmp`, 2026-12-03)
 
-- **Updated versions:** `kotlin` `2.5.0-RC` -> `2.5.0`, `compose-multiplatform` & `compose-material3`
-  `1.13.0-beta02` -> `1.13.0`, `agp` `9.5.1` -> `9.5.3`, `composeBom` `2026.09.00` -> `2026.12.00`,
-  and Gradle wrapper `9.9.1` -> `9.9.3` (also aligned `tools/consumer-check`). All other catalog
-  dependencies (`coreKtx 1.19.1`, `activityCompose 1.13.0`, `window 1.5.1`, `dokka 2.3.0`,
-  `kotlinx-benchmark 0.5.0`, `junit 4.13.2`, `androidx-junit 1.3.0`, `espressoCore 3.7.0`) were
-  already at their latest stable versions.
-- **Verification:** `scripts/check-commonmain-purity.sh`, `scripts/test_*.py` (12 tests), and
-  `tools/chinese-calendar/test_*.py` (7 tests) passed locally. **Not run / blocked:** all Gradle
-  compilation, test, lint, API/KLIB guard, and publication tasks could not resolve plugins/artifacts
-  on this VM because Maven Central (`repo.maven.apache.org` / `repo1.maven.org`) returned HTTP `429
-  Too Many Requests` (starting at `foojay-resolver-convention` in `settings.gradle.kts`). Note that
-  GitHub Actions runs `45911807747` (`Android publishing verification`) and `45911807518` (`Android
-  tablet verification`) on `244cfd5` hit the same transient `foojay-resolver-convention` resolution
-  error. Full Gradle + CI verification is required after pushing or from an unthrottled network.
+- **Toolchain & version (`d50e571`):** Updated `kotlin` to `2.5.0`, `compose-multiplatform` and
+  `compose-material3` to `1.13.0`, `agp` to `9.5.3`, `composeBom` to `2026.12.00`, Gradle wrapper to
+  `9.9.3`, and library/sample/consumer coordinates to `3.1.0`.
+- **CI on `d50e571`:** `Android verification` (`47012856573`: `assemble`, `unit-tests`,
+  `native-engine`, `lint`, `klib-api`), `Android publishing verification` (`47012856581`: 60
+  publication directories + isolated JVM & minified Android consumers), and `API documentation`
+  (`47012856600`: Dokka) all **passed**. `Android instrumentation` (`47012856830`) and `Android
+  tablet verification` (`47012856576`) hit transient Maven Central HTTP `429 Too Many Requests`
+  errors during uncached dependency downloads.
+- **Workflow cleanup & release prep:** Removed `.github/workflows/archive/` and obsolete
+  `publish-3-0-0.yml`, removed legacy `update` branch triggers, added `cache: 'gradle'` to all 5
+  active workflows, and removed redundant JVM/lint steps from `android-tablet.yml`. Prepared brief
+  release notes (`docs/releases/3.1.0-changelog.md`, `CHANGELOG.md`) and updated `README.md` /
+  `docs/GETTING_STARTED.md` to `3.1.0` (JitPack only).
+- **Remaining non-blocking hardware gates:** Apple (`ios*`, `macosArm64`), `linuxArm64`, and
+  Windows (`mingwX64`) native runtime execution (cross-compiled and KLIB-ABI-checked on Linux).
 
 ## First-day-of-week unification & KMP sample configurability (`kmp`, 2026-11-24)
 

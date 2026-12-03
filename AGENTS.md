@@ -3,18 +3,17 @@
 Binding working rules for coding agents in this repository. Read this file and the linked
 documents before changing any code.
 
-## Current work: Kotlin Multiplatform `3.1.0-beta` (`2.5.0-RC` multi-target expansion)
+## Current work: Kotlin Multiplatform `3.1.0`
 
-`:library` and the calendar modules were released as Kotlin Multiplatform `3.0.0` at commit
-`a0c686e`, with `kmp` and `master` both synced to `a116b81` (`3.0.0` plus Dokka/benchmark tooling).
-The active `3.1.0-beta` branch line prepares the full multiplatform target expansion (`Android`,
-`JVM`, `iOS`, `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` targets on `:calendar-chinese-native`)
-on **Kotlin `2.5.0-RC`** and **Compose Multiplatform `1.13.0-beta02`** against `compileSdk 37.1`.
-Read [ADR 0006](docs/decisions/0006-kotlin-multiplatform-calendar-modules.md) for the API design and
+`:library` and the calendar modules are on Kotlin Multiplatform `3.1.0` (`Android`, `JVM`, `iOS`,
+`macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` targets on `:calendar-chinese-native`) built with
+**Kotlin `2.5.0`**, **Compose Multiplatform `1.13.0`**, **AGP `9.5.3`**, and **Gradle `9.9.3`**
+against `compileSdk 37.1`. Distribution is via **JitPack** and GitHub Releases (Maven Central
+publishing is not configured). Read
+[ADR 0006](docs/decisions/0006-kotlin-multiplatform-calendar-modules.md) for the API design and
 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for verified vs. open items. Apple/Windows/`linuxArm64`
-hardware runtime verification, live API-29 emulator execution of the updated 46-test suite, Maven
-Central credentials, and real process-death/hardware acceptance remain open; do not report them as
-done.
+hardware runtime verification and physical-device/TalkBack acceptance remain open; do not report
+them as done.
 
 The engine must stay self-written pure Kotlin and usable without Compose, Android or other
 calendar engines; the separate Compose facade may reuse `:library`. Do not copy/port external

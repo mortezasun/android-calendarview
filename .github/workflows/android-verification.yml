@@ -2,9 +2,9 @@ name: Android verification
 
 on:
   push:
-    branches: [master, update, kmp]
+    branches: [master, kmp]
   pull_request:
-    branches: [master, update, kmp]
+    branches: [master, kmp]
   workflow_dispatch:
 
 permissions:
@@ -42,6 +42,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: 'gradle'
 
       - name: Set up Android command-line tools
         uses: android-actions/setup-android@v4
@@ -108,6 +109,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: 'gradle'
 
       - name: Set up Android command-line tools
         uses: android-actions/setup-android@v4
