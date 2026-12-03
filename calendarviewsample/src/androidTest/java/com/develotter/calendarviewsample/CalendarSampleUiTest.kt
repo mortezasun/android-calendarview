@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -50,7 +51,7 @@ class CalendarSampleUiTest {
     val compose = createAndroidComposeRule<LauncherActivity>()
 
     private fun click(label: String) {
-        val node = compose.onNodeWithText(label)
+        val node = compose.onNode(hasText(label) and hasClickAction())
         try {
             node.performScrollTo()
         } catch (_: AssertionError) {
@@ -88,7 +89,7 @@ class CalendarSampleUiTest {
     }
 
     private fun clickIndexed(label: String, index: Int) {
-        val node = compose.onAllNodesWithText(label)[index]
+        val node = compose.onAllNodes(hasText(label) and hasClickAction())[index]
         try {
             node.performScrollTo()
         } catch (_: AssertionError) {
@@ -146,6 +147,7 @@ class CalendarSampleUiTest {
 
     private fun visibleMainDay(description: String, selected: Boolean): SemanticsNodeInteraction {
         compose.onAllNodes(isDialog()).assertCountEquals(0)
+        showViewport()
         val day = compose.onNodeWithContentDescription(description, substring = true)
         assertDisplayedInMainViewport(day)
         day.assertHasClickAction()
