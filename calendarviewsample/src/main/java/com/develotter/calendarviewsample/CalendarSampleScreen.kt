@@ -1,9 +1,6 @@
 package com.develotter.calendarviewsample
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,8 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -28,14 +24,16 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,32 +53,40 @@ import com.develotter.calendarview.calendars.hijri.HijriDate
 import com.develotter.calendarview.calendars.hijri.HijriDateProvider
 import com.develotter.calendarview.calendars.hijri.OffsetHijriDateProvider
 import com.develotter.calendarview.calendars.hijri.compose.HijriCalendarMonth
+import com.develotter.calendarview.calendars.hijri.compose.HijriDefaultFirstDayOfWeek
 import com.develotter.calendarview.calendars.hijri.compose.hijriWeekData
 import com.develotter.calendarview.calendars.solarHijri.compose.SolarHijriCalendarMonth
 import com.develotter.calendarview.calendars.solarHijri.compose.solarHijriWeekData
 import com.develotter.calendarview.calendars.solarHijriNative.SolarHijriDate
 import com.develotter.calendarview.calendars.solarHijriNative.compose.SolarHijriNativeCalendarMonth
+import com.develotter.calendarview.calendars.solarHijriNative.compose.SolarHijriNativeDefaultFirstDayOfWeek
 import com.develotter.calendarview.calendars.solarHijriNative.compose.solarHijriNativeWeekData
 import com.develotter.calendarview.compose.CalendarAgenda
+import com.develotter.calendarview.compose.CalendarDayAppearance
+import com.develotter.calendarview.compose.CalendarDayCell
+import com.develotter.calendarview.compose.CalendarDayEvent
 import com.develotter.calendarview.compose.CalendarDayMarker
-import com.develotter.calendarview.locale.CalendarLocale
-import com.develotter.calendarview.compose.CalendarMonthHeader
+import com.develotter.calendarview.compose.CalendarDayView
 import com.develotter.calendarview.compose.CalendarSelectionState
 import com.develotter.calendarview.compose.CalendarStyle
 import com.develotter.calendarview.compose.CalendarWeekData
 import com.develotter.calendarview.compose.CalendarWeekGrid
 import com.develotter.calendarview.compose.LocalCalendarStyle
+import com.develotter.calendarview.compose.calendarDayContent
+import com.develotter.calendarview.compose.calendarWeekendAppearance
 import com.develotter.calendarview.compose.rememberCalendarSelectionState
-import com.develotter.calendarview.enums.TypeSelectDay
+import com.develotter.calendarview.locale.CalendarLocale
 import com.develotter.calendarview.locale.asCalendarLocale
 import com.develotter.calendarview.selection.CalendarRangePolicy
 import com.develotter.calendarview.selection.CalendarSelection
+import com.develotter.calendarview.selection.isoWeekNumber
 import java.time.LocalDate
+import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * Root Compose demo shell with Material 3 NavigationBar / NavigationRail, library Home overview,
- * individual Calendar Explorer, full interactive Playground, and integrated Heatmaps tab.
+ * Root Compose demo shell with Material 3 NavigationBar / NavigationRail:
+ * Home overview, unified Calendars explorer & workbench, and integrated Heatmaps tab.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,7 +124,6 @@ internal fun CalendarSample(onHeatmap: () -> Unit) {
                 val appBarTitle = when (ui.destination) {
                     SampleDestination.Home -> "CalendarView Showcase"
                     SampleDestination.Calendars -> "Calendar Explorer"
-                    SampleDestination.Playground -> "Interactive Workbench"
                     SampleDestination.Heatmaps -> "Contribution Heatmaps"
                 }
                 Row(Modifier.fillMaxSize()) {
@@ -189,12 +194,6 @@ internal fun CalendarSample(onHeatmap: () -> Unit) {
                                     state = state,
                                     hijriProvider = hijriProvider,
                                     hijriToday = hijriToday,
-                                )
-                                SampleDestination.Playground -> PlaygroundPane(
-                                    ui = ui,
-                                    state = state,
-                                    hijriProvider = hijriProvider,
-                                    hijriToday = hijriToday,
                                     onHeatmap = onHeatmap,
                                 )
                                 SampleDestination.Heatmaps -> HeatmapSample(applySafeDrawing = false)
@@ -208,9 +207,8 @@ internal fun CalendarSample(onHeatmap: () -> Unit) {
 }
 
 /**
- * Global language switch in the top bar; it drives the same locale as the Playground chips. The
- * chips scroll horizontally inside a width cap, so a 320 dp app bar keeps room for its title
- * instead of clipping the last chip.
+ * Global language switch in the top bar. The chips scroll horizontally inside a width cap, so a
+ * 320 dp app bar keeps room for its title instead of clipping chips.
  */
 @Composable
 internal fun SampleLanguageSwitch(
@@ -238,221 +236,17 @@ internal fun SampleLanguageSwitch(
 private fun destinationIcon(destination: SampleDestination) = when (destination) {
     SampleDestination.Home -> SampleIcons.Home
     SampleDestination.Calendars -> SampleIcons.CalendarMonth
-    SampleDestination.Playground -> SampleIcons.Tune
     SampleDestination.Heatmaps -> SampleIcons.GridView
 }
 
-/** Combined feature workbench exposing all containers, options, dialogs, and cross-calendar overlays. */
-@Composable
-private fun PlaygroundPane(
-    ui: CalendarSampleState,
-    state: CalendarSelectionState,
-    hijriProvider: HijriDateProvider,
-    hijriToday: HijriDate,
-    onHeatmap: () -> Unit,
-) {
-    val calendar = ui.calendar
-    val locale = ui.locale
-    val secondaryCalendar = if (calendar == SampleCalendar.Chinese && ui.chineseGregorianGrid) {
-        SampleSecondaryCalendar.Chinese
-    } else {
-        ui.secondaryCalendar
-    }
-    val secondaryLabelProvider = remember(secondaryCalendar, hijriProvider, ui.chineseStyleName, ui.localeTag) {
-        sampleSecondaryLabelProvider(
-            secondary = secondaryCalendar,
-            hijriDateProvider = hijriProvider,
-            chineseStyle = ui.chineseStyle,
-            locale = ui.locale,
-        )
-    }
-    val secondaryAccessibilityProvider = remember(secondaryCalendar, hijriProvider, ui.chineseStyleName, ui.localeTag) {
-        sampleSecondaryAccessibilityProvider(
-            secondary = secondaryCalendar,
-            hijriDateProvider = hijriProvider,
-            chineseStyle = ui.chineseStyle,
-            locale = ui.locale,
-        )
-    }
-
-    CalendarSampleAdaptiveLayout(
-        applySafeDrawing = false,
-        header = {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        "Compose Calendar Demo",
-                        style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        "All containers, selection policies, secondary labels & layouts",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Box(
-                    Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .background(MaterialTheme.colorScheme.primary)
-                        .clickable(onClick = ui::showChineseDemo)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        "CN Leap",
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
-            }
-            CalendarSampleControls(ui)
-        },
-        content = {
-            if (ui.useHeaderApi) {
-                val navigation = rememberSampleMonthNavigation(
-                    calendar = calendar,
-                    anchor = ui.anchor,
-                    locale = locale,
-                    hijriDateProvider = hijriProvider,
-                    chineseStyle = ui.chineseStyle,
-                    chineseGregorianGrid = ui.chineseGregorianGrid,
-                ) { visible -> ui.showMonth(visible) }
-                CalendarMonthHeader(
-                    title = navigation.title,
-                    state = navigation.state,
-                    previousMonthContentDescription = "Previous month",
-                    nextMonthContentDescription = "Next month",
-                    todayLabel = sampleTodayDescription(locale),
-                )
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { ui.move(-1) }) { Text("Previous") }
-                    Button(onClick = { ui.goToToday() }) { Text("Today") }
-                    Button(onClick = { ui.move(1) }) { Text("Next") }
-                }
-            }
-            ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            CalendarSampleViewport(
-                calendar = calendar,
-                anchor = ui.anchor,
-                monthCalendar = sampleMonthNavigationCalendar(calendar, ui.chineseGregorianGrid),
-                onVisibleMonthChanged = { ui.showMonth(it) },
-                minMonthWidth = sampleTargetMonthWidth(ui.showWeekNumbers),
-            ) { monthAnchor ->
-                SampleMonth(
-                    calendar = calendar,
-                    anchor = monthAnchor,
-                    locale = locale,
-                    state = state,
-                    previousDays = ui.previousDays,
-                    nextDays = ui.nextDays,
-                    fixedSixRows = ui.fixedSixRows,
-                    hijriProvider = hijriProvider,
-                    hijriToday = hijriToday,
-                    showHeader = !ui.useHeaderApi,
-                    showWeekNumbers = ui.showWeekNumbers,
-                    chineseStyle = ui.chineseStyle,
-                    chineseGregorianGrid = ui.chineseGregorianGrid,
-                    secondaryLabel = secondaryLabelProvider,
-                    secondaryAccessibilityLabel = secondaryAccessibilityProvider,
-                )
-            }
-            if (ui.showWeek) {
-                SampleWeek(
-                    calendar = calendar,
-                    anchor = ui.anchor,
-                    locale = locale,
-                    state = state,
-                    hijriProvider = hijriProvider,
-                    hijriToday = hijriToday,
-                    showWeekNumbers = ui.showWeekNumbers,
-                    chineseStyle = ui.chineseStyle,
-                    secondaryLabel = secondaryLabelProvider,
-                    secondaryAccessibilityLabel = secondaryAccessibilityProvider,
-                )
-            }
-            if (ui.showAgenda) {
-                SampleAgenda(
-                    calendar = calendar,
-                    anchor = ui.anchor,
-                    locale = locale,
-                    state = state,
-                    hijriProvider = hijriProvider,
-                    chineseStyle = ui.chineseStyle,
-                    secondaryLabel = secondaryLabelProvider,
-                    secondaryAccessibilityLabel = secondaryAccessibilityProvider,
-                )
-            }
-            if (ui.showChineseDetails && calendar == SampleCalendar.Chinese) {
-                ChineseDetails(
-                    anchor = ui.anchor,
-                    selection = state.selection,
-                    style = ui.chineseStyle,
-                )
-            }
-        },
-        actions = {
-            Text("Selected dates / range endpoints (ISO):")
-            Text(state.selection.selectedDays.joinToString { LocalDate.ofEpochDay(it).toString() }.ifEmpty { "None" })
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = state::clear) { Text("Clear selection") }
-                if (state.selection.mode == TypeSelectDay.Range) {
-                    TextButton(onClick = { state.selectRange(ui.anchor, ui.anchor + 4) }) {
-                        Text("Select 5-day range")
-                    }
-                }
-                TextButton(onClick = { ui.showDialog = true }) { Text("Open dialog") }
-            }
-            TextButton(onClick = onHeatmap) { Text("Compose heatmap demo") }
-        },
-    )
-    if (ui.showDialog) {
-        AlertDialog(
-            onDismissRequest = { ui.showDialog = false },
-            confirmButton = { TextButton(onClick = { ui.showDialog = false }) { Text("Close") } },
-            title = { Text("${calendar.name} calendar") },
-            text = {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val dialogHeight = sampleDialogViewportHeight(maxHeight)
-                    CalendarSampleViewport(
-                        calendar = calendar,
-                        anchor = ui.anchor,
-                        monthCalendar = sampleMonthNavigationCalendar(calendar, ui.chineseGregorianGrid),
-                        onVisibleMonthChanged = { ui.showMonth(it) },
-                        showModeSelector = false,
-                        showWindowLabel = false,
-                        forcedMode = SampleDisplayMode.HorizontalPager,
-                        viewportHeight = dialogHeight,
-                        minMonthWidth = sampleTargetMonthWidth(ui.showWeekNumbers),
-                    ) { monthAnchor ->
-                        SampleMonth(
-                            calendar = calendar,
-                            anchor = monthAnchor,
-                            locale = locale,
-                            state = state,
-                            previousDays = ui.previousDays,
-                            nextDays = ui.nextDays,
-                            fixedSixRows = ui.fixedSixRows,
-                            hijriProvider = hijriProvider,
-                            hijriToday = hijriToday,
-                            showWeekNumbers = ui.showWeekNumbers,
-                            chineseStyle = ui.chineseStyle,
-                            chineseGregorianGrid = ui.chineseGregorianGrid,
-                            secondaryLabel = secondaryLabelProvider,
-                            secondaryAccessibilityLabel = secondaryAccessibilityProvider,
-                        )
-                    }
-                }
-            },
-        )
-    }
+internal fun sampleEffectiveFirstDayOfWeek(
+    calendar: SampleCalendar,
+    locale: Locale,
+    overrideFirstDay: Int?,
+): Int = overrideFirstDay ?: when (calendar) {
+    SampleCalendar.Hijri -> HijriDefaultFirstDayOfWeek
+    SampleCalendar.SolarHijri, SampleCalendar.SolarHijriNative -> SolarHijriNativeDefaultFirstDayOfWeek
+    SampleCalendar.Gregorian, SampleCalendar.Chinese -> WeekFields.of(locale).firstDayOfWeek.value
 }
 
 @Composable
@@ -468,6 +262,12 @@ internal fun SampleMonth(
     hijriToday: HijriDate,
     showHeader: Boolean = true,
     showWeekNumbers: Boolean = false,
+    useIsoWeekNumber: Boolean = false,
+    firstDayOfWeek: Int? = null,
+    isDateEnabled: (Long) -> Boolean = { true },
+    keyboardNavigation: Boolean = false,
+    onMonthStep: ((Int) -> Unit)? = null,
+    weekendStyling: Boolean = false,
     chineseStyle: ChineseTextStyle = ChineseTextStyle.English,
     chineseGregorianGrid: Boolean = false,
     secondaryLabel: ((Long) -> String?)? = null,
@@ -476,69 +276,107 @@ internal fun SampleMonth(
     val date = LocalDate.ofEpochDay(anchor)
     val calendarLocale = locale.asCalendarLocale()
     val todayDescription = sampleTodayDescription(locale)
+    val effectiveFirstDay = sampleEffectiveFirstDayOfWeek(calendar, locale, firstDayOfWeek)
     val weekNumberProvider: ((Long) -> String?)? = if (showWeekNumbers) {
-        { epochDay -> sampleWeekNumber(epochDay, locale) }
+        { epochDay ->
+            if (useIsoWeekNumber) isoWeekNumber(epochDay).toString() else sampleWeekNumber(epochDay, locale)
+        }
     } else {
         null
     }
+    val weekendContainer = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
+    val weekendContent = MaterialTheme.colorScheme.onTertiaryContainer
+    val dayContent: @Composable (CalendarDayCell, Boolean, Boolean) -> Unit = if (weekendStyling) {
+        remember(weekendContainer, weekendContent) {
+            calendarDayContent(
+                calendarWeekendAppearance(
+                    CalendarDayAppearance(
+                        containerColor = weekendContainer,
+                        contentColor = weekendContent,
+                        bold = true,
+                    ),
+                ),
+            )
+        }
+    } else {
+        { day, _, _ -> Text(day.label) }
+    }
+
     when (calendar) {
         SampleCalendar.Gregorian -> GregorianCalendarMonth(
             month = GregorianYearMonth.fromEpochDay(anchor), selection = state.selection,
             onDateClick = { state.onDayClick(it) }, modifier = Modifier.fillMaxWidth(),
+            firstDayOfWeek = effectiveFirstDay,
             showPreviousMonthDays = previousDays, showNextMonthDays = nextDays, fixedSixRows = fixedSixRows,
             todayDescription = todayDescription, markers = sampleMarkers(date),
-            showHeader = showHeader, weekNumber = weekNumberProvider, locale = calendarLocale,
+            showHeader = showHeader, weekNumber = weekNumberProvider, isDateEnabled = isDateEnabled,
+            locale = calendarLocale, keyboardNavigation = keyboardNavigation, onMonthStep = onMonthStep,
             secondaryLabel = secondaryLabel, secondaryAccessibilityLabel = secondaryAccessibilityLabel,
+            dayContent = dayContent,
         )
         SampleCalendar.Hijri -> HijriCalendarMonth(
             month = hijriProvider.dateForEpochDay(anchor), selection = state.selection,
             onDateClick = { state.onDayClick(it) },
             modifier = Modifier.fillMaxWidth(),
+            firstDayOfWeek = effectiveFirstDay,
             showPreviousMonthDays = previousDays, showNextMonthDays = nextDays, fixedSixRows = fixedSixRows,
             todayEpochDay = hijriProvider.epochDayFor(hijriToday),
             todayDescription = todayDescription, markers = sampleMarkers(date),
             showHeader = showHeader, weekNumber = weekNumberProvider, dateProvider = hijriProvider,
-            locale = calendarLocale,
+            isDateEnabled = isDateEnabled, locale = calendarLocale,
+            keyboardNavigation = keyboardNavigation, onMonthStep = onMonthStep,
             secondaryLabel = secondaryLabel, secondaryAccessibilityLabel = secondaryAccessibilityLabel,
+            dayContent = dayContent,
         )
         SampleCalendar.SolarHijri -> SolarHijriCalendarMonth(
             month = SolarHijriDate.fromEpochDay(anchor), selection = state.selection,
             onDateClick = { state.onDayClick(it) }, modifier = Modifier.fillMaxWidth(),
+            firstDayOfWeek = effectiveFirstDay,
             showPreviousMonthDays = previousDays, showNextMonthDays = nextDays, fixedSixRows = fixedSixRows,
             todayDescription = todayDescription, markers = sampleMarkers(date),
-            showHeader = showHeader, weekNumber = weekNumberProvider, locale = calendarLocale,
+            showHeader = showHeader, weekNumber = weekNumberProvider, isDateEnabled = isDateEnabled,
+            locale = calendarLocale, keyboardNavigation = keyboardNavigation, onMonthStep = onMonthStep,
             secondaryLabel = secondaryLabel, secondaryAccessibilityLabel = secondaryAccessibilityLabel,
+            dayContent = dayContent,
         )
         SampleCalendar.SolarHijriNative -> SolarHijriNativeCalendarMonth(
             month = SolarHijriDate.fromEpochDay(anchor), selection = state.selection,
             onDateClick = { state.onDayClick(it) }, modifier = Modifier.fillMaxWidth(),
+            firstDayOfWeek = effectiveFirstDay,
             showPreviousMonthDays = previousDays, showNextMonthDays = nextDays, fixedSixRows = fixedSixRows,
             todayDescription = todayDescription, markers = sampleMarkers(date),
-            showHeader = showHeader, weekNumber = weekNumberProvider, locale = calendarLocale,
+            showHeader = showHeader, weekNumber = weekNumberProvider, isDateEnabled = isDateEnabled,
+            locale = calendarLocale, keyboardNavigation = keyboardNavigation, onMonthStep = onMonthStep,
             secondaryLabel = secondaryLabel, secondaryAccessibilityLabel = secondaryAccessibilityLabel,
+            dayContent = dayContent,
         )
         SampleCalendar.Chinese -> if (chineseGregorianGrid) {
             GregorianChineseCalendarMonth(
                 month = GregorianYearMonth.fromEpochDay(anchor), selection = state.selection,
                 onDateClick = { state.onDayClick(it) }, modifier = Modifier.fillMaxWidth(),
-                style = chineseStyle, showPreviousMonthDays = previousDays, showNextMonthDays = nextDays,
+                style = chineseStyle, firstDayOfWeek = effectiveFirstDay,
+                showPreviousMonthDays = previousDays, showNextMonthDays = nextDays,
                 fixedSixRows = fixedSixRows, todayDescription = todayDescription, markers = sampleMarkers(date),
-                showHeader = showHeader, weekNumber = weekNumberProvider,
+                showHeader = showHeader, locale = calendarLocale, weekNumber = weekNumberProvider,
+                keyboardNavigation = keyboardNavigation, onMonthStep = onMonthStep,
             )
         } else {
             ChineseCalendarMonth(
                 month = ChineseMonth.fromEpochDay(anchor), selection = state.selection,
                 onDateClick = state::onDayClick, modifier = Modifier.fillMaxWidth(),
-                style = chineseStyle, showPreviousMonthDays = previousDays, showNextMonthDays = nextDays,
+                style = chineseStyle, firstDayOfWeek = effectiveFirstDay,
+                showPreviousMonthDays = previousDays, showNextMonthDays = nextDays,
                 fixedSixRows = fixedSixRows, todayDescription = todayDescription, markers = sampleMarkers(date),
-                showHeader = showHeader, weekNumber = weekNumberProvider,
+                showHeader = showHeader, weekNumber = weekNumberProvider, isDateEnabled = isDateEnabled,
+                keyboardNavigation = keyboardNavigation, onMonthStep = onMonthStep,
                 secondaryLabel = secondaryLabel, secondaryAccessibilityLabel = secondaryAccessibilityLabel,
+                dayContent = dayContent,
             )
         }
     }
 }
 
-/** Demo-only weekly view sharing the month selection and event markers. */
+/** Demo-only weekly view sharing the month selection, first weekday, ISO week toggle, and event markers. */
 @Composable
 internal fun SampleWeek(
     calendar: SampleCalendar,
@@ -548,26 +386,54 @@ internal fun SampleWeek(
     hijriProvider: HijriDateProvider,
     hijriToday: HijriDate,
     showWeekNumbers: Boolean,
+    useIsoWeekNumber: Boolean = false,
+    firstDayOfWeek: Int? = null,
+    isDateEnabled: (Long) -> Boolean = { true },
     chineseStyle: ChineseTextStyle = ChineseTextStyle.English,
     secondaryLabel: ((Long) -> String?)? = null,
     secondaryAccessibilityLabel: ((Long) -> String?)? = null,
 ) {
     val date = LocalDate.ofEpochDay(anchor)
     val calendarLocale = locale.asCalendarLocale()
+    val effectiveFirstDay = sampleEffectiveFirstDayOfWeek(calendar, locale, firstDayOfWeek)
     val week: CalendarWeekData? = runCatching { when (calendar) {
-        SampleCalendar.Gregorian -> gregorianWeekData(anchor, locale = calendarLocale)
+        SampleCalendar.Gregorian -> gregorianWeekData(
+            dateEpochDay = anchor,
+            firstDayOfWeek = effectiveFirstDay,
+            locale = calendarLocale,
+            useIsoWeekNumber = useIsoWeekNumber,
+            isDateEnabled = isDateEnabled,
+        )
         SampleCalendar.Hijri -> hijriWeekData(
             dateEpochDay = anchor,
+            firstDayOfWeek = effectiveFirstDay,
             todayEpochDay = hijriProvider.epochDayFor(hijriToday),
             dateProvider = hijriProvider,
             locale = calendarLocale,
+            useIsoWeekNumber = useIsoWeekNumber,
+            isDateEnabled = isDateEnabled,
         )
-        SampleCalendar.SolarHijri -> solarHijriWeekData(anchor, locale = calendarLocale)
-        SampleCalendar.SolarHijriNative -> solarHijriNativeWeekData(anchor, locale = calendarLocale)
+        SampleCalendar.SolarHijri -> solarHijriWeekData(
+            dateEpochDay = anchor,
+            firstDayOfWeek = effectiveFirstDay,
+            locale = calendarLocale,
+            useIsoWeekNumber = useIsoWeekNumber,
+            isDateEnabled = isDateEnabled,
+        )
+        SampleCalendar.SolarHijriNative -> solarHijriNativeWeekData(
+            dateEpochDay = anchor,
+            firstDayOfWeek = effectiveFirstDay,
+            locale = calendarLocale,
+            useIsoWeekNumber = useIsoWeekNumber,
+            isDateEnabled = isDateEnabled,
+        )
         SampleCalendar.Chinese -> chineseWeekData(
             epochDay = anchor,
             style = chineseStyle,
+            firstDayOfWeek = effectiveFirstDay,
             todayEpochDay = LocalDate.now().toEpochDay(),
+            useIsoWeekNumber = useIsoWeekNumber,
+            isDateEnabled = isDateEnabled,
         )
     } }.getOrNull()
     if (week == null) {
@@ -575,7 +441,11 @@ internal fun SampleWeek(
         return
     }
     val weekNumber = if (showWeekNumbers) {
-        week.weekNumber ?: sampleWeekNumber(week.days.first().epochDay, locale)
+        week.weekNumber ?: if (useIsoWeekNumber) {
+            isoWeekNumber(week.days.first().epochDay).toString()
+        } else {
+            sampleWeekNumber(week.days.first().epochDay, locale)
+        }
     } else {
         null
     }
@@ -597,12 +467,14 @@ internal fun SampleAgenda(
     locale: Locale,
     state: CalendarSelectionState,
     hijriProvider: HijriDateProvider,
+    firstDayOfWeek: Int? = null,
+    isDateEnabled: (Long) -> Boolean = { true },
     chineseStyle: ChineseTextStyle = ChineseTextStyle.English,
     secondaryLabel: ((Long) -> String?)? = null,
     secondaryAccessibilityLabel: ((Long) -> String?)? = null,
 ) {
     val date = LocalDate.ofEpochDay(anchor)
-    val data = remember(calendar, anchor, locale, hijriProvider, chineseStyle) {
+    val data = remember(calendar, anchor, locale, hijriProvider, chineseStyle, firstDayOfWeek, isDateEnabled) {
         runCatching {
             sampleMonthData(
                 calendar = calendar,
@@ -610,6 +482,8 @@ internal fun SampleAgenda(
                 locale = locale,
                 hijriDateProvider = hijriProvider,
                 chineseStyle = chineseStyle,
+                firstDayOfWeek = firstDayOfWeek,
+                isDateEnabled = isDateEnabled,
             )
         }
     }
@@ -638,6 +512,50 @@ internal fun SampleAgenda(
     )
 }
 
+/** Demo-only hour timeline exercising [CalendarDayView] with overlapping events and a "now" line. */
+@Composable
+internal fun SampleDayView(
+    anchorEpochDay: Long,
+) {
+    val primary = MaterialTheme.colorScheme.primaryContainer
+    val secondary = MaterialTheme.colorScheme.secondaryContainer
+    val tertiary = MaterialTheme.colorScheme.tertiaryContainer
+    val events = remember(anchorEpochDay, primary, secondary, tertiary) {
+        listOf(
+            CalendarDayEvent("standup", 9 * 60, 9 * 60 + 45, "Team standup", primary),
+            CalendarDayEvent("design", 10 * 60, 11 * 60 + 30, "Design review", secondary),
+            CalendarDayEvent("pairing", 10 * 60 + 30, 12 * 60, "Calendar pairing", tertiary),
+            CalendarDayEvent("lunch", 13 * 60, 14 * 60, "Lunch break", primary),
+            CalendarDayEvent("demo", 15 * 60, 16 * 60 + 15, "Release demo", secondary),
+        )
+    }
+    var lastClicked by rememberSaveable { mutableStateOf<String?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = "Day timeline: ${LocalDate.ofEpochDay(anchorEpochDay)}",
+            style = MaterialTheme.typography.titleSmall,
+        )
+        lastClicked?.let { title ->
+            Text(
+                text = "Selected event: $title",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        CalendarDayView(
+            events = events,
+            hourLabel = { hour -> "%02d:00".format(hour) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(sampleBoundedViewportHeight(360.dp, LocalSamplePaneHeight.current)),
+            firstHour = 8,
+            lastHour = 19,
+            nowMinute = 11 * 60 + 15,
+            onEventClick = { event -> lastClicked = event.title },
+        )
+    }
+}
+
 /** Demo-only marker every week; the library leaves event semantics to the host. */
 @Composable
 private fun sampleMarkers(date: LocalDate): Map<Long, List<CalendarDayMarker>> {
@@ -656,6 +574,9 @@ internal fun sampleTodayDescription(locale: Locale): String = when (locale.langu
     "de" -> "Heute"
     "fa" -> "امروز"
     "ar" -> "اليوم"
+    "fr" -> "Aujourd'hui"
+    "es" -> "Hoy"
+    "zh" -> "今天"
     else -> "Today"
 }
 
@@ -664,7 +585,7 @@ internal fun sampleTodayDescription(locale: Locale): String = when (locale.langu
  * Gregorian date, formatted Chinese date and explicit leap-month status.
  */
 @Composable
-private fun ChineseDetails(
+internal fun ChineseDetails(
     anchor: Long,
     selection: CalendarSelection,
     style: ChineseTextStyle,
@@ -687,5 +608,5 @@ private fun ChineseDetails(
     }
 }
 
-/** Languages the sample app ships translations for; the library supports more. */
-internal val SampleLanguageTags: List<String> = listOf("en", "de", "fa", "ar")
+/** All languages supported by the library's pure Kotlin label tables. */
+internal val SampleLanguageTags: List<String> = CalendarLocale.supportedLanguages

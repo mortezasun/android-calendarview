@@ -6,10 +6,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -35,6 +40,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.develotter.calendarview.calendars.hijri.OffsetHijriDateProvider
 import com.develotter.calendarview.compose.CalendarYearHeatmap
+import com.develotter.calendarview.compose.HeatmapBuckets
+import com.develotter.calendarview.compose.HeatmapLegend
 import com.develotter.calendarview.compose.HeatmapOrientation
 import com.develotter.calendarview.compose.HeatmapStyle
 import com.develotter.calendarview.compose.rememberCalendarSelectionState
@@ -66,12 +73,24 @@ private enum class SampleHeatmapCells { Default, Compact, Rounded }
 /** Demo today-border colors, mirroring todayBorderColor of the month views. */
 private enum class SampleTodayColor { Theme, Blue, Magenta }
 
-private val firstDayOptions = listOf<DayOfWeek?>(null, DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
+private val firstDayOptions = listOf<DayOfWeek?>(
+    null,
+    DayOfWeek.MONDAY,
+    DayOfWeek.TUESDAY,
+    DayOfWeek.WEDNESDAY,
+    DayOfWeek.THURSDAY,
+    DayOfWeek.FRIDAY,
+    DayOfWeek.SATURDAY,
+    DayOfWeek.SUNDAY,
+)
+
+private val sampleHeatmapBuckets = HeatmapBuckets(listOf(0.25f, 0.5f, 0.75f))
 
 /**
  * Deterministic synthetic intensities; no user activity or persistence is implied.
  * Offers the same configuration as the month demo (locale, RTL, first weekday, disabled
- * dates, selection modes) plus heatmap-specific orientation, palette and cell style.
+ * dates, selection modes) plus heatmap-specific orientation, palette, cell style, stepped buckets
+ * + legend, and dialog mode.
  */
 @Composable
 internal fun HeatmapSample(applySafeDrawing: Boolean = true) {
@@ -88,6 +107,8 @@ internal fun HeatmapSample(applySafeDrawing: Boolean = true) {
     var rtl by rememberSaveable { mutableStateOf(false) }
     var firstDayIndex by rememberSaveable { mutableIntStateOf(0) }
     var disableFuture by rememberSaveable { mutableStateOf(false) }
+    var useBuckets by rememberSaveable { mutableStateOf(false) }
+    var showHeatmapDialog by rememberSaveable { mutableStateOf(false) }
     var orientationName by rememberSaveable { mutableStateOf(HeatmapOrientation.WeeksAsColumns.name) }
     var paletteName by rememberSaveable { mutableStateOf(SampleHeatmapPalette.RedGreen.name) }
     var cellsName by rememberSaveable { mutableStateOf(SampleHeatmapCells.Default.name) }
@@ -127,6 +148,7 @@ internal fun HeatmapSample(applySafeDrawing: Boolean = true) {
         SampleTodayColor.Blue -> Color(0xFF1565C0)
         SampleTodayColor.Magenta -> Color(0xFFC2185B)
     }
+    val activeBuckets = if (useBuckets) sampleHeatmapBuckets else null
 
     CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Surface(Modifier.fillMaxSize()) {
@@ -187,7 +209,7 @@ internal fun HeatmapSample(applySafeDrawing: Boolean = true) {
                         }
                     }
                     ChipRow {
-                        listOf("en", "de", "fa", "ar").forEach { tag ->
+                        SampleLanguageTags.forEach { tag ->
                             FilterChip(selected = localeTag == tag, onClick = { localeTag = tag }, label = { Text(tag) })
                         }
                         Text("RTL")
@@ -237,10 +259,34 @@ internal fun HeatmapSample(applySafeDrawing: Boolean = true) {
                         Switch(checked = labels, onCheckedChange = { labels = it })
                         Text("Disable future days")
                         Switch(checked = disableFuture, onCheckedChange = { disableFuture = it })
+                        Text("Stepped buckets")
+                        Switch(checked = useBuckets, onCheckedChange = { useBuckets = it })
                     }
                 },
                 content = {
                     val orientation = HeatmapOrientation.valueOf(orientationName)
+                    if (activeBuckets != null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Bucket legend", style = MaterialTheme.typography.labelMedium)
+                            HeatmapLegend(
+                                buckets = activeBuckets,
+                                style = style,
+                                colorForIntensity = colorForIntensity,
+                                label = { bucket ->
+                                    Text(
+                                        text = when (bucket) {
+                                            0 -> "0%"
+                                            1 -> "25%"
+                                            2 -> "50%"
+                                            else -> "75%+"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                },
+                                contentDescription = { bucket -> "Intensity bucket ${bucket + 1}" },
+                            )
+                        }
+                    }
                     months.fold(
                         onSuccess = { monthData ->
                             CalendarYearHeatmap(
@@ -256,6 +302,7 @@ internal fun HeatmapSample(applySafeDrawing: Boolean = true) {
                                 todayBorderColor = todayBorderColor,
                                 header = { Text(it, style = MaterialTheme.typography.titleMedium) },
                                 weekdayContent = { Text(it, style = MaterialTheme.typography.labelSmall) },
+                                buckets = activeBuckets,
                                 colorForIntensity = colorForIntensity,
                             )
                         },
@@ -271,11 +318,67 @@ internal fun HeatmapSample(applySafeDrawing: Boolean = true) {
                     if (mode != TypeSelectDay.None) {
                         Text("Selected dates / range endpoints (ISO):")
                         Text(state.selection.selectedDays.joinToString { LocalDate.ofEpochDay(it).toString() }.ifEmpty { "None" })
-                        TextButton(onClick = state::clear) { Text("Clear selection") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (mode != TypeSelectDay.None) {
+                            TextButton(onClick = state::clear) { Text("Clear selection") }
+                        }
+                        TextButton(onClick = { showHeatmapDialog = true }) { Text("Open heatmap dialog") }
                     }
                 },
             )
         }
+    }
+    if (showHeatmapDialog) {
+        val orientation = HeatmapOrientation.valueOf(orientationName)
+        AlertDialog(
+            onDismissRequest = { showHeatmapDialog = false },
+            confirmButton = { TextButton(onClick = { showHeatmapDialog = false }) { Text("Close") } },
+            title = { Text("${calendar.name} heatmap ($year)") },
+            text = {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val dialogHeight = sampleDialogViewportHeight(maxHeight)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(dialogHeight)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        months.fold(
+                            onSuccess = { monthData ->
+                                CalendarYearHeatmap(
+                                    months = monthData.take(3),
+                                    onDayClick = { day ->
+                                        if (mode == TypeSelectDay.None) {
+                                            selected = day.epochDay
+                                        } else {
+                                            state.onDayClick(day.epochDay)
+                                        }
+                                    },
+                                    showWeekdayLabels = labels,
+                                    showHeader = header,
+                                    orientation = orientation,
+                                    style = style,
+                                    selection = if (mode == TypeSelectDay.None) null else state.selection,
+                                    todayBorderColor = todayBorderColor,
+                                    header = { Text(it, style = MaterialTheme.typography.titleMedium) },
+                                    weekdayContent = { Text(it, style = MaterialTheme.typography.labelSmall) },
+                                    buckets = activeBuckets,
+                                    colorForIntensity = colorForIntensity,
+                                )
+                            },
+                            onFailure = { error ->
+                                Text(
+                                    error.message ?: "Unsupported calendar year",
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            },
+                        )
+                    }
+                }
+            },
+        )
     }
     selected?.let { epochDay ->
         val day = months.getOrNull()

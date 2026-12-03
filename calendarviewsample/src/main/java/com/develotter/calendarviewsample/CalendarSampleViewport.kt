@@ -57,6 +57,7 @@ internal fun CalendarSampleViewport(
     forcedMode: SampleDisplayMode? = null,
     viewportHeight: Dp = sampleBoundedViewportHeight(480.dp, LocalSamplePaneHeight.current),
     minMonthWidth: Dp = sampleTargetMonthWidth(showWeekNumbers = false),
+    maxColumns: Int = Int.MAX_VALUE,
     monthContent: @Composable (Long) -> Unit,
 ) {
     var modeName by rememberSaveable { mutableStateOf(SampleDisplayMode.Single.name) }
@@ -101,6 +102,7 @@ internal fun CalendarSampleViewport(
                     showWindowLabel = showWindowLabel,
                     viewportHeight = viewportHeight,
                     minMonthWidth = minMonthWidth,
+                    maxColumns = maxColumns,
                     monthContent = monthContent,
                 )
             }
@@ -117,6 +119,7 @@ private fun SynchronizedMonthViewport(
     showWindowLabel: Boolean,
     viewportHeight: Dp,
     minMonthWidth: Dp,
+    maxColumns: Int,
     monthContent: @Composable (Long) -> Unit,
 ) {
     val target = months.indexOf(desired)
@@ -197,7 +200,7 @@ private fun SynchronizedMonthViewport(
         }
         SampleDisplayMode.AdaptiveColumns -> CalendarMonthColumns(
             monthCount = months.size, modifier = viewport, state = gridState,
-            minMonthWidth = minMonthWidth, monthKey = { months[it] },
+            minMonthWidth = minMonthWidth, maxColumns = maxColumns, monthKey = { months[it] },
         ) { index ->
             monthContent(months[index])
         }

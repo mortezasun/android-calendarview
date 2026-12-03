@@ -17,7 +17,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,29 +40,29 @@ private data class SampleFeatureItem(
 
 private val SampleLibraryFeatures: List<SampleFeatureItem> = listOf(
     SampleFeatureItem(
-        title = "Dynamic Secondary Calendar Labels",
+        title = "Dynamic Secondary Calendar Labels & 7 Locales",
         module = ":library + all 5 engines",
-        description = "Overlay any calendar engine (Gregorian, Hijri, SolarHijri, SolarHijriNative, Chinese) as a second label and screen-reader description inside Month, Week, and Agenda views.",
+        description = "Overlay any calendar engine as a second label and screen-reader description across Month, Week, and Agenda views, with caller-selected CalendarLocale (en, de, fa, ar, fr, es, zh) and configurable first day of week.",
     ),
     SampleFeatureItem(
-        title = "Saveable Selection & Range Policy",
+        title = "Saveable Selection, Presets, Window & Range Drag",
         module = ":library",
-        description = "Single, Multiple, and Range selections keyed strictly by epoch day, backed by rememberSaveable with configurable min/max CalendarRangePolicy rules.",
+        description = "Single, Multiple, and Range selections keyed by epoch day with rememberSaveable, CalendarRangePolicy, CalendarDateWindow, CalendarSelection.presets, and CalendarRangeDrag.",
     ),
     SampleFeatureItem(
-        title = "Scalable Month Containers",
+        title = "Scalable Month Containers, Picker & Dialogs",
         module = ":library",
-        description = "Vertical and horizontal CalendarMonthList, CalendarMonthPager, adaptive CalendarMonthColumns, and calendar-independent CalendarMonthHeader.",
+        description = "Vertical/horizontal CalendarMonthList, CalendarMonthPager, CalendarMonthColumns (with maxColumns cap), CalendarMonthHeader, CalendarMonthPicker, and dialog previews.",
     ),
     SampleFeatureItem(
-        title = "Week Grid, Agenda & Markers",
+        title = "Week Grid, Agenda, Day Timeline & Styling",
         module = ":library",
-        description = "CalendarWeekGrid and CalendarAgenda share the CalendarWeekData / CalendarMonthData contracts, today rings, disabled predicates, and multi-dot CalendarDayMarker support.",
+        description = "CalendarWeekGrid (with opt-in ISO week numbers), CalendarAgenda, CalendarDayView with overlap layout, CalendarDayMarker dots, keyboard navigation, and calendarDayContent weekend styling.",
     ),
     SampleFeatureItem(
-        title = "Contribution Heatmaps",
+        title = "Contribution Heatmaps, Buckets & Legend",
         module = ":library + engines",
-        description = "CalendarYearHeatmap with WeeksAsColumns or WeeksAsRows orientation, customizable HeatmapStyle geometry, interactive sizing, and intensity palettes.",
+        description = "CalendarYearHeatmap with WeeksAsColumns or WeeksAsRows orientation, HeatmapStyle geometry, stepped HeatmapBuckets + HeatmapLegend, and dialog mode.",
     ),
     SampleFeatureItem(
         title = "Adaptive Layout, Foldables & Accessibility",
@@ -137,11 +136,6 @@ internal fun SampleHomeScreen(
                         Icon(SampleIcons.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Explore Calendars")
-                    }
-                    FilledTonalButton(onClick = { ui.navigateTo(SampleDestination.Playground) }) {
-                        Icon(SampleIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Open Playground")
                     }
                     OutlinedButton(onClick = { ui.navigateTo(SampleDestination.Heatmaps) }) {
                         Icon(SampleIcons.GridView, contentDescription = null, modifier = Modifier.size(18.dp))

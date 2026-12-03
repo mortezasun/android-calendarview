@@ -281,10 +281,29 @@ class CalendarSampleStateTest {
         assertEquals(SampleCalendar.Hijri, state.calendar)
         assertEquals(SampleSecondaryCalendar.Gregorian, state.secondaryCalendar)
 
-        state.navigateTo(SampleDestination.Playground)
-        assertEquals(SampleDestination.Playground, state.destination)
-        state.calendarViewModeName = SampleCalendarViewMode.Agenda.name
-        assertEquals(SampleCalendarViewMode.Agenda, state.calendarViewMode)
+        state.navigateTo(SampleDestination.Heatmaps)
+        assertEquals(SampleDestination.Heatmaps, state.destination)
+        state.calendarViewModeName = SampleCalendarViewMode.Day.name
+        assertEquals(SampleCalendarViewMode.Day, state.calendarViewMode)
+
+        assertNull(state.firstDayOfWeekOrNull)
+        state.firstDayOfWeek = 7
+        assertEquals(7, state.firstDayOfWeekOrNull)
+
+        assertEquals(Int.MAX_VALUE, state.maxColumnsCap)
+        state.maxColumns = 2
+        assertEquals(2, state.maxColumnsCap)
+
+        state.useIsoWeekNumber = true
+        state.limitDateWindow = true
+        state.weekendStyling = true
+        state.keyboardNavigation = true
+        state.showMonthPicker = true
+        assertTrue(state.useIsoWeekNumber)
+        assertTrue(state.limitDateWindow)
+        assertTrue(state.weekendStyling)
+        assertTrue(state.keyboardNavigation)
+        assertTrue(state.showMonthPicker)
     }
 }
 

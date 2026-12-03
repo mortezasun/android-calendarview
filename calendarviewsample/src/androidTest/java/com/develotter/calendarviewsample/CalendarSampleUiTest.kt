@@ -60,8 +60,8 @@ class CalendarSampleUiTest {
         compose.waitForIdle()
     }
 
-    private fun openPlayground() {
-        click("Playground")
+    private fun openCalendars() {
+        click("Calendars")
     }
 
     private fun clickDialog(label: String) {
@@ -87,12 +87,22 @@ class CalendarSampleUiTest {
         assertDisplayedInMainViewport(compose.onNodeWithText(caption(month)))
     }
 
+    private fun clickIndexed(label: String, index: Int) {
+        val node = compose.onAllNodesWithText(label)[index]
+        try {
+            node.performScrollTo()
+        } catch (_: AssertionError) {
+            // Node is outside any scrollable container
+        }
+        node.performClick()
+        compose.waitForIdle()
+    }
+
     private fun selectSingleGregorian() {
         click("Gregorian")
         // "Single" appears once for the selection mode and once for the display mode.
-        compose.onAllNodesWithText("Single")[0].performClick()
-        compose.onAllNodesWithText("Single")[1].performClick()
-        compose.waitForIdle()
+        clickIndexed("Single", 0)
+        clickIndexed("Single", 1)
     }
 
     private fun scrollMainViewportUp() {
@@ -152,6 +162,7 @@ class CalendarSampleUiTest {
     fun homeShowcaseDisplaysAllCalendarModulesAndNavigatesToExplorer() {
         compose.onNodeWithText("Multi-Calendar Compose Toolkit").assertIsDisplayed()
         compose.onNodeWithText("Today Across All Calendars").assertExists()
+        compose.onNodeWithText("Playground").assertDoesNotExist()
         for (info in SampleCalendarCatalog) {
             val artifact = compose.onNodeWithText(info.artifact)
             artifact.performScrollTo()
@@ -164,16 +175,15 @@ class CalendarSampleUiTest {
     @Test
     fun calendarsExplorerSupportsDynamicSecondaryLabelsAndViewModes() {
         val todayEpochDay = LocalDate.now().toEpochDay()
-        click("Calendars")
+        openCalendars()
         compose.onNodeWithText("Gregorian Module").assertIsDisplayed()
 
         click("2nd: Hijri")
+        showViewport()
         val hijriSecondaryA11y = requireNotNull(
             hijriAccessibilityLabel(todayEpochDay, locale = CalendarLocale.English),
         )
-        val cellWithHijri = compose.onNodeWithContentDescription(hijriSecondaryA11y, substring = true)
-        cellWithHijri.performScrollTo()
-        cellWithHijri.assertIsDisplayed()
+        assertDisplayedInMainViewport(compose.onNodeWithContentDescription(hijriSecondaryA11y, substring = true))
 
         click("Week")
         compose.onNodeWithContentDescription(hijriSecondaryA11y, substring = true).assertExists()
@@ -181,25 +191,41 @@ class CalendarSampleUiTest {
         click("Agenda")
         compose.onNode(hasText("Agenda:", substring = true)).assertExists()
 
+        click("Day")
+        compose.onNode(hasText("Day timeline:", substring = true)).assertExists()
+        compose.onNodeWithText("Team standup").assertExists()
+
         click("Month")
         click("SolarHijriNative")
-        compose.onNodeWithText("Solar Hijri (Native) Module").assertIsDisplayed()
+        compose.onNodeWithText("Solar Hijri (Native) Module").assertExists()
         click("2nd: Chinese")
+        showViewport()
         val chineseSecondaryA11y = requireNotNull(chineseAccessibilityLabel(todayEpochDay))
-        val solarWithChinese = compose.onNodeWithContentDescription(chineseSecondaryA11y, substring = true)
-        solarWithChinese.performScrollTo()
-        solarWithChinese.assertIsDisplayed()
+        assertDisplayedInMainViewport(compose.onNodeWithContentDescription(chineseSecondaryA11y, substring = true))
     }
 
     @Test
-    fun heatmapsTabRendersIntegratedHeatmapView() {
+    fun calendarsTabSupportsFirstDayOfWeekAndMonthPickerDialog() {
+        openCalendars()
+        click("Mon")
+        click("Sun")
+        click("Pick month")
+        compose.onNode(hasText("Pick month") and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        clickDialog("Close")
+    }
+
+    @Test
+    fun heatmapsTabRendersIntegratedHeatmapViewAndDialog() {
         click("Heatmaps")
         compose.onNode(hasText("Gregorian heatmap:", substring = true)).assertIsDisplayed()
+        click("Open heatmap dialog")
+        compose.onNode(hasText("Gregorian heatmap (", substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        clickDialog("Close")
     }
 
     @Test
     fun swipeThenNextDialogAndModeSwitchUseTheReachedMonth() {
-        openPlayground()
+        openCalendars()
         val initial = monthOf(LocalDate.now())
         click("HorizontalPager")
         assertMonth(initial)
@@ -219,7 +245,7 @@ class CalendarSampleUiTest {
 
     @Test
     fun everyListAndPagerModeAcceptsProgrammaticNavigation() {
-        openPlayground()
+        openCalendars()
         val initial = monthOf(LocalDate.now())
         assertMonth(initial)
         for (mode in listOf("VerticalList", "HorizontalList", "HorizontalPager", "VerticalPager")) {
@@ -234,7 +260,7 @@ class CalendarSampleUiTest {
 
     @Test
     fun selectingVisibleDayInMainViewportUpdatesSelection() {
-        openPlayground()
+        openCalendars()
         val selected = LocalDate.ofEpochDay(monthOf(LocalDate.now()).atDay(1))
         val description = englishDescription(selected)
         selectSingleGregorian()
@@ -248,7 +274,7 @@ class CalendarSampleUiTest {
 
     @Test
     fun touchingVisibleDayInMainViewportUpdatesSelection() {
-        openPlayground()
+        openCalendars()
         val selected = LocalDate.ofEpochDay(monthOf(LocalDate.now()).atDay(1))
         val description = englishDescription(selected)
         selectSingleGregorian()
@@ -262,7 +288,7 @@ class CalendarSampleUiTest {
 
     @Test
     fun selectedDateAndVisibleMonthSurviveActualActivityRecreation() {
-        openPlayground()
+        openCalendars()
         val initial = monthOf(LocalDate.now())
         val selected = LocalDate.ofEpochDay(initial.atDay(1))
         val description = englishDescription(selected)
@@ -289,7 +315,7 @@ class CalendarSampleUiTest {
 
     @Test
     fun selectingInDialogUpdatesTheMainSelectionSummary() {
-        openPlayground()
+        openCalendars()
         val selected = LocalDate.ofEpochDay(monthOf(LocalDate.now()).atDay(1))
         val description = englishDescription(selected)
         click("Open dialog")
@@ -302,7 +328,7 @@ class CalendarSampleUiTest {
 
     @Test
     fun dialogPagerSwipesToAdjacentMonth() {
-        openPlayground()
+        openCalendars()
         val initial = monthOf(LocalDate.now())
         click("Open dialog")
         compose.onNode(hasText(caption(initial)) and hasAnyAncestor(isDialog())).assertIsDisplayed()
@@ -315,7 +341,7 @@ class CalendarSampleUiTest {
 
     @Test
     fun everyCalendarAndLocaleRendersTheExpectedCaptionContent() {
-        openPlayground()
+        openCalendars()
         val today = LocalDate.now()
         for (tag in listOf("en", "de", "fa", "ar")) {
             val locale = CalendarLocale(tag)
@@ -362,7 +388,7 @@ class CalendarSampleUiTest {
     @Test
     fun headerLanguageSwitchLocalizesTitleAndDayDescriptions() {
         val month = monthOf(LocalDate.now())
-        openPlayground()
+        openCalendars()
         for (tag in listOf("fa", "de", "ar")) {
             val locale = CalendarLocale(tag)
             selectHeaderLanguage(tag)
@@ -385,12 +411,11 @@ class CalendarSampleUiTest {
 
     @Test
     fun gregorianCaptionIsDisplayedInSingleMainViewport() {
-        openPlayground()
+        openCalendars()
         val today = LocalDate.now()
         click("en")
         click("Gregorian")
-        compose.onAllNodesWithText("Single")[1].performClick()
-        compose.waitForIdle()
+        clickIndexed("Single", 1)
         val title = caption(monthOf(today))
         showViewport()
         assertDisplayedInMainViewport(compose.onNodeWithText(title))

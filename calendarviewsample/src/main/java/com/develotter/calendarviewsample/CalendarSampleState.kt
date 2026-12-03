@@ -22,15 +22,15 @@ import java.util.Locale
 internal enum class SampleDestination(val label: String) {
     Home("Home"),
     Calendars("Calendars"),
-    Playground("Playground"),
     Heatmaps("Heatmaps"),
 }
 
-/** Focused view modes inside each individual calendar page. */
+/** Focused view modes inside the unified Calendars tab. */
 internal enum class SampleCalendarViewMode(val label: String) {
     Month("Month"),
     Week("Week"),
     Agenda("Agenda"),
+    Day("Day"),
 }
 
 /**
@@ -63,6 +63,13 @@ internal class CalendarSampleState(
     private val secondaryCalendarNameState: MutableState<String> = mutableStateOf(SampleSecondaryCalendar.None.name),
     private val destinationNameState: MutableState<String> = mutableStateOf(SampleDestination.Home.name),
     private val calendarViewModeNameState: MutableState<String> = mutableStateOf(SampleCalendarViewMode.Month.name),
+    private val firstDayOfWeekState: MutableIntState = mutableIntStateOf(0),
+    private val useIsoWeekNumberState: MutableState<Boolean> = mutableStateOf(false),
+    private val limitDateWindowState: MutableState<Boolean> = mutableStateOf(false),
+    private val weekendStylingState: MutableState<Boolean> = mutableStateOf(false),
+    private val keyboardNavigationState: MutableState<Boolean> = mutableStateOf(false),
+    private val maxColumnsState: MutableIntState = mutableIntStateOf(0),
+    private val showMonthPickerState: MutableState<Boolean> = mutableStateOf(false),
 ) {
     var calendarName: String by calendarNameState
     var modeName: String by modeNameState
@@ -86,6 +93,15 @@ internal class CalendarSampleState(
     var secondaryCalendarName: String by secondaryCalendarNameState
     var destinationName: String by destinationNameState
     var calendarViewModeName: String by calendarViewModeNameState
+    /** `0` uses the active calendar's default first weekday; `1..7` forces ISO Monday..Sunday. */
+    var firstDayOfWeek: Int by firstDayOfWeekState
+    var useIsoWeekNumber: Boolean by useIsoWeekNumberState
+    var limitDateWindow: Boolean by limitDateWindowState
+    var weekendStyling: Boolean by weekendStylingState
+    var keyboardNavigation: Boolean by keyboardNavigationState
+    /** `0` means unbounded (`Int.MAX_VALUE`); `1..3` caps `CalendarMonthColumns`. */
+    var maxColumns: Int by maxColumnsState
+    var showMonthPicker: Boolean by showMonthPickerState
 
     /**
      * Gregorian overlay toggle. Turning it off returns to the Chinese month grid; an anchor that
@@ -107,6 +123,8 @@ internal class CalendarSampleState(
     val secondaryCalendar: SampleSecondaryCalendar get() = SampleSecondaryCalendar.valueOf(secondaryCalendarName)
     val destination: SampleDestination get() = SampleDestination.valueOf(destinationName)
     val calendarViewMode: SampleCalendarViewMode get() = SampleCalendarViewMode.valueOf(calendarViewModeName)
+    val firstDayOfWeekOrNull: Int? get() = firstDayOfWeek.takeIf { it in 1..7 }
+    val maxColumnsCap: Int get() = if (maxColumns in 1..3) maxColumns else Int.MAX_VALUE
 
     /** Switches destination in the Material 3 navigation shell. */
     fun navigateTo(target: SampleDestination) {
@@ -126,9 +144,6 @@ internal class CalendarSampleState(
     /** Switches the calendar engine and clears a stale navigation error. */
     fun selectCalendar(item: SampleCalendar) {
         calendarName = item.name
-        // The Chinese engine has a smaller range than the Gregorian date type. Keep the switch
-        // usable at an unsupported anchor by showing the nearest supported month and saying so;
-        // the shared selection is intentionally untouched. All conversions below stay in range.
         if (item == SampleCalendar.Chinese && !ChineseCalendarEngine.isSupported(anchor)) {
             anchor = anchor.coerceIn(
                 ChineseCalendarEngine.MIN_EPOCH_DAY,
@@ -214,10 +229,19 @@ internal fun rememberCalendarSampleState(): CalendarSampleState {
     val secondaryCalendarName = rememberSaveable { mutableStateOf(SampleSecondaryCalendar.None.name) }
     val destinationName = rememberSaveable { mutableStateOf(SampleDestination.Home.name) }
     val calendarViewModeName = rememberSaveable { mutableStateOf(SampleCalendarViewMode.Month.name) }
+    val firstDayOfWeek = rememberSaveable { mutableIntStateOf(0) }
+    val useIsoWeekNumber = rememberSaveable { mutableStateOf(false) }
+    val limitDateWindow = rememberSaveable { mutableStateOf(false) }
+    val weekendStyling = rememberSaveable { mutableStateOf(false) }
+    val keyboardNavigation = rememberSaveable { mutableStateOf(false) }
+    val maxColumns = rememberSaveable { mutableIntStateOf(0) }
+    val showMonthPicker = rememberSaveable { mutableStateOf(false) }
     return CalendarSampleState(
         calendarName, modeName, localeTag, rtl, previousDays, nextDays, fixedSixRows, showWeek,
         showAgenda, showWeekNumbers, customStyle, useHeaderApi, limitRange, hijriOffset, anchor,
         showDialog, error, chineseStyleName, showChineseDetails, chineseGregorianGrid,
-        secondaryCalendarName, destinationName, calendarViewModeName,
+        secondaryCalendarName, destinationName, calendarViewModeName, firstDayOfWeek,
+        useIsoWeekNumber, limitDateWindow, weekendStyling, keyboardNavigation, maxColumns,
+        showMonthPicker,
     )
 }

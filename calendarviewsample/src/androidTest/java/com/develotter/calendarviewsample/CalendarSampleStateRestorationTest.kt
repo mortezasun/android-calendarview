@@ -65,6 +65,13 @@ class CalendarSampleStateRestorationTest {
                     Text("secondary:${ui.secondaryCalendarName}")
                     Text("destination:${ui.destinationName}")
                     Text("viewMode:${ui.calendarViewModeName}")
+                    Text("firstDay:${ui.firstDayOfWeek}")
+                    Text("isoWeek:${ui.useIsoWeekNumber}")
+                    Text("dateWindow:${ui.limitDateWindow}")
+                    Text("weekend:${ui.weekendStyling}")
+                    Text("keyboard:${ui.keyboardNavigation}")
+                    Text("maxColumns:${ui.maxColumns}")
+                    Text("monthPicker:${ui.showMonthPicker}")
 
                     Button(onClick = {
                         ui.selectCalendar(SampleCalendar.Hijri)
@@ -88,7 +95,14 @@ class CalendarSampleStateRestorationTest {
                         ui.chineseGregorianGrid = true
                         ui.secondaryCalendarName = SampleSecondaryCalendar.Chinese.name
                         ui.navigateTo(SampleDestination.Calendars)
-                        ui.calendarViewModeName = SampleCalendarViewMode.Week.name
+                        ui.calendarViewModeName = SampleCalendarViewMode.Day.name
+                        ui.firstDayOfWeek = 6
+                        ui.useIsoWeekNumber = true
+                        ui.limitDateWindow = true
+                        ui.weekendStyling = true
+                        ui.keyboardNavigation = true
+                        ui.maxColumns = 2
+                        ui.showMonthPicker = true
                     }) {
                         Text("modify")
                     }
@@ -119,7 +133,14 @@ class CalendarSampleStateRestorationTest {
         compose.onNodeWithText("chineseGregorianGrid:true").assertExists()
         compose.onNodeWithText("secondary:Chinese").assertExists()
         compose.onNodeWithText("destination:Calendars").assertExists()
-        compose.onNodeWithText("viewMode:Week").assertExists()
+        compose.onNodeWithText("viewMode:Day").assertExists()
+        compose.onNodeWithText("firstDay:6").assertExists()
+        compose.onNodeWithText("isoWeek:true").assertExists()
+        compose.onNodeWithText("dateWindow:true").assertExists()
+        compose.onNodeWithText("weekend:true").assertExists()
+        compose.onNodeWithText("keyboard:true").assertExists()
+        compose.onNodeWithText("maxColumns:2").assertExists()
+        compose.onNodeWithText("monthPicker:true").assertExists()
 
         restoration.emulateSavedInstanceStateRestore()
 
@@ -144,7 +165,14 @@ class CalendarSampleStateRestorationTest {
         compose.onNodeWithText("chineseGregorianGrid:true").assertTextEquals("chineseGregorianGrid:true")
         compose.onNodeWithText("secondary:Chinese").assertTextEquals("secondary:Chinese")
         compose.onNodeWithText("destination:Calendars").assertTextEquals("destination:Calendars")
-        compose.onNodeWithText("viewMode:Week").assertTextEquals("viewMode:Week")
+        compose.onNodeWithText("viewMode:Day").assertTextEquals("viewMode:Day")
+        compose.onNodeWithText("firstDay:6").assertTextEquals("firstDay:6")
+        compose.onNodeWithText("isoWeek:true").assertTextEquals("isoWeek:true")
+        compose.onNodeWithText("dateWindow:true").assertTextEquals("dateWindow:true")
+        compose.onNodeWithText("weekend:true").assertTextEquals("weekend:true")
+        compose.onNodeWithText("keyboard:true").assertTextEquals("keyboard:true")
+        compose.onNodeWithText("maxColumns:2").assertTextEquals("maxColumns:2")
+        compose.onNodeWithText("monthPicker:true").assertTextEquals("monthPicker:true")
     }
 
     @Test
