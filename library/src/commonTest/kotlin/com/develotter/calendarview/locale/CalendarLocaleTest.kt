@@ -9,8 +9,11 @@ class CalendarLocaleTest {
     @Test
     fun languageIsTheLowercasePrimarySubtag() {
         assertEquals("de", CalendarLocale("de-DE").language)
+        assertEquals("de", CalendarLocale("de_DE").language)
         assertEquals("fa", CalendarLocale("fa-AF").language)
+        assertEquals("fa", CalendarLocale("fa_IR").language)
         assertEquals("zh", CalendarLocale("zh-Hant-TW").language)
+        assertEquals("zh", CalendarLocale("zh_Hant_TW").language)
         assertEquals("ar", CalendarLocale("AR").language)
         assertEquals("de", CalendarLocale("DE-at").language)
         assertEquals("und", CalendarLocale("und").language)

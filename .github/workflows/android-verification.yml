@@ -59,7 +59,7 @@ jobs:
           { java -version; bash ./gradlew --version; sdkmanager --list_installed; } 2>&1 | tee .ci-diagnostics/toolchain.txt
 
       - name: Run ${{ matrix.check }}
-        run: bash ./gradlew ${{ matrix.tasks }} --no-daemon --stacktrace --console=plain
+        run: bash scripts/run-gradle-with-retry.sh ${{ matrix.tasks }} --no-daemon --stacktrace --console=plain
 
       - name: Test instrumentation failure reporter
         if: matrix.check == 'unit-tests'
@@ -120,7 +120,7 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;36.0.0"
 
       - name: Compile the Apple klibs
-        run: bash ./gradlew iosArm64MainKlibrary iosSimulatorArm64MainKlibrary macosArm64MainKlibrary :calendar-chinese-native:iosX64MainKlibrary --no-daemon --stacktrace --console=plain
+        run: bash scripts/run-gradle-with-retry.sh iosArm64MainKlibrary iosSimulatorArm64MainKlibrary macosArm64MainKlibrary :calendar-chinese-native:iosX64MainKlibrary --no-daemon --stacktrace --console=plain
 
       - name: Check the KLIB ABI surface
         run: bash scripts/klib-api-check.sh

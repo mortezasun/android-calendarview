@@ -14,7 +14,7 @@
 A **Kotlin Multiplatform** Jetpack Compose calendar library built around a shared, calendar-independent core (`CalendarMonthGrid`, epoch-day selection engine, month containers, product views, heatmaps) and pluggable calendar engines for **Gregorian**, **Islamic Hijri**, **Solar Hijri (Jalali / Persian)**, and the **Chinese lunisolar calendar** — with full RTL support.
 
 - **Guides:** [Getting Started](docs/GETTING_STARTED.md) · [Usage Guide](docs/USAGE_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Project Status](docs/PROJECT_STATUS.md)
-- **Latest Stable Release (`3.1.0`):** Full KMP target expansion (`Android`, `JVM`, `iOS`, `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` on `:calendar-chinese-native`) on Kotlin `2.5.0` and Compose Multiplatform `1.13.0` ([Changelog](docs/releases/3.1.0-changelog.md) · [Full Changelog](CHANGELOG.md)).
+- **Latest Stable Release (`3.1.1`):** Full KMP target expansion (`Android`, `JVM`, `iOS`, `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` on `:calendar-chinese-native`) on Kotlin `2.5.0` and Compose Multiplatform `1.13.0` ([Changelog](docs/releases/3.1.1-changelog.md) · [Full Changelog](CHANGELOG.md)).
 
 ---
 
@@ -63,7 +63,7 @@ Add the BOM and calendar dependencies in `build.gradle.kts` (see [Getting Starte
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.0"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
     implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
 }
 ```

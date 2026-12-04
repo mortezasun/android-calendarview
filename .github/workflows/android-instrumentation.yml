@@ -41,7 +41,7 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;36.0.0"
 
       - name: Compile core and sample instrumentation APKs
-        run: bash ./gradlew :library:assembleAndroidDeviceTest :calendarviewsample:assembleDebugAndroidTest --no-daemon --stacktrace --console=plain
+        run: bash scripts/run-gradle-with-retry.sh :library:assembleAndroidDeviceTest :calendarviewsample:assembleDebugAndroidTest --no-daemon --stacktrace --console=plain
 
       - name: Prepare and verify KVM access
         run: bash scripts/prepare-kvm.sh

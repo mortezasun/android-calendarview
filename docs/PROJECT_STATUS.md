@@ -1,8 +1,24 @@
 # Project status
 
-Last updated: 2026-12-03 (UTC)
-Version: `3.1.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
+Last updated: 2026-12-04 (UTC)
+Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
+
+## Patch release `3.1.1` (`kmp` / `master`, 2026-12-04)
+
+- **Why `3.1.1`:** JitPack's initial `3.1.0` build (`d3572b1`) failed on 2026-12-03 02:19 UTC because
+  Google's Maven Central mirror (`maven-central.storage.googleapis.com`) had not yet synced
+  `kotlin-stdlib:2.5.0`. The mirror now returns `HTTP 200`, so `3.1.1` provides a clean JitPack tag
+  with the sample alignment, new `:library` Compose UI tests, and fixes below.
+- **Changes included:**
+  - Android sample aligned to a 3-tab shell (`Home`, `Calendars`, `Heatmaps`, commit `1db69d2`)
+    covering all `3.1.0` features plus calendar and heatmap dialog modes.
+  - `CalendarLocale.language` normalizes underscore-separated tags (`de_DE`, `fa_IR`, `zh_Hant_TW`)
+    with unit tests; removed template TODO in `library/src/main/res/xml/data_extraction_rules.xml`.
+  - Added `:library` Compose UI tests for `CalendarDayView`, `calendarDayContent` /
+    `calendarWeekendAppearance`, `CalendarMonthPicker`, and `HeatmapLegend`.
+  - Added `scripts/run-gradle-with-retry.sh` across CI workflows to recover automatically from
+    transient cold-cache Maven Central `HTTP 429` rate-limits.
 
 ## Release `3.1.0` & CI workflow cleanup (`kmp`, 2026-12-03)
 

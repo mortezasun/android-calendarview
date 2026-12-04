@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.1.1 - 2026-12-04
+
+Patch release with locale tag normalization, expanded Compose UI test coverage, CI reliability improvements, and aligned Android sample app. Binary-compatible with `3.1.0` and `3.0.0`.
+
+### Fixed
+
+- Normalized underscore-separated locale tags (such as `de_DE` and `fa_IR`) in `CalendarLocale.language`.
+- Added automatic single retry on transient Maven Central HTTP 429 rate-limits in CI workflows (`scripts/run-gradle-with-retry.sh`).
+
+### Changed
+
+- Added `:library` Compose instrumentation tests for `CalendarDayView`, `calendarDayContent` / `calendarWeekendAppearance`, `CalendarMonthPicker`, and `HeatmapLegend`.
+- Unified `:calendarviewsample` into a 3-tab navigation shell (`Home`, `Calendars`, `Heatmaps`) covering all `3.1.0` features, including first day of week, `CalendarDayView`, `CalendarMonthPicker`, selection presets, `CalendarDateWindow`, `CalendarRangeDrag`, `HeatmapBuckets` + `HeatmapLegend`, and dialog modes for both calendar and heatmap.
+- Cleaned up template comments in `library/src/main/res/xml/data_extraction_rules.xml`.
+
 ## 3.1.0 - 2026-12-03
 
 Multiplatform target expansion, new calendar views and helpers, and stable Kotlin `2.5.0` / Compose Multiplatform `1.13.0` toolchain update. Binary-compatible with `3.0.0`.

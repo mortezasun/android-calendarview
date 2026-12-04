@@ -30,18 +30,18 @@ Add the engines you need to your module's `build.gradle.kts`:
 ```kotlin
 dependencies {
     // Core only (needed if you build your own calendar on top of CalendarMonthGrid)
-    implementation("com.github.mortezasun.android-calendarview:library:3.1.0")
+    implementation("com.github.mortezasun.android-calendarview:library:3.1.1")
 
     // Compose calendar engines (each one already exposes :library via api)
-    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.0")
-    implementation("com.github.mortezasun.android-calendarview:calendar-hijri:3.1.0")
-    implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri:3.1.0")
+    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+    implementation("com.github.mortezasun.android-calendarview:calendar-hijri:3.1.1")
+    implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri:3.1.1")
     // Dependency-free native Solar Hijri engine + Compose UI:
-    implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native:3.1.0")
+    implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native:3.1.1")
 
     // Chinese lunisolar pure KMP engine and optional Compose facade:
-    implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native:3.1.0")
-    implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose:3.1.0")
+    implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native:3.1.1")
+    implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose:3.1.1")
 }
 ```
 
@@ -54,10 +54,10 @@ specific intermediate source sets such as `nonAndroidMain` / `webMain`):
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.0")
-            implementation("com.github.mortezasun.android-calendarview:calendar-hijri:3.1.0")
-            implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native:3.1.0")
-            implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose:3.1.0")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-hijri:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose:3.1.1")
         }
     }
 }
@@ -65,11 +65,11 @@ kotlin {
 
 ### Bill of Materials (BOM)
 
-The BOM constrains all seven published modules at the same version (`3.1.0`):
+The BOM constrains all seven published modules at the same version (`3.1.1`):
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.0"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
     implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
     implementation("com.github.mortezasun.android-calendarview:calendar-hijri")
     implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri")

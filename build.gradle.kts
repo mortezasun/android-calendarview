@@ -93,7 +93,7 @@ dependencies {
 // projects as com.github.USER.REPO:MODULE:VERSION.
 allprojects {
     group = "com.github.mortezasun.android-calendarview"
-    version = "3.1.0"
+    version = "3.1.1"
 
     // Standard POM metadata for published JitPack / Maven artifacts.
     plugins.withId("maven-publish") {

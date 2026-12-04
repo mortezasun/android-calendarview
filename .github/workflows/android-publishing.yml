@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           mkdir -p .ci-diagnostics
           git rev-parse HEAD | tee .ci-diagnostics/publishing-sha.txt
-          bash ./gradlew :library:publishToMavenLocal :calendar-gregorian:publishToMavenLocal :calendar-hijri:publishToMavenLocal :calendar-solarHijri:publishToMavenLocal :calendar-solarHijri-native:publishToMavenLocal :calendar-chinese-native:publishToMavenLocal :calendar-chinese-compose:publishToMavenLocal :calendar-bom:publishToMavenLocal \
+          bash scripts/run-gradle-with-retry.sh :library:publishToMavenLocal :calendar-gregorian:publishToMavenLocal :calendar-hijri:publishToMavenLocal :calendar-solarHijri:publishToMavenLocal :calendar-solarHijri-native:publishToMavenLocal :calendar-chinese-native:publishToMavenLocal :calendar-chinese-compose:publishToMavenLocal :calendar-bom:publishToMavenLocal \
             -Dmaven.repo.local="$RUNNER_TEMP/calendar-maven" \
             --no-daemon --stacktrace --console=plain 2>&1 | tee .ci-diagnostics/publishing.txt
 

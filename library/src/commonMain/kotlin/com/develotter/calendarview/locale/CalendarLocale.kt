@@ -10,8 +10,8 @@ package com.develotter.calendarview.locale
  * through [isRightToLeft] or [ProvideCalendarLocaleLayoutDirection].
  */
 data class CalendarLocale(val languageTag: String) {
-    /** Lowercase ISO 639 language subtag, for example `fa` for `fa-AF`. */
-    val language: String get() = languageTag.substringBefore('-').lowercase()
+    /** Lowercase ISO 639 language subtag, for example `fa` for `fa-AF` or `de` for `de_DE`. */
+    val language: String get() = languageTag.replace('_', '-').substringBefore('-').lowercase()
 
     /**
      * Whether the language is written right to left, decided by a fixed list of language subtags
