@@ -1,9 +1,10 @@
 # CI workflows
 
-Workflows live in `.github/workflows/`. They run on pushes and pull requests for `master`,
-`update` and `kmp` (the tablet workflow only pushes on `update` and `kmp`). Library artifacts are
-not published, signed or deployed; the documentation workflow can deploy HTML to GitHub Pages.
-Verification and publishing jobs use read-only repository permissions.
+Workflows live in `.github/workflows/`. Verification workflows run on pushes and pull requests for
+`master` and `kmp`; the documentation and native runtime workflows use the triggers described
+below. Library artifacts are not published, signed or deployed; the documentation workflow can
+deploy HTML to GitHub Pages. Verification and publishing jobs use read-only repository
+permissions.
 
 ## Android verification
 
@@ -40,6 +41,30 @@ The `:benchmarks` module is intentionally not part of any CI workflow. Run
 `:benchmarks:mainBenchmark` locally for the JVM baseline; its configuration and measured result
 are in [BENCHMARKS.md](BENCHMARKS.md).
 
+## Native runtime
+
+`.github/workflows/native-runtime.yml` executes the `:calendar-chinese-native` engine on a hosted
+Windows runner instead of only cross-compiling it. It runs on a nightly schedule and through
+`workflow_dispatch`; it is deliberately not a pull-request gate yet, because the first cold run
+downloads the Kotlin/Native Windows toolchain (LLVM, MinGW sysroot) and should not block
+contributors. Add `push`/`pull_request` triggers once the job is green on `master` for a few
+scheduled runs.
+
+The job sets up Temurin JDK 17 and installs the documented SDK packages through
+`scripts/install-android-sdk.ps1`, which resolves the image's `sdkmanager.bat` instead of relying on
+PATH (the multi-module build configures the Android modules even when only the native task runs).
+It caches `~/.konan` under a key derived from `gradle/libs.versions.toml` and runs
+`scripts/run-gradle-with-retry.sh :calendar-chinese-native:mingwX64Test`. The job summary is written
+by `scripts/summarize-native-test-results.sh`, which reads the one JUnit result directory of the
+matrix entry and fails when no test executed (missing results, or every test skipped), so an empty
+or unexpectedly skipped native execution cannot look green.
+
+Apple (`ios*`, `macosArm64`) runtime tests need a macOS runner and are not part of this workflow
+yet: when that runner budget is approved, add one matrix entry per module and test task (a current
+arm64 `macos-*` label, `tasks: macosArm64Test`, that module's results and report directories), then
+add `iosSimulatorArm64Test`. `linuxArm64` would need an ARM Linux runner. Until then those targets
+remain cross-compiled and KLIB-ABI-checked only.
+
 ## Android instrumentation and tablet
 
 `.github/workflows/android-instrumentation.yml` compiles
@@ -66,9 +91,10 @@ local Maven repository, runs `scripts/verify-publication.sh`, then builds
 repository. The verifier checks all 60 published artifact directories (root metadata,
 `<module>-android` AARs, `<module>-jvm` JARs, `-iosarm64`/`-iossimulatorarm64`/`-macosarm64`/`-js`/
 `-wasm-js` KLIBs, plus the Chinese engine's `-linuxx64`/`-linuxarm64`/`-mingwx64`/`-iosx64` KLIBs,
-POM dependencies, `.module` `files[]`/`available-at` references, and BOM constraints). The Apple,
-Windows, and Linux ARM binaries are cross-compiled only; they are not executed on native hardware
-by Linux CI.
+POM dependencies, `.module` `files[]`/`available-at` references, and BOM constraints). Linux CI
+cross-compiles the Apple, Windows and Linux ARM binaries without executing them; the `Native
+runtime` workflow executes the Windows (`mingwX64`) tests on a hosted Windows runner, while Apple
+and `linuxArm64` runtime execution remains open.
 
 ## Environment
 

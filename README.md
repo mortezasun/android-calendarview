@@ -52,8 +52,17 @@ A **Kotlin Multiplatform** Jetpack Compose calendar library built around a share
 | `:benchmarks` | Standalone JVM kotlinx-benchmark smoke suite (unpublished) | `jvm` |
 | `:calendarviewsample` | Interactive Android demo app showcasing all calendars & views (unpublished) | `android` |
 
+### Runtime verification
+
+| Target | Runtime test evidence |
+|--------|-----------------------|
+| `jvm`, `js` (Node/browser), `wasmJs` (Node/browser), `linuxX64` | `Android verification` on Linux runners |
+| `android` | API 29 phone and tablet emulator runs in `Android instrumentation` and `Android tablet verification` |
+| Windows (`mingwX64`) | [Native runtime](https://github.com/mortezasun/android-calendarview/actions/workflows/native-runtime.yml) on a hosted `windows-latest` runner: `:calendar-chinese-native:mingwX64Test`, nightly and on demand |
+| iOS/macOS (`ios*`, `macosArm64`), `linuxArm64` | Not executed; cross-compiled and KLIB-ABI-checked only. Apple runtime tests wait for a macOS runner job, and `linuxArm64` needs an ARM runner |
+
 > [!NOTE]
-> Linux hosts cannot execute iOS/macOS (`ios*`, `macosArm64`) or Windows (`mingwX64`) binaries at runtime; those targets are cross-compiled/KLIB-checked on Linux and require Apple/Windows hardware for native execution. See [Project Status](docs/PROJECT_STATUS.md) for the exact verification matrix.
+> The Windows runtime job is scheduled but has not been observed green on `master` yet, and Apple/`linuxArm64` runtime execution remains unverified. See [Project Status](docs/PROJECT_STATUS.md) for the exact verification matrix.
 
 ---
 

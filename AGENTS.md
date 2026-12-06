@@ -11,9 +11,11 @@ documents before changing any code.
 against `compileSdk 37.1`. Distribution is via **JitPack** and GitHub Releases (Maven Central
 publishing is not configured). Read
 [ADR 0006](docs/decisions/0006-kotlin-multiplatform-calendar-modules.md) for the API design and
-[docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for verified vs. open items. Apple/Windows/`linuxArm64`
-hardware runtime verification and physical-device/TalkBack acceptance remain open; do not report
-them as done.
+[docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for verified vs. open items. Hardware runtime
+verification remains open: Windows (`mingwX64`) now has a nightly `Native runtime` workflow
+(`.github/workflows/native-runtime.yml`) that is not yet observed green in CI, Apple (`ios*`,
+`macosArm64`) and `linuxArm64` have no runtime job, and physical-device/TalkBack acceptance stays
+manual. Do not report any of them as done.
 
 The engine must stay self-written pure Kotlin and usable without Compose, Android or other
 calendar engines; the separate Compose facade may reuse `:library`. Do not copy/port external
@@ -130,9 +132,10 @@ bash ./gradlew -p tools/consumer-check :jvm-consumer:run :android-consumer:assem
 ```
 
 Single-module compile checks, for example `bash ./gradlew :library:compileAndroidMain`, are
-acceptable for smaller changes. Native runtime tests on iOS/macOS (`ios*`, `macosArm64`),
-`linuxArm64`, and `mingwX64` cannot run on an x86_64 Linux VM. Report any command that could not be
-run and why.
+acceptable for smaller changes. Native runtime tests on iOS/macOS (`ios*`, `macosArm64`) and
+`linuxArm64` cannot run on an x86_64 Linux VM. `bash ./gradlew :calendar-chinese-native:mingwX64Test`
+runs only on a Windows host (16 tests) and is wired into the scheduled `Native runtime` workflow.
+Report any command that could not be run and why.
 
 ### Build conventions
 

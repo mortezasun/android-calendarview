@@ -84,6 +84,7 @@ Building only the core library:
 ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm engine tests on Node.js
 ./gradlew wasmJsBrowserTest                       # 168 Wasm tests across all 7 modules in Chrome
 ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
+./gradlew :calendar-chinese-native:mingwX64Test   # 16 Kotlin/Native Windows tests (Windows host)
 ./gradlew lint                                    # Android Lint for the 6 KMP modules and sample
 ./gradlew :library:compileAndroidDeviceTest :calendarviewsample:compileDebugAndroidTestKotlin
 ```

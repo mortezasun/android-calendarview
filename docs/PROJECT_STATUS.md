@@ -1,8 +1,35 @@
 # Project status
 
-Last updated: 2026-12-04 (UTC)
+Last updated: 2026-12-06 (UTC)
 Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
+
+## Windows native runtime CI (`master`, 2026-12-06)
+
+- **New workflow:** `.github/workflows/native-runtime.yml` executes
+  `:calendar-chinese-native:mingwX64Test` on a hosted `windows-latest` runner (nightly schedule plus
+  `workflow_dispatch`). It is deliberately not a pull-request gate yet; the promotion criteria and
+  the deferred macOS entries are documented in [CI.md](CI.md).
+- **Cross-cutting Windows requirements:** the job disables Git CRLF conversion before checkout, so
+  `gradlew` and `scripts/*.sh` keep their LF endings and run under Git Bash; it installs Temurin JDK
+  17 and runs `scripts/install-android-sdk.ps1` for the documented SDK packages, because the
+  multi-module build configures the Android modules even when only the native task runs; it caches
+  `~/.konan` under a key derived from `gradle/libs.versions.toml`; and it reuses
+  `scripts/run-gradle-with-retry.sh` for the transient `HTTP 429` case.
+- **No false green:** `scripts/summarize-native-test-results.sh` writes the JUnit counts to the job
+  summary and fails when no test executed (missing results, or every test skipped), so an empty or
+  unexpectedly skipped native execution cannot look like verified Windows support.
+- **Verified locally on Windows 11:** `bash ./gradlew :calendar-chinese-native:mingwX64Test` →
+  `BUILD SUCCESSFUL` with 16 tests, 0 failures, 0 skipped (14 engine + 2 round-trip suites) in 1m 13s
+  after the first-run Kotlin/Native toolchain download; the summarizer reported the same counts, and
+  its default guard fails for an empty results directory. The SDK bootstrap script was
+  exercised against a temporary SDK tree for its success, `sdkmanager` failure and missing-command
+  paths. Environment: Gradle `9.9.3`, launcher JVM `25.0.4.1` (Android Studio JBR), Kotlin/Native
+  `2.5.0`.
+- **Still open:** the first green scheduled or dispatched `Native runtime` run on `master`. The
+  hosted workflow itself cannot be executed from this workspace, so the README caveat for Windows
+  stays until that run is recorded; Apple (`ios*`, `macosArm64`) and `linuxArm64` runtime execution
+  also remain open and their jobs are intentionally not added in this change.
 
 ## Patch release `3.1.1` (`kmp` / `master`, 2026-12-04)
 
