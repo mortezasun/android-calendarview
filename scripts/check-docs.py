@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -134,7 +135,8 @@ INSTRUMENTATION_GROUPS = {
     "sample": ("calendarviewsample",),
     "engine": ("calendar-gregorian", "calendar-hijri", "calendar-solarHijri"),
 }
-TEST_ANNOTATION = re.compile(r"@Test\b")
+ENGINE_MODULES = INSTRUMENTATION_GROUPS["engine"]
+TEST_ANNOTATION = re.compile(r"@(?:[A-Za-z_][\w.]*\.)?Test\b")
 NUMBER_WORDS = {
     "one": 1,
     "two": 2,
@@ -150,11 +152,75 @@ NUMBER_WORDS = {
 
 
 def count_test_annotations(path: Path) -> int:
+    """Count `@Test` annotations outside comments and string/char literals."""
+    source = path.read_text(encoding="utf-8")
     total = 0
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.lstrip().startswith(("//", "*", "/*")):
-            continue
-        total += len(TEST_ANNOTATION.findall(line))
+    index = 0
+    state = "code"
+    block_depth = 0
+    while index < len(source):
+        char = source[index]
+        if state == "code":
+            if source.startswith("//", index):
+                state = "line"
+                index += 2
+            elif source.startswith("/*", index):
+                state = "block"
+                block_depth = 1
+                index += 2
+            elif source.startswith('"""', index):
+                state = "raw"
+                index += 3
+            elif char == '"':
+                state = "string"
+                index += 1
+            elif char == "'":
+                state = "char"
+                index += 1
+            else:
+                annotation = TEST_ANNOTATION.match(source, index)
+                if annotation:
+                    total += 1
+                    index = annotation.end()
+                else:
+                    index += 1
+        elif state == "line":
+            if char == "\n":
+                state = "code"
+            index += 1
+        elif state == "block":
+            if source.startswith("/*", index):
+                block_depth += 1
+                index += 2
+            elif source.startswith("*/", index):
+                block_depth -= 1
+                index += 2
+                if block_depth == 0:
+                    state = "code"
+            else:
+                index += 1
+        elif state == "raw":
+            if source.startswith('"""', index):
+                state = "code"
+                index += 3
+            else:
+                index += 1
+        elif state == "string":
+            if char == "\\":
+                index += 2
+            elif char == '"':
+                state = "code"
+                index += 1
+            else:
+                index += 1
+        else:
+            if char == "\\":
+                index += 2
+            elif char == "'":
+                state = "code"
+                index += 1
+            else:
+                index += 1
     return total
 
 
@@ -177,8 +243,7 @@ def instrumentation_inventory() -> tuple[dict[str, int], dict[str, int]]:
                     )
                 continue
             module_tests[module] += tests
-    engine_modules = INSTRUMENTATION_GROUPS["engine"]
-    for module in engine_modules:
+    for module in ENGINE_MODULES:
         if module_tests[module] > 1:
             fail(
                 f"{module}: {module_tests[module]} @Test methods, but the docs describe one "
@@ -187,152 +252,172 @@ def instrumentation_inventory() -> tuple[dict[str, int], dict[str, int]]:
     counts = {
         "library": module_tests["library"],
         "sample": module_tests["calendarviewsample"],
-        "engine_templates": sum(1 for module in engine_modules if module_tests[module]),
+        "engine_templates": sum(1 for module in ENGINE_MODULES if module_tests[module]),
+        "library_sample": module_tests["library"] + module_tests["calendarviewsample"],
+        "modules": sum(1 for tests in module_tests.values() if tests),
         "total": module_tests["library"]
         + module_tests["calendarviewsample"]
-        + sum(module_tests[module] for module in engine_modules),
+        + sum(module_tests[module] for module in ENGINE_MODULES),
     }
     return counts, module_tests
 
 
-def documented_inventory(
-    relative: str,
-    pattern: str,
-    label: str,
-    groups: dict[str, str],
-    counts: dict[str, int],
-) -> re.Match[str] | None:
-    """Match a documented inventory sentence after collapsing its line wrapping."""
-    match = re.search(pattern, " ".join(read(relative).split()))
-    if not match:
-        fail(
-            f"{relative}: could not read the documented {label}; update scripts/check-docs.py "
-            "if the sentence moved"
-        )
-        return None
-    for group, key in groups.items():
-        documented = int(match.group(group))
-        if documented != counts[key]:
+@dataclass(frozen=True)
+class InventoryClaim:
+    """One documented sentence or command comment quoting the instrumentation inventory."""
+
+    relative: str
+    label: str
+    pattern: str
+    numbers: dict[str, str]
+    engine_group: str | None = None
+    grouped: tuple[str, tuple[str, ...]] | None = None
+    word: tuple[str, str] | None = None
+
+
+INVENTORY_CLAIMS = (
+    InventoryClaim(
+        "docs/COMPOSE_TESTS.md",
+        "current inventory summary",
+        r"inventory: \*\*(?P<total>\d+) test methods\*\* \((?P<library>\d+) library, "
+        r"(?P<sample>\d+) sample, plus one engine template test each in (?P<engine>[^)]*)\)",
+        {"total": "total", "library": "library", "sample": "sample"},
+        engine_group="engine",
+    ),
+    InventoryClaim(
+        "docs/COMPOSE_TESTS.md",
+        "expanded-suite status",
+        r"The expanded (?P<grouped>\d+)-test library/sample suite has not run in CI",
+        {},
+        grouped=("grouped", ("library", "sample")),
+    ),
+    InventoryClaim(
+        "docs/COMPOSE_TESTS.md",
+        "test inventory",
+        r"suite contains \*\*(?P<total>\d+) test methods\*\* across (?P<modules_word>[a-z]+) "
+        r"modules: \*\*(?P<library>\d+) in `:library`\*\*, \*\*(?P<sample>\d+) in "
+        r"`:calendarviewsample`\*\*, and \*\*one `ExampleInstrumentedTest` in each of "
+        r"(?P<engine>[^*]+)\*\*",
+        {"total": "total", "library": "library", "sample": "sample"},
+        engine_group="engine",
+        word=("modules_word", "modules"),
+    ),
+    InventoryClaim(
+        "docs/COMPOSE_TESTS.md",
+        "verification summary",
+        r"grown to \*\*(?P<library>\d+) library and (?P<sample>\d+) sample tests\*\* "
+        r"\((?P<grouped>\d+) total\); counting the (?P<engine_word>[a-z]+) engine "
+        r"`ExampleInstrumentedTest` templates .*?inventory of \*\*(?P<total>\d+) tests\*\*",
+        {"library": "library", "sample": "sample", "total": "total"},
+        grouped=("grouped", ("library", "sample")),
+        word=("engine_word", "engine_templates"),
+    ),
+    InventoryClaim(
+        "docs/COMPOSE_TESTS.md",
+        "workflow scope",
+        r"builds and runs only `:library` and `:calendarviewsample` \((?P<grouped>\d+) tests\)",
+        {},
+        grouped=("grouped", ("library", "sample")),
+    ),
+    InventoryClaim(
+        "docs/SAMPLE_UI_TESTS.md",
+        "sample inventory status",
+        r"contributes \*\*(?P<sample>\d+) of the (?P<total>\d+)\*\* checked-in instrumentation "
+        r"tests \((?P<library>\d+) in `:library`, (?P<sample_again>\d+) in "
+        r"`:calendarviewsample`, plus one generated template test in each of (?P<engine>[^)]*)\)",
+        {"sample": "sample", "total": "total", "library": "library", "sample_again": "sample"},
+        engine_group="engine",
+    ),
+    InventoryClaim(
+        "docs/SAMPLE_UI_TESTS.md",
+        "expanded-suite status",
+        r"the expanded suite \((?P<library>\d+) library and (?P<sample>\d+) sample tests\) "
+        r"has not run",
+        {"library": "library", "sample": "sample"},
+    ),
+    InventoryClaim(
+        "docs/SAMPLE_UI_TESTS.md",
+        "workflow scope",
+        r"execution of the expanded (?P<grouped>\d+)-test library/sample suite",
+        {},
+        grouped=("grouped", ("library", "sample")),
+    ),
+    InventoryClaim(
+        "docs/SETUP.md",
+        "instrumentation inventory",
+        r"holds the (?P<total>\d+) instrumentation tests \((?P<library>\d+) in `:library` "
+        r".*?, (?P<sample>\d+) in `:calendarviewsample` .*?, plus one template check in each of "
+        r"(?P<engine>[^)]*)\)",
+        {"total": "total", "library": "library", "sample": "sample"},
+        engine_group="engine",
+    ),
+    InventoryClaim(
+        "docs/DEVELOPMENT.md",
+        "instrumentation compile note",
+        r"proves all (?P<total>\d+) instrumentation tests compile",
+        {"total": "total"},
+    ),
+    InventoryClaim(
+        "AGENTS.md",
+        "library instrumentation command",
+        r"# (?P<library>\d+) instrumented tests \(compile only, no emulator\)",
+        {"library": "library"},
+    ),
+    InventoryClaim(
+        "AGENTS.md",
+        "sample instrumentation command",
+        r"# (?P<sample>\d+) sample instrumentation tests \(compile only\)",
+        {"sample": "sample"},
+    ),
+)
+
+
+def check_inventory_claims(counts: dict[str, int], module_tests: dict[str, int]) -> None:
+    for claim in INVENTORY_CLAIMS:
+        match = re.search(claim.pattern, " ".join(read(claim.relative).split()))
+        if not match:
             fail(
-                f"{relative}: {label} says {documented} {key.replace('_', ' ')}, "
-                f"androidTest sources have {counts[key]}"
+                f"{claim.relative}: could not read the documented {claim.label}; "
+                "update scripts/check-docs.py if the sentence moved"
             )
-    return match
-
-
-def documented_engine_modules(
-    relative: str,
-    label: str,
-    match: re.Match[str] | None,
-    group: str,
-    module_tests: dict[str, int],
-) -> None:
-    if match is None:
-        return
-    documented = set(re.findall(r"`:([A-Za-z0-9-]+)`", match.group(group)))
-    expected = {
-        module for module in INSTRUMENTATION_GROUPS["engine"] if module_tests[module]
-    }
-    if documented != expected:
-        fail(
-            f"{relative}: {label} lists {', '.join(sorted(documented)) or 'no engine modules'}; "
-            f"androidTest sources have {', '.join(sorted(expected)) or 'none'}"
-        )
+            continue
+        for group, key in claim.numbers.items():
+            documented = int(match.group(group))
+            if documented != counts[key]:
+                fail(
+                    f"{claim.relative}: {claim.label} says {documented} "
+                    f"{key.replace('_', ' ')}, androidTest sources have {counts[key]}"
+                )
+        if claim.grouped:
+            group, keys = claim.grouped
+            documented = int(match.group(group))
+            counted = sum(counts[key] for key in keys)
+            if documented != counted:
+                fail(
+                    f"{claim.relative}: {claim.label} says {documented} for "
+                    f"{' plus '.join(keys)}, androidTest sources have {counted}"
+                )
+        if claim.word:
+            group, key = claim.word
+            word = match.group(group)
+            if NUMBER_WORDS.get(word) != counts[key]:
+                fail(
+                    f"{claim.relative}: {claim.label} says '{word}' "
+                    f"{key.replace('_', ' ')}, androidTest sources have {counts[key]}"
+                )
+        if claim.engine_group:
+            documented = set(re.findall(r"`:([A-Za-z0-9-]+)`", match.group(claim.engine_group)))
+            expected = {module for module in ENGINE_MODULES if module_tests[module]}
+            if documented != expected:
+                fail(
+                    f"{claim.relative}: {claim.label} lists "
+                    f"{', '.join(sorted(documented)) or 'no engine modules'}; androidTest "
+                    f"sources have {', '.join(sorted(expected)) or 'none'}"
+                )
 
 
 COUNTS, MODULE_TESTS = instrumentation_inventory()
-
-COMPOSE_TESTS = "docs/COMPOSE_TESTS.md"
-match = documented_inventory(
-    COMPOSE_TESTS,
-    r"inventory: \*\*(?P<total>\d+) test methods\*\* \((?P<library>\d+) library, "
-    r"(?P<sample>\d+) sample, plus one engine template test each in (?P<engine>[^)]*)\)",
-    "current inventory summary",
-    {"total": "total", "library": "library", "sample": "sample"},
-    COUNTS,
-)
-documented_engine_modules(
-    COMPOSE_TESTS, "current inventory summary", match, "engine", MODULE_TESTS
-)
-
-match = documented_inventory(
-    COMPOSE_TESTS,
-    r"suite contains \*\*(?P<total>\d+) test methods\*\* across five modules: "
-    r"\*\*(?P<library>\d+) in `:library`\*\*, \*\*(?P<sample>\d+) in `:calendarviewsample`\*\*, "
-    r"and \*\*one `ExampleInstrumentedTest` in each of (?P<engine>[^*]+)\*\*",
-    "test inventory",
-    {"total": "total", "library": "library", "sample": "sample"},
-    COUNTS,
-)
-documented_engine_modules(COMPOSE_TESTS, "test inventory", match, "engine", MODULE_TESTS)
-
-match = documented_inventory(
-    COMPOSE_TESTS,
-    r"grown to \*\*(?P<library>\d+) library and (?P<sample>\d+) sample tests\*\* "
-    r"\((?P<grouped>\d+) total\); counting the (?P<engine_word>[a-z]+) engine "
-    r"`ExampleInstrumentedTest` templates .*?inventory of \*\*(?P<total>\d+) tests\*\*",
-    "verification summary",
-    {"library": "library", "sample": "sample", "total": "total"},
-    COUNTS,
-)
-if match is not None:
-    if int(match.group("grouped")) != int(match.group("library")) + int(match.group("sample")):
-        fail(f"{COMPOSE_TESTS}: verification summary total is not library plus sample")
-    if NUMBER_WORDS.get(match.group("engine_word")) != COUNTS["engine_templates"]:
-        fail(
-            f"{COMPOSE_TESTS}: verification summary names '{match.group('engine_word')}' engine "
-            f"templates, androidTest sources have {COUNTS['engine_templates']}"
-        )
-
-match = documented_inventory(
-    "docs/SAMPLE_UI_TESTS.md",
-    r"contributes \*\*(?P<sample>\d+) of the (?P<total>\d+)\*\* checked-in instrumentation "
-    r"tests \((?P<library>\d+) in `:library`, (?P<sample_again>\d+) in `:calendarviewsample`, "
-    r"plus one generated template test in each of (?P<engine>[^)]*)\)",
-    "sample inventory status",
-    {"sample": "sample", "total": "total", "library": "library", "sample_again": "sample"},
-    COUNTS,
-)
-documented_engine_modules(
-    "docs/SAMPLE_UI_TESTS.md", "sample inventory status", match, "engine", MODULE_TESTS
-)
-
-match = documented_inventory(
-    "docs/SETUP.md",
-    r"holds the (?P<total>\d+) instrumentation tests \((?P<library>\d+) in `:library` "
-    r".*?, (?P<sample>\d+) in `:calendarviewsample` .*?, plus one template check in each of "
-    r"(?P<engine>[^)]*)\)",
-    "instrumentation inventory",
-    {"total": "total", "library": "library", "sample": "sample"},
-    COUNTS,
-)
-documented_engine_modules(
-    "docs/SETUP.md", "instrumentation inventory", match, "engine", MODULE_TESTS
-)
-
-documented_inventory(
-    "docs/DEVELOPMENT.md",
-    r"proves all (?P<total>\d+) instrumentation tests compile",
-    "instrumentation compile note",
-    {"total": "total"},
-    COUNTS,
-)
-
-documented_inventory(
-    "AGENTS.md",
-    r"# (?P<library>\d+) instrumented tests \(compile only, no emulator\)",
-    "library instrumentation command",
-    {"library": "library"},
-    COUNTS,
-)
-
-documented_inventory(
-    "AGENTS.md",
-    r"# (?P<sample>\d+) sample instrumentation tests \(compile only\)",
-    "sample instrumentation command",
-    {"sample": "sample"},
-    COUNTS,
-)
+check_inventory_claims(COUNTS, MODULE_TESTS)
 
 # Every workflow branch trigger must target the documented default branch. The former `kmp`
 # development branch was merged into `master` and deleted.
