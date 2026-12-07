@@ -71,6 +71,28 @@ fun calendarMonthColumns(
 }
 
 /**
+ * Minimum width that keeps every day cell at [dayWidth] when a month grid also renders an optional
+ * week-number column.
+ *
+ * Seven 48 dp days need 336 dp; adding the 40 dp week-number column needs 376 dp. The default
+ * [CalendarMonthColumns] width stays 320 dp, so hosts that want 48 dp-wide targets pass this
+ * helper's result explicitly (see `docs/ADAPTIVE_LAYOUT.md`).
+ */
+fun calendarMonthMinWidth(
+    showWeekNumbers: Boolean = false,
+    dayWidth: Dp = 48.dp,
+    weekNumberColumnWidth: Dp = 40.dp,
+): Dp {
+    require(dayWidth.value.isFinite() && dayWidth.value > 0f) {
+        "dayWidth must be finite and positive"
+    }
+    require(weekNumberColumnWidth.value.isFinite() && weekNumberColumnWidth.value >= 0f) {
+        "weekNumberColumnWidth must be finite and non-negative"
+    }
+    return dayWidth * 7 + if (showWeekNumbers) weekNumberColumnWidth else 0.dp
+}
+
+/**
  * Number of rows that [monthCount] months need when a grid has [columns] columns.
  * Months wrap at every column edge, independent of how many days a month has. The grid wraps by
  * construction; this pure helper keeps the rule testable in `commonTest`.

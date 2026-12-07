@@ -54,6 +54,14 @@ public final class com.develotter.calendarview.calendars.hijri.OffsetHijriDatePr
   public com.develotter.calendarview.calendars.hijri.OffsetHijriDateProvider();
 }
 
+public final class com.develotter.calendarview.calendars.hijri.TabularHijriDateProvider implements com.develotter.calendarview.calendars.hijri.HijriDateProvider {
+  public static final com.develotter.calendarview.calendars.hijri.TabularHijriDateProvider INSTANCE;
+  public com.develotter.calendarview.calendars.hijri.HijriDate dateForEpochDay(long);
+  public long epochDayFor(com.develotter.calendarview.calendars.hijri.HijriDate);
+  public final boolean isLeapYear(int);
+  public final int lengthOfMonth(int, int);
+}
+
 public final class com.develotter.calendarview.calendars.hijri.UmmAlQuraHijriDateProvider implements com.develotter.calendarview.calendars.hijri.HijriDateProvider {
   public static final com.develotter.calendarview.calendars.hijri.UmmAlQuraHijriDateProvider INSTANCE;
   public com.develotter.calendarview.calendars.hijri.HijriDate dateForEpochDay(long);

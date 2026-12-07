@@ -58,6 +58,30 @@ class CalendarMonthColumnsTest {
     }
 
     @Test
+    fun minimumMonthWidthKeepsFortyEightDpDays() {
+        assertEquals(336.dp, calendarMonthMinWidth())
+        assertEquals(376.dp, calendarMonthMinWidth(showWeekNumbers = true))
+        assertEquals(280.dp, calendarMonthMinWidth(dayWidth = 40.dp))
+        assertEquals(
+            330.dp,
+            calendarMonthMinWidth(
+                showWeekNumbers = true,
+                dayWidth = 40.dp,
+                weekNumberColumnWidth = 50.dp,
+            ),
+        )
+    }
+
+    @Test
+    fun minimumMonthWidthRejectsInvalidWidths() {
+        assertFailsWith<IllegalArgumentException> { calendarMonthMinWidth(dayWidth = 0.dp) }
+        assertFailsWith<IllegalArgumentException> { calendarMonthMinWidth(dayWidth = -1.dp) }
+        assertFailsWith<IllegalArgumentException> {
+            calendarMonthMinWidth(weekNumberColumnWidth = -1.dp)
+        }
+    }
+
+    @Test
     fun maxColumnsCapsTheDerivedColumnsWithoutAddingAny() {
         assertEquals(4, calendarMonthColumns(1600.dp, 320.dp, 8.dp))
         assertEquals(2, calendarMonthColumns(1600.dp, 320.dp, 8.dp, maxColumns = 2))

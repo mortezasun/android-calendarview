@@ -297,6 +297,8 @@ fun GregorianChineseCalendarMonth(
  * [locale] localizes only the Gregorian primary layer (title, weekday labels, day numbers and
  * accessibility labels) through the Gregorian label tables; `null` keeps the platform default
  * locale. The Chinese secondary labels always follow [style], never [locale].
+ * [isDateEnabled] disables individual Gregorian days without changing the Chinese secondary label,
+ * and [dayContent] replaces the default day label while keeping the grid, selection and markers.
  */
 @Composable
 fun GregorianChineseCalendarMonth(
@@ -319,8 +321,10 @@ fun GregorianChineseCalendarMonth(
     weekNumber: ((Long) -> String?)? = null,
     keyboardNavigation: Boolean = false,
     onMonthStep: ((Int) -> Unit)? = null,
+    isDateEnabled: (Long) -> Boolean = { true },
+    dayContent: @Composable (CalendarDayCell, Boolean, Boolean) -> Unit = { day, _, _ -> Text(day.label) },
 ) {
-    val data = gregorianOverlayData(month, firstDayOfWeek, todayEpochDay, locale)
+    val data = gregorianOverlayData(month, firstDayOfWeek, todayEpochDay, locale, isDateEnabled)
     CalendarMonthGrid(
         title = data.title,
         weekdayLabels = data.weekdayLabels,
@@ -329,6 +333,7 @@ fun GregorianChineseCalendarMonth(
         selection = selection,
         onDayClick = onDateClick,
         modifier = modifier,
+        dayContent = dayContent,
         showPreviousMonthDays = showPreviousMonthDays,
         showNextMonthDays = showNextMonthDays,
         showHeader = showHeader,
@@ -340,9 +345,66 @@ fun GregorianChineseCalendarMonth(
         weekNumber = weekNumber,
         keyboardNavigation = keyboardNavigation,
         onMonthStep = onMonthStep,
-        adjacentDayProvider = { epochDay -> gregorianOverlayDayCell(epochDay, todayEpochDay, locale) },
+        adjacentDayProvider = { epochDay ->
+            gregorianOverlayDayCell(epochDay, todayEpochDay, locale, isDateEnabled)
+        },
         secondaryLabel = { epochDay -> chineseSecondaryLabel(epochDay, style) },
         secondaryAccessibilityLabel = { epochDay -> chineseAccessibilityLabel(epochDay, style) },
+    )
+}
+
+/**
+ * Binary-compatible overload for callers compiled against 3.1.1, which had no [isDateEnabled] or
+ * [dayContent] parameter.
+ */
+@Deprecated(
+    message = "Binary compatibility overload for callers compiled against 3.1.1.",
+    level = DeprecationLevel.HIDDEN,
+)
+@Composable
+fun GregorianChineseCalendarMonth(
+    month: GregorianYearMonth,
+    selection: CalendarSelection,
+    onDateClick: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    style: ChineseTextStyle = ChineseTextStyle.English,
+    firstDayOfWeek: Int = ChinesePlatform.defaultFirstDayOfWeek(),
+    showPreviousMonthDays: Boolean = false,
+    showNextMonthDays: Boolean = false,
+    todayEpochDay: Long = ChinesePlatform.currentEpochDay(),
+    showHeader: Boolean = true,
+    showWeekdayLabels: Boolean = true,
+    fixedSixRows: Boolean = false,
+    todayBorderColor: Color? = null,
+    todayDescription: String? = null,
+    markers: Map<Long, List<CalendarDayMarker>> = emptyMap(),
+    locale: CalendarLocale? = null,
+    weekNumber: ((Long) -> String?)? = null,
+    keyboardNavigation: Boolean = false,
+    onMonthStep: ((Int) -> Unit)? = null,
+) {
+    GregorianChineseCalendarMonth(
+        month = month,
+        selection = selection,
+        onDateClick = onDateClick,
+        modifier = modifier,
+        style = style,
+        firstDayOfWeek = firstDayOfWeek,
+        showPreviousMonthDays = showPreviousMonthDays,
+        showNextMonthDays = showNextMonthDays,
+        todayEpochDay = todayEpochDay,
+        showHeader = showHeader,
+        showWeekdayLabels = showWeekdayLabels,
+        fixedSixRows = fixedSixRows,
+        todayBorderColor = todayBorderColor,
+        todayDescription = todayDescription,
+        markers = markers,
+        locale = locale,
+        weekNumber = weekNumber,
+        keyboardNavigation = keyboardNavigation,
+        onMonthStep = onMonthStep,
+        isDateEnabled = { true },
+        dayContent = { day, _, _ -> Text(day.label) },
     )
 }
 
@@ -355,9 +417,10 @@ internal fun gregorianOverlayData(
     firstDayOfWeek: Int,
     todayEpochDay: Long,
     locale: CalendarLocale? = null,
+    isDateEnabled: (Long) -> Boolean = { true },
 ): CalendarMonthData {
     if (locale != null) {
-        val gregorian = gregorianMonthData(month, firstDayOfWeek, todayEpochDay, locale)
+        val gregorian = gregorianMonthData(month, firstDayOfWeek, todayEpochDay, locale, isDateEnabled)
         return GregorianOverlayData(
             title = gregorian.title,
             weekdayLabels = gregorian.weekdayLabels,
@@ -370,7 +433,7 @@ internal fun gregorianOverlayData(
         weekdayLabels = chineseWeekdayLabels(firstDayOfWeek),
         firstDayOffset = chineseDayOfWeekOffset(month.atDay(1), firstDayOfWeek),
         days = (1..month.lengthOfMonth()).map { day ->
-            gregorianOverlayDayCell(month.atDay(day), todayEpochDay, null)
+            gregorianOverlayDayCell(month.atDay(day), todayEpochDay, null, isDateEnabled)
         },
     )
 }
@@ -386,13 +449,17 @@ private fun gregorianOverlayDayCell(
     epochDay: Long,
     todayEpochDay: Long,
     locale: CalendarLocale?,
+    isDateEnabled: (Long) -> Boolean = { true },
 ): CalendarDayCell {
-    if (locale != null) return gregorianDayCell(epochDay, todayEpochDay, locale)
+    if (locale != null) {
+        return gregorianDayCell(epochDay, todayEpochDay, locale, isDateEnabled)
+    }
     val dayOfMonth = (epochDay - GregorianYearMonth.fromEpochDay(epochDay).atDay(1)).toInt() + 1
     return CalendarDayCell(
         epochDay = epochDay,
         label = ChinesePlatform.formatDayNumber(dayOfMonth),
         accessibilityLabel = ChinesePlatform.formatFullDate(epochDay),
+        enabled = isDateEnabled(epochDay),
         isToday = epochDay == todayEpochDay,
     )
 }
