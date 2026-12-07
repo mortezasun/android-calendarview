@@ -116,10 +116,12 @@ Dokka and performance checks are available without joining the normal test gate:
 Dokka `2.3.0` documents all seven published modules. The `:benchmarks` module uses
 kotlinx-benchmark `0.5.0`; see [BENCHMARKS.md](BENCHMARKS.md).
 
-`src/androidTest` holds the 60 Compose instrumentation tests (25 in `:library` covering selection,
-heatmaps, month header, week/agenda views, accessibility and template check, plus 35 in
+`src/androidTest` holds the 63 instrumentation tests (25 in `:library` covering selection,
+heatmaps, month header, week/agenda views, accessibility and template check, 35 in
 `:calendarviewsample` covering sample acceptance, Chinese/Solar Hijri regression tests, adaptive
-layout and state restoration). The KMP modules map that directory into `androidDeviceTest`, so
+layout and state restoration, plus one template check in each of `:calendar-gregorian`,
+`:calendar-hijri` and `:calendar-solarHijri`). The KMP modules map that directory into
+`androidDeviceTest`, so
 `compileAndroidDeviceTest` and `compileDebugAndroidTestKotlin` prove they compile without an
 emulator; executing them requires a device or emulator.
 
