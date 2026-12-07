@@ -39,8 +39,8 @@ request to `master`, and on demand. It has no Java or Android dependency and fai
   heading, the Getting Started toolchain line, the sample `versionName`, the status header, the
   README release line, the dependency snippets, or the consumer version fallbacks;
 - an instrumentation inventory mismatch between the `@Test` methods under the `androidTest`
-  source sets and the counts quoted in `docs/COMPOSE_TESTS.md`, `docs/SAMPLE_UI_TESTS.md`,
-  `docs/SETUP.md`, `docs/DEVELOPMENT.md` or `AGENTS.md`;
+  source sets and the counts quoted in `docs/COMPOSE_TESTS.md` (module totals and per-class
+  entries), `docs/SAMPLE_UI_TESTS.md`, `docs/SETUP.md`, `docs/DEVELOPMENT.md` or `AGENTS.md`;
 - a workflow branch trigger other than `master`, or a `docs/CI.md` claim that the removed `update`
   branch or the merged KMP development line is still active;
 - a relative Markdown link in the README, AGENTS, CONTRIBUTING, SECURITY or `docs/**` that does

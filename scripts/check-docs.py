@@ -136,7 +136,10 @@ INSTRUMENTATION_GROUPS = {
     "engine": ("calendar-gregorian", "calendar-hijri", "calendar-solarHijri"),
 }
 ENGINE_MODULES = INSTRUMENTATION_GROUPS["engine"]
+COMPOSE_TESTS = "docs/COMPOSE_TESTS.md"
 TEST_ANNOTATION = re.compile(r"@(?:[A-Za-z_][\w.]*\.)?Test\b")
+CLASS_INVENTORY = re.compile(r"`(?P<name>[A-Za-z][A-Za-z0-9]*Test)` \((?P<count>\d+) tests?\)")
+GENERATED_TEMPLATE = "ExampleInstrumentedTest"
 # Word numbers the documented sentences spell out; extend if a count is spelled differently.
 NUMBER_WORDS = {
     "one": 1,
@@ -432,9 +435,11 @@ def check_inventory_claims(counts: dict[str, int], module_tests: dict[str, int])
             documented = int(match.group(claim.per_module))
             per_module = {module_tests[module] for module in ENGINE_MODULES}
             if per_module != {documented}:
+                noun = "test" if documented == 1 else "tests"
                 fail(
-                    f"{claim.relative}: {claim.label} says {documented} test per engine module, "
-                    f"androidTest sources have {', '.join(str(n) for n in sorted(per_module))}"
+                    f"{claim.relative}: {claim.label} says {documented} {noun} per engine "
+                    f"module, androidTest sources have "
+                    f"{', '.join(str(n) for n in sorted(per_module))}"
                 )
         if claim.engine_group:
             documented = set(re.findall(r"`:([A-Za-z0-9-]+)`", match.group(claim.engine_group)))
@@ -447,8 +452,45 @@ def check_inventory_claims(counts: dict[str, int], module_tests: dict[str, int])
                 )
 
 
+def check_class_inventory() -> None:
+    """Match each per-class count in the inventory list to its androidTest file."""
+    documented = {
+        name: int(count)
+        for name, count in CLASS_INVENTORY.findall(" ".join(read(COMPOSE_TESTS).split()))
+        if name != GENERATED_TEMPLATE
+    }
+    files: dict[str, list[Path]] = {}
+    for pattern in ("*/src/androidTest/**/*.kt", "*/src/androidTest/**/*.java"):
+        for path in ROOT.glob(pattern):
+            files.setdefault(path.stem, []).append(path)
+    for name, documented_count in documented.items():
+        matches = files.get(name, [])
+        if len(matches) != 1:
+            fail(
+                f"{COMPOSE_TESTS}: the inventory names {name}, but no single androidTest "
+                "file matches it"
+            )
+            continue
+        actual = count_test_annotations(matches[0])
+        if actual != documented_count:
+            fail(
+                f"{COMPOSE_TESTS}: {name} lists {documented_count} test(s), its androidTest "
+                f"file has {actual}"
+            )
+    tested = {
+        path.stem
+        for paths in files.values()
+        for path in paths
+        if path.stem != GENERATED_TEMPLATE and count_test_annotations(path) > 0
+    }
+    missing = tested - set(documented)
+    if missing:
+        fail(f"{COMPOSE_TESTS}: the inventory omits {', '.join(sorted(missing))}")
+
+
 COUNTS, MODULE_TESTS = instrumentation_inventory()
 check_inventory_claims(COUNTS, MODULE_TESTS)
+check_class_inventory()
 
 # Every workflow branch trigger must target the documented default branch. The former `kmp`
 # development branch was merged into `master` and deleted.
