@@ -5,8 +5,8 @@ emulator workflows; the earlier `1a24725` run passed 42/42 before the accessibil
 added). Current `master` inventory: **63 test methods** (25 library, 35 sample, plus one engine
 template test each in `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`),
 compile-verified on Linux with Kotlin `2.5.0` / Compose Multiplatform `1.13.0` / Platform `37.1`.
-The 60 library/sample tests await CI API 29 emulator execution; the three engine templates are
-compile-checked only.
+The expanded 60-test library/sample suite has not run in CI since the `3.0.0` execution; the three
+engine templates are compile-checked only.
 
 Historical post-migration execution for `1a24725`: 42/42 tests passed in both the tablet and
 phone workflows with the `junit4.v2` rules.
@@ -142,7 +142,7 @@ The full core and sample instrumentation run **43065898948** for commit
 `f7010a58fa59ea6a56836a207f9a27ac92e73efa` completed successfully on API 29. Its
 emulator step succeeded, and the two main-viewport tests, the dialog restoration test and
 the caption tests were part of the executed suite. That run predates the KMP migration and the
-test-count summary step; the suite then held 18 library and 26 sample tests.
+test-count summary step; the suite held 26 tests at that commit (16 library, 10 sample).
 
 For the `3.0.0` release commit `a0c686e` both emulator workflows passed all 44 tests then in the
 suite ([tablet](https://github.com/mortezasun/android-calendarview/actions/runs/43854430879),
