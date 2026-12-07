@@ -215,12 +215,12 @@ Maven Central signing and upload are not configured. JitPack built release `2.1.
 1. **Old SDK command-line tools cannot see API 37.1.** They fail with
    `Package platforms;android-37 not found` or `Failed to find package 'platforms;android-37.1'`.
    Update the command-line tools, then install `platforms;android-37.1` — Compose Multiplatform
-   `1.13.0-beta02` requires `minorApiLevel = 1` in its AAR metadata.
+   `1.13.0` requires `minorApiLevel = 1` in its AAR metadata.
 2. **`./gradlew: Permission denied`.** The repository tracks `gradlew` without the executable bit.
    Run `chmod +x gradlew` or `bash ./gradlew` (do not commit mode changes unless requested).
 3. **Missing SDK location.** Without `ANDROID_HOME` or `local.properties`, Gradle stops during
    configuration with "SDK location not found".
-4. **No JDK installed.** AGP 9.5 and Kotlin `2.5.0-RC` require JDK 17 (`17.0.21` used locally).
+4. **No JDK installed.** AGP 9.5 and Kotlin `2.5.0` require JDK 17 (`17.0.21` used locally).
 5. **Kotlin/Native, JS and Wasm toolchains.** `:calendar-chinese-native:linuxX64Test`, Apple/MinGW
    KLIB tasks, and `jsBrowserTest`/`wasmJsBrowserTest` download the Kotlin/Native bundle, Node.js,
    Yarn, and Binaryen on first use; browser tests additionally require Chrome/Chromium and

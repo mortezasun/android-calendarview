@@ -136,8 +136,9 @@ The library is deliberately small:
    ```bash
    ./gradlew :calendarviewsample:assembleDebug
    ```
-4. Run `./gradlew jvmTest` (169 KMP JVM tests), `./gradlew testAndroidHostTest` (152 tests on the
-   Android host runtime), `./gradlew :calendarviewsample:testDebugUnitTest` (62 sample tests),
+4. Run `./gradlew jvmTest` (287 KMP JVM tests), `./gradlew testAndroidHostTest` (267 tests on the
+   Android host runtime plus 10 in `:kmp-sample`),
+   `./gradlew :calendarviewsample:testDebugUnitTest` (68 sample tests),
    `./gradlew jsNodeTest jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest`
    (Kotlin/JS and Kotlin/Wasm suites in Node.js and headless Chrome), and
    `./gradlew :calendar-chinese-native:linuxX64Test` (16 Kotlin/Native tests). The Compose UI and
@@ -199,13 +200,13 @@ CI runs both guards across the `assemble`, `native-engine`, and `klib-api` jobs.
 
 - `-Xexpect-actual-classes` is applied only to the five modules that declare `internal expect
   object` platform adapters (`:library`, `:calendar-gregorian`, `:calendar-hijri`,
-  `:calendar-solarHijri-native`, `:calendar-chinese-compose`). Kotlin 2.5.0-RC reports expect/actual
+  `:calendar-solarHijri-native`, `:calendar-chinese-compose`). Kotlin `2.5.0` reports expect/actual
   classes as a Beta feature on both the expect and the actual declaration. Scoping the opt-in to
   the declaring modules keeps the warning active for any new expect/actual class elsewhere;
   removing it from a declaring module brings the warning back.
 - Compose modules keep `binaries.executable()` and `useChromeHeadlessNoSandbox()` for JS/Wasm
   browser tests; the root build disables the device-test Compose resource copy task because
-  Compose Multiplatform `1.13.0-beta02` leaves its output unconfigured.
+  Compose Multiplatform `1.13.0` leaves its output unconfigured.
 
 ## Documentation and benchmarks
 
@@ -227,12 +228,12 @@ The separate `:benchmarks` module uses kotlinx-benchmark `0.5.0` and is intentio
 
 ## Toolchain upgrades
 
-The wrapper is on Gradle `9.9.1`, and the uncommitted working tree prepares Kotlin `2.5.0-RC` and
-Compose Multiplatform `1.13.0-beta02` against `platforms;android-37.1` (while tagged `3.0.0` used
-Kotlin `2.4.21` and Compose Multiplatform `1.12.2`). After any wrapper or plugin upgrade, rerun the
-full gate stack: JVM/Android-host/JS/Wasm/Linux tests, `lint`, sample release, instrumentation
-compile checks, `api-check.sh`, `klib-api-check.sh`, `check-commonmain-purity.sh`, and 60-module
-`verify-publication.sh`. Gradle 9.9.1 still reports upstream deprecation warnings from the active
+The wrapper is on Gradle `9.9.3`, and the current tree targets Kotlin `2.5.0` with Compose
+Multiplatform `1.13.0` against `platforms;android-37.1` (while tagged `3.0.0` used Kotlin `2.4.21`
+and Compose Multiplatform `1.12.2`). After any wrapper or plugin upgrade, rerun the full gate
+stack: JVM/Android-host/JS/Wasm/Linux tests, `lint`, sample release, instrumentation compile
+checks, `api-check.sh`, `klib-api-check.sh`, `check-commonmain-purity.sh`, and 60-module
+`verify-publication.sh`. Gradle `9.9.3` still reports upstream deprecation warnings from the active
 KMP/Compose plugins; record any new warning and the plugin that owns it rather than suppressing it.
 
 ## Release and versioning notes
@@ -254,7 +255,7 @@ KMP/Compose plugins; record any new warning and the plugin that owns it rather t
   developer and SCM. Do not duplicate or diverge these fields per module. Maven Central signing
   and upload are separate release operations and are not configured.
 - JitPack builds from Git tags and commit hashes; `jitpack.yml` pins the JDK because AGP 9.5 and
-  Kotlin `2.5.0-RC` need JDK 17. Verify with `./gradlew publishToMavenLocal` and
+  Kotlin `2.5.0` need JDK 17. Verify with `./gradlew publishToMavenLocal` and
   `bash scripts/verify-publication.sh` before tagging.
 - The sample declares its own `versionCode`/`versionName` in `calendarviewsample/build.gradle.kts`.
 - Do not bump versions or update dependencies as part of an unrelated change.
