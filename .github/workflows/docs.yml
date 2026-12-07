@@ -2,7 +2,7 @@ name: API documentation
 
 on:
   push:
-    branches: [master, kmp]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     outputs:
       pages: ${{ steps.pages.outputs.enabled }}
     steps:
@@ -42,7 +42,30 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;36.0.0"
 
       - name: Generate Dokka HTML
-        run: bash ./gradlew :dokkaGenerate --no-daemon --stacktrace --console=plain
+        run: bash scripts/run-gradle-with-retry.sh :dokkaGenerate --no-daemon --stacktrace --console=plain
+
+      - name: Build the Wasm demo
+        run: bash scripts/run-gradle-with-retry.sh :kmp-sample:wasmJsBrowserDistribution --no-daemon --stacktrace --console=plain
+
+      - name: Assemble the Pages site
+        shell: bash
+        run: |
+          set -euo pipefail
+          demo="kmp-sample/build/dist/wasmJs/productionExecutable"
+          docs="build/dokka/html"
+          if [[ ! -f "$demo/index.html" ]]; then
+            echo "The Wasm distribution did not produce $demo/index.html." >&2
+            exit 1
+          fi
+          if [[ ! -f "$docs/index.html" ]]; then
+            echo "Dokka did not produce $docs/index.html." >&2
+            exit 1
+          fi
+          rm -rf build/pages
+          mkdir -p build/pages
+          cp -R "$docs" build/pages/api
+          cp -R "$demo" build/pages/demo
+          cp site/index.html build/pages/index.html
 
       - name: Inspect GitHub Pages configuration
         id: pages
@@ -57,7 +80,7 @@ jobs:
             echo "GitHub Pages is configured to deploy from workflow builds."
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "GitHub Pages is not configured for workflow builds; keeping the Dokka artifact."
+            echo "GitHub Pages is not configured for workflow builds; keeping the site artifact."
           fi
 
       - name: Upload Dokka HTML artifact
@@ -67,11 +90,18 @@ jobs:
           path: build/dokka/html
           retention-days: 30
 
+      - name: Upload assembled Pages site artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: pages-site
+          path: build/pages
+          retention-days: 30
+
       - name: Upload GitHub Pages artifact
         if: steps.pages.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/dokka/html
+          path: build/pages
 
   deploy:
     needs: build

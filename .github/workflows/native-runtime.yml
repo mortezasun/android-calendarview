@@ -1,14 +1,14 @@
 name: Native runtime
 
-# Native (Kotlin/Native) execution of :calendar-chinese-native on a hosted Windows runner.
+# Native (Kotlin/Native) execution of the published targets on hosted runners.
 #
-# The job is scheduled and dispatchable instead of pull-request gating because the first cold run
-# downloads the Kotlin/Native Windows toolchain. Promote it to push/pull_request triggers once it is
+# The jobs are scheduled and dispatchable instead of pull-request gating because the first cold run
+# downloads the Kotlin/Native toolchain. Promote them to push/pull_request triggers once they are
 # green on `master` for a few scheduled runs; see docs/CI.md.
 #
-# Apple (`macosArm64Test`, `iosSimulatorArm64Test`) jobs are deliberately not part of this workflow
-# yet. They need a macOS runner and are added as further matrix entries that bring their own runner
-# label, task and report paths once that runner budget is approved.
+# Windows runs the pure engine only. macOS runs the root `macosArm64Test` task, which executes the
+# commonTest logic suites of every module that declares the macOS target; Compose UI tests stay
+# device-verified. `iosSimulatorArm64Test` is the next entry once the macOS job is stable.
 
 on:
   schedule:
@@ -27,7 +27,7 @@ jobs:
   native:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -35,12 +35,25 @@ jobs:
           - name: windows-mingw-x64
             os: windows-latest
             tasks: ':calendar-chinese-native:mingwX64Test'
-            test_results: calendar-chinese-native/build/test-results/mingwX64Test
-            test_reports: calendar-chinese-native/build/reports/tests/mingwX64Test
+            test_task: mingwX64Test
+            expected_modules: 'calendar-chinese-native'
+          - name: macos-arm64
+            os: macos-14
+            tasks: 'macosArm64Test'
+            test_task: macosArm64Test
+            expected_modules: >-
+              library
+              calendar-gregorian
+              calendar-hijri
+              calendar-solarHijri
+              calendar-solarHijri-native
+              calendar-chinese-native
+              calendar-chinese-compose
     steps:
       # The Windows runner image enables core.autocrlf, which would rewrite `gradlew` and
       # `scripts/*.sh` to CRLF during checkout and break their Bash execution. Disable it first.
       - name: Disable Git CRLF conversion
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           git config --global core.autocrlf false
@@ -58,14 +71,20 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      # The multi-module build configures the Android modules even when only the native task runs,
+      # The multi-module build configures the Android modules even when only a native task runs,
       # so the documented compile SDK has to be installed before Gradle starts.
-      - name: Install documented Android SDK packages
+      - name: Install documented Android SDK packages (Windows)
+        if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/install-android-sdk.ps1
 
-      # The Kotlin/Native compiler and the MinGW sysroot live in ~/.konan and are keyed by the
-      # catalog, so a Kotlin bump cannot restore a stale toolchain.
+      - name: Install documented Android SDK packages (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: bash scripts/install-android-sdk.sh
+
+      # The Kotlin/Native compiler lives in ~/.konan and is keyed by the catalog, so a Kotlin bump
+      # cannot restore a stale toolchain.
       - name: Cache the Kotlin/Native toolchain
         uses: actions/cache@v6
         with:
@@ -80,18 +99,39 @@ jobs:
           mkdir -p .ci-diagnostics
           { java -version; bash ./gradlew --version; } 2>&1 | tee .ci-diagnostics/native-toolchain.txt
 
-      - name: Run the Windows native engine tests
+      - name: Run the native tests
         shell: bash
         run: bash scripts/run-gradle-with-retry.sh ${{ matrix.tasks }} --no-daemon --stacktrace --console=plain
 
+      # The root macOS task writes one result directory per module, while the Windows engine task
+      # writes one. Collect every directory so the summary covers the whole matrix entry.
       - name: Summarize native test results
         if: always()
         shell: bash
         env:
-          TEST_RESULTS: ${{ matrix.test_results }}
+          TEST_TASK: ${{ matrix.test_task }}
         run: |
           set -euo pipefail
-          bash scripts/summarize-native-test-results.sh "$TEST_RESULTS" \
+          missing=0
+          read -r -a expected_modules <<< "${{ matrix.expected_modules }}"
+          for module in "${expected_modules[@]}"; do
+            if [[ ! -d "$module/build/test-results/${TEST_TASK}" ]]; then
+              echo "::error::No ${TEST_TASK} result directory for :$module."
+              missing=1
+            fi
+          done
+          if [[ "$missing" -ne 0 ]]; then
+            exit 1
+          fi
+          results_list="$(mktemp)"
+          # The root lifecycle task can leave an empty ./build directory; the module directories
+          # are the ones the summarizer must account for.
+          find . -path "*/build/test-results/${TEST_TASK}" -type d ! -path "./build/*" | sort > "$results_list"
+          if [[ ! -s "$results_list" ]]; then
+            echo "::error::No ${TEST_TASK} result directories were produced."
+            exit 1
+          fi
+          xargs bash scripts/summarize-native-test-results.sh < "$results_list" \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload native test reports
@@ -104,5 +144,5 @@ jobs:
           include-hidden-files: true
           path: |
             .ci-diagnostics/*.txt
-            ${{ matrix.test_results }}/**
-            ${{ matrix.test_reports }}/**
+            **/build/test-results/${{ matrix.test_task }}/**
+            **/build/reports/tests/${{ matrix.test_task }}/**

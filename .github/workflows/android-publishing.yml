@@ -2,9 +2,9 @@ name: Android publishing verification
 
 on:
   push:
-    branches: [master, kmp]
+    branches: [master]
   pull_request:
-    branches: [master, kmp]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -73,9 +73,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="$(sed -nE 's/^[[:space:]]*version = "([^"]+)"$/\1/p' build.gradle.kts | head -n 1)"
+          if [[ -z "$VERSION" ]]; then
+            echo "Could not read the publication version from build.gradle.kts" >&2
+            exit 1
+          fi
           bash ./gradlew -p tools/consumer-check \
             :jvm-consumer:run :android-consumer:assembleRelease \
+            :js-consumer:jsNodeProductionRun :wasm-consumer:wasmJsNodeTest :desktop-consumer:run \
             -PconsumerRepo="$RUNNER_TEMP/calendar-maven" \
+            -PcalendarVersion="$VERSION" \
             --no-daemon --stacktrace --console=plain \
             2>&1 | tee .ci-diagnostics/consumer-check.txt
 
