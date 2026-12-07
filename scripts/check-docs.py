@@ -267,7 +267,7 @@ def instrumentation_inventory() -> tuple[dict[str, int], dict[str, int]]:
 
 @dataclass(frozen=True)
 class CountClaim:
-    """One documented sentence or command comment quoting the instrumentation inventory."""
+    """One documented sentence or command comment quoting a counted test inventory."""
 
     relative: str
     label: str
@@ -592,31 +592,86 @@ def check_unmodeled_test_sources() -> None:
             )
 
 
-TEST_TARGET_PATTERNS = {
-    "jvm": r"^\s+jvm(?:\(|\s*\{)",
-    "android": r"^\s+android\s*\{",
-    "js": r"^\s+js\s*\{",
-    "wasmJs": r"^\s+wasmJs\s*\{",
-}
+ANDROID_TARGET = re.compile(r"^\s+android\s*\{", re.MULTILINE)
+
+
+def gradle_block(build: str, header: str) -> str | None:
+    """Return the brace-balanced body of a Gradle target block, if declared."""
+    match = re.search(header, build, re.MULTILINE)
+    if not match:
+        return None
+    start = build.find("{", match.start())
+    if start < 0:
+        return None
+    depth = 0
+    for index in range(start, len(build)):
+        char = build[index]
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return build[start : index + 1]
+    return None
+
+
+def check_sample_targets() -> None:
+    """The +10 Wasm count and the JVM/JS exclusions depend on the kmp-sample wiring."""
+    build = read("kmp-sample/build.gradle.kts")
+    if ANDROID_TARGET.search(build) is None:
+        fail(
+            "kmp-sample: no Android target, but the docs add its 10 tests to "
+            "testAndroidHostTest"
+        )
+    wasm = gradle_block(build, r"^\s+wasmJs\s*\{")
+    if wasm is None:
+        fail("kmp-sample: no wasmJs target, but the docs add its 10 tests to wasmJsBrowserTest")
+    elif not re.search(r"^\s+browser\s*\{", wasm, re.MULTILINE):
+        fail("kmp-sample: no browser tests in its wasmJs target, but the docs add them")
+    if re.search(r"^\s+js\s*\{", build, re.MULTILINE):
+        fail("kmp-sample: declares a js target, but the documented JS count excludes it")
+    if re.search(r"^\s+jvm\s*(?:\(\s*\)|\{)", build, re.MULTILINE):
+        fail("kmp-sample: declares a plain jvm target, but the documented JVM count excludes it")
 
 
 def check_test_targets() -> None:
-    """The quoted per-runner counts assume every library module keeps these targets."""
+    """The quoted counts assume these Gradle targets and test tasks still exist."""
     for module in LIBRARY_MODULES:
         build = read(f"{module}/build.gradle.kts")
-        expected = ("jvm", "js", "wasmJs")
-        for target in expected:
-            if not re.search(TEST_TARGET_PATTERNS[target], build, re.MULTILINE):
+        if not re.search(r"^\s+jvm\s*(?:\(\s*\)|\{)", build, re.MULTILINE):
+            fail(f"{module}: no plain jvm target, but the documented JVM count includes it")
+        js = gradle_block(build, r"^\s+js\s*\{")
+        if js is None:
+            fail(f"{module}: no js target, but the documented JS count includes it")
+        else:
+            if not re.search(r"^\s+nodejs\(\)", js, re.MULTILINE):
+                fail(f"{module}: no nodejs() in its js target, but jsNodeTest is documented")
+            if not re.search(r"^\s+browser\s*\{", js, re.MULTILINE):
                 fail(
-                    f"{module}: no {target} target, but the documented test counts assume one"
+                    f"{module}: no browser tests in its js target, but jsBrowserTest is "
+                    "documented"
                 )
-        if module != "calendar-chinese-native" and not re.search(
-            TEST_TARGET_PATTERNS["android"], build, re.MULTILINE
-        ):
+        wasm = gradle_block(build, r"^\s+wasmJs\s*\{")
+        if wasm is None:
+            fail(f"{module}: no wasmJs target, but the documented Wasm count includes it")
+        elif not re.search(r"^\s+browser\s*\{", wasm, re.MULTILINE):
+            fail(
+                f"{module}: no browser tests in its wasmJs target, but wasmJsBrowserTest "
+                "is documented"
+            )
+        has_android = ANDROID_TARGET.search(build) is not None
+        if module == "calendar-chinese-native":
+            if has_android:
+                fail(
+                    "calendar-chinese-native: declares an Android target, but the docs count "
+                    "six Android modules and exclude it"
+                )
+        elif not has_android:
             fail(
                 f"{module}: no Android target, but the documented Android-host count "
                 "includes it"
             )
+    check_sample_targets()
 
 
 TEST_COUNT_CLAIMS = (
