@@ -99,16 +99,16 @@ is not part of your task and never reset, stash or overwrite it without explicit
 ## Verified commands
 
 These commands pass on Linux with OpenJDK `17.0.21`, Android SDK Platform `37.1`
-(`platforms;android-37.1`), headless Chrome, Node.js/Yarn, and Gradle `9.9.1`:
+(`platforms;android-37.1`), headless Chrome, Node.js/Yarn, and Gradle `9.9.3`:
 
 ```bash
 bash ./gradlew :calendarviewsample:assembleDebug       # builds library + all calendar modules
-bash ./gradlew jvmTest                                 # 169 KMP JVM tests across all 7 modules
-bash ./gradlew testAndroidHostTest                     # 152 shared tests on the Android host
-bash ./gradlew :calendarviewsample:testDebugUnitTest   # 62 sample unit tests
-bash ./gradlew jsNodeTest jsBrowserTest                # 168 JS tests per runner across all 7 modules
+bash ./gradlew jvmTest                                 # 287 KMP JVM tests across all 7 modules
+bash ./gradlew testAndroidHostTest                     # 267 shared tests on the Android host (+10 in :kmp-sample)
+bash ./gradlew :calendarviewsample:testDebugUnitTest   # 68 sample unit tests
+bash ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner across all 7 modules
 bash ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm tests on Node.js
-bash ./gradlew wasmJsBrowserTest                       # 168 Wasm tests in headless Chrome across all 7 modules
+bash ./gradlew wasmJsBrowserTest                       # 283 Wasm tests in headless Chrome across all 7 modules (+10 in :kmp-sample)
 bash ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 bash ./gradlew lint                                    # Android Lint, all six KMP modules + sample
 bash ./gradlew :library:compileAndroidDeviceTest       # 18 Compose UI tests (compile only, no emulator)

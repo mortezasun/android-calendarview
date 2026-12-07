@@ -1,10 +1,9 @@
 # Setup
 
-Verified on 2026-11-16 (UTC 2026-11-17) against the uncommitted Kotlin `2.5.0-RC` / Compose
-Multiplatform `1.13.0-beta02` tree (`master` and `kmp` both at `a116b81`, using OpenJDK
-`17.0.21`, Android SDK Platform `37.1`, Build-Tools `37.0.0`, Gradle `9.9.1`). The GitHub
-workflows configure Temurin JDK 17; their historical `3.0.0` runs and the post-release checks are
-recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+Verified on 2026-12-07 on Linux against the Kotlin `2.5.0` / Compose Multiplatform `1.13.0` tree
+(`master`, using OpenJDK `17.0.21`, Android SDK Platform `37.1`, Build-Tools `36.0.0`, Gradle
+`9.9.3`). The GitHub workflows configure Temurin JDK 17; their historical `3.0.0` runs and the
+post-release checks are recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Required tools
 
@@ -14,7 +13,7 @@ recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 | Gradle | 9.9.3 | Provided by the wrapper; do not install a separate Gradle. |
 | Android Gradle Plugin | 9.5.3 | Resolved from `google()` via `gradle/libs.versions.toml`. |
 | Android SDK Platform | API 37.1 | SDK Manager package `platforms;android-37.1`. Required by `compileSdk` `37` (`minorApiLevel = 1`) for Compose Multiplatform `1.13.0`. |
-| Android SDK Build-Tools | 36.0.0 / 37.0.0 | Minimum 36.0.0 for AGP 9.5; 37.0.0 is installed for local verification. |
+| Android SDK Build-Tools | 36.0.0 | Minimum and locally verified version for AGP 9.5. |
 | Android SDK Platform-Tools | current | Only needed to install/run the APK on a device. |
 | Node.js / Yarn / Chrome | managed + system Chrome | Gradle fetches Node/Yarn/Binaryen via central Ivy repos; headless Chrome is needed for `jsBrowserTest` and `wasmJsBrowserTest`. |
 
@@ -77,12 +76,12 @@ Building only the core library:
 ## Tests and lint
 
 ```bash
-./gradlew jvmTest                                 # 169 KMP JVM tests across all 7 modules
-./gradlew testAndroidHostTest                     # 152 shared commonTest suites on Android host
-./gradlew :calendarviewsample:testDebugUnitTest   # 62 sample JVM tests
-./gradlew jsNodeTest jsBrowserTest                # 168 JS tests per runner in Node & Chrome
+./gradlew jvmTest                                 # 287 KMP JVM tests across all 7 modules
+./gradlew testAndroidHostTest                     # 267 shared commonTest suites on Android host
+./gradlew :calendarviewsample:testDebugUnitTest   # 68 sample JVM tests
+./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner in Node & Chrome
 ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm engine tests on Node.js
-./gradlew wasmJsBrowserTest                       # 168 Wasm tests across all 7 modules in Chrome
+./gradlew wasmJsBrowserTest                       # 283 Wasm tests across all 7 modules in Chrome
 ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 ./gradlew :calendar-chinese-native:mingwX64Test   # 16 Kotlin/Native Windows tests (Windows host)
 ./gradlew lint                                    # Android Lint for the 6 KMP modules and sample
@@ -95,15 +94,17 @@ python3 scripts/check-docs.py                     # version, branch-trigger and 
 ./gradlew :library:compileAndroidDeviceTest :calendarviewsample:compileDebugAndroidTestKotlin
 ```
 
-`commonTest` holds 168 shared tests across the seven library modules (`library` 57, `calendar-gregorian`
-19, `calendar-hijri` 22, `calendar-solarHijri` 14, `calendar-solarHijri-native` 30,
-`calendar-chinese-native` 16, `calendar-chinese-compose` 10): selection engine and saved-state
+`commonTest` holds 283 shared tests across the seven library modules (`library` 115, `calendar-gregorian`
+35, `calendar-hijri` 37, `calendar-solarHijri` 22, `calendar-solarHijri-native` 37,
+`calendar-chinese-native` 16, `calendar-chinese-compose` 21): selection engine and saved-state
 snapshots, month-cell building, heatmap data and style validation, the Hijri date-provider mapping,
-and engine month/week builders. `jvmTest` runs 169 tests (`commonTest` 168 + 1 `ChineseJvmBenchmarkTest`).
-`testAndroidHostTest` runs 152 tests across the six Android KMP modules. All seven modules execute
-their `commonTest` suites on `jsNodeTest`, `jsBrowserTest`, and `wasmJsBrowserTest` (168 each);
+and engine month/week builders. `jvmTest` runs 287 tests (`commonTest` 283 + 3
+`CalendarLocaleJavaTest` cases in `:library` + 1 `ChineseJvmBenchmarkTest`).
+`testAndroidHostTest` runs 267 tests across the six Android KMP modules (plus 10 in `:kmp-sample`).
+All seven modules execute their `commonTest` suites on `jsNodeTest`, `jsBrowserTest`, and
+`wasmJsBrowserTest` (283 each; `wasmJsBrowserTest` at the root adds 10 `:kmp-sample` tests);
 `:calendar-chinese-native` additionally runs 16 engine fixtures on `wasmJsNodeTest` and `linuxX64Test`.
-The sample keeps 62 JVM tests in `src/test`.
+The sample keeps 68 JVM tests in `src/test`.
 
 Dokka and performance checks are available without joining the normal test gate:
 
