@@ -13,6 +13,8 @@ application. It does not replace the real screen or callbacks with a test fixtur
 6. Selected date and visible month survive ActivityScenario.recreate of the real launcher.
 7. Dialog selection updates the main ISO summary, and Clear removes it.
 8. All five calendar controls and four locale controls render the matching engine caption.
+9. The Calendars tab opens the first-day-of-week and month-picker dialog for the paired month.
+10. The header language switch localizes the Home and explorer titles and the day descriptions.
 
 Tests assume a normal run not crossing a local midnight/month boundary. UI controls start
 on the Home showcase; Playground helpers navigate into the `Playground` tab with default English
@@ -40,12 +42,13 @@ bash ./gradlew :calendarviewsample:assembleDebugAndroidTest
 bash ./gradlew :calendarviewsample:connectedDebugAndroidTest
 ```
 
-Status: on the current Kotlin `2.5.0-RC` / Platform `37.1` branch, the sample contributes
-**31 of the 52** checked-in instrumentation tests (21 in `:library`, 31 in `:calendarviewsample`).
-Those 52 tests are compile-verified locally on Linux (`compileAndroidDeviceTest` /
-`compileDebugAndroidTestKotlin`), awaiting CI emulator execution. For the tagged `3.0.0` release
-commit `a0c686e`, all 26 sample tests then in the suite passed in both emulator workflows alongside
-the 18 library tests
+Status: on the current `master` tree (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, Platform
+`37.1`), the sample contributes **35 of the 63** checked-in instrumentation tests (25 in `:library`,
+35 in `:calendarviewsample`, plus one generated template test in each of `:calendar-gregorian`,
+`:calendar-hijri` and `:calendar-solarHijri`). Those 63 tests are compile-verified locally on Linux
+(`compileAndroidDeviceTest` / `compileDebugAndroidTestKotlin`), awaiting CI emulator execution.
+For the tagged `3.0.0` release commit `a0c686e`, all 26 sample tests then in the suite passed in
+both emulator workflows alongside the 18 library tests
 ([tablet](https://github.com/mortezasun/android-calendarview/actions/runs/43854430879),
 [phone](https://github.com/mortezasun/android-calendarview/actions/runs/43854430766)). For
 `1a24725` all 26 sample tests passed alongside the then-16 library tests. An earlier tablet run
@@ -57,8 +60,8 @@ If a test fails, inspect its assertion/report rather than weakening the intended
 
 The CI workflows now target the KMP/JS/Wasm/Apple/Native tasks, and the local build/test/lint/KLIB/
 publication matrix passes on Linux. The instrumentation suite ran on API 29 phone and tablet emulators
-for the tagged `3.0.0` release (44/44); live emulator execution of the expanded 52-test suite, native
-runtime verification on Apple (`ios*`, `macosArm64`), `linuxArm64`, and `mingwX64` hardware, and any
-future stable `2.5.0` / `1.13.0` release decision remain open. The legacy feature inventory, obsolete
+for the tagged `3.0.0` release (44/44); live emulator execution of the expanded 63-test suite and
+native runtime verification on Apple (`ios*`, `macosArm64`), `linuxArm64`, and `mingwX64` hardware
+remain open. The legacy feature inventory, obsolete
 view/XML removal, dependency isolation, catalog consolidation, sample localization and the main
 documentation/agent-rule migration are complete as of [docs/PROJECT_STATUS.md](PROJECT_STATUS.md).

@@ -150,7 +150,7 @@ Report any command that could not be run and why.
   provides no lint tasks of its own.
 - They opt in to `withHostTest {}` and `withDeviceTest {}`; `src/androidTest/java` is mapped into
   `androidDeviceTest`. The Compose resource copy task for device tests is disabled centrally in
-  the root build because Compose Multiplatform `1.13.0-beta02` leaves its output unconfigured.
+  the root build because Compose Multiplatform `1.13.0` leaves its output unconfigured.
 - Compose modules declare `useChromeHeadlessNoSandbox()` and `binaries.executable()` for JS/Wasm
   browser tests; `:calendar-chinese-native` declares `useChromeHeadlessNoSandbox()` for both JS and
   Wasm browser tests. Root `build.gradle.kts` clears per-plugin Node/Yarn/Binaryen Ivy `downloadBaseUrl`

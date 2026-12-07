@@ -2,8 +2,10 @@
 
 Last CI emulator execution: 2026-11-16 (`3.0.0` release commit `a0c686e`: 44/44 tests passed in both
 emulator workflows; the earlier `1a24725` run passed 42/42 before the accessibility tests were
-added). Current branch inventory: **52 test methods** (21 library, 31 sample, compile-verified on
-Linux with Kotlin `2.5.0-RC` / Platform `37.1`; awaiting CI API 29 emulator execution).
+added). Current `master` inventory: **63 test methods** (25 library, 35 sample, plus one engine
+template test each in `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`;
+compile-verified on Linux with Kotlin `2.5.0` / Compose Multiplatform `1.13.0` / Platform `37.1`;
+awaiting CI API 29 emulator execution).
 
 Historical post-migration execution for `1a24725`: 42/42 tests passed in both the tablet and
 phone workflows with the `junit4.v2` rules.
@@ -13,8 +15,9 @@ Historical: the 2.1.0 release-tree runs passed the then 26 tests on API 29 on 20
 
 ## Test inventory
 
-The checked-in Android instrumentation suite contains **52 test methods**:
-**21 in `:library`** and **31 in `:calendarviewsample`**. The rules come from
+The checked-in Android instrumentation suite contains **63 test methods** across five modules:
+**25 in `:library`**, **35 in `:calendarviewsample`**, and **one `ExampleInstrumentedTest` in each
+of `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`**. The rules come from
 `androidx.compose.ui.test.junit4.v2` and therefore use the standard test dispatcher. The source
 inventory is:
 
@@ -31,14 +34,21 @@ inventory is:
   `CalendarWeekGrid(data = ...)` convenience overload, and secondary-calendar subtitles/accessibility labels.
 - `CalendarAccessibilityComposeTest` (3 tests): day descriptions plus selected semantics, RTL with a
   200% font scale, and `CalendarMonthGrid(data = ...)` secondary-label blank-cell handling.
+- `CalendarDayAppearanceComposeTest` (1 test): `calendarWeekendAppearance` / `calendarDayContent`
+  weekend styling and labels, with selection preserved across a day click.
+- `CalendarDayViewComposeTest` (1 test): `CalendarDayView` hour labels, overlapping-event layout,
+  clipping outside `firstHour`/`lastHour` and event-click dispatch.
+- `CalendarMonthPickerAndLegendComposeTest` (2 tests): `CalendarMonthPicker` year stepping with
+  month-selection reporting, and `HeatmapLegend` bucket labels and descriptions.
 - `ExampleInstrumentedTest` (1 test): generated package check.
 
 ### `:calendarviewsample`
 
-- `CalendarSampleUiTest` (12 tests): Home showcase + explorer navigation, Calendars explorer with
-  dynamic secondary-calendar pairing and `Month`/`Week`/`Agenda` segmented modes, integrated
-  Heatmaps tab, list/pager navigation, dialog selection, dialog pager swipe, caption content,
-  caption visibility, activity restoration and main-viewport selection tests.
+- `CalendarSampleUiTest` (15 tests): Home showcase + explorer navigation, Calendars explorer with
+  dynamic secondary-calendar pairing and `Month`/`Week`/`Agenda` segmented modes, the
+  first-day-of-week/month-picker dialog, integrated Heatmaps tab, list/pager navigation, dialog
+  selection, dialog pager swipe, caption content, caption visibility, header language switching,
+  activity restoration and main-viewport selection tests.
 - `ChineseComposeRegressionTest` (8 tests): Chinese month-state restoration, boundary
   windows in Single/Pager mode, invalid-anchor recovery, Gregorian overlay navigation and
   agenda label rebuilding.
@@ -46,8 +56,14 @@ inventory is:
   `rememberSolarHijriMonthState` saved-instance restoration and updated `currentEpochDay` callback
   wiring without resetting visible month navigation.
 - `CalendarSampleAdaptiveLayoutTest` (4 tests) and `CalendarSampleStateRestorationTest`
-  (4 tests): adaptive geometry/fold probes and saved-state restoration.
+  (5 tests): adaptive geometry/fold probes, and saved-state restoration of the sample
+  configuration, range selection, display mode, heatmap configuration and first day of week.
 - `ExampleInstrumentedTest` (1 test): generated package check.
+
+### Engine modules
+
+- `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri` each keep the generated
+  `ExampleInstrumentedTest` (1 test per module) that asserts the instrumented package name.
 
 ## Main-viewport selection regression
 
@@ -125,14 +141,16 @@ The full core and sample instrumentation run **43065898948** for commit
 `f7010a58fa59ea6a56836a207f9a27ac92e73efa` completed successfully on API 29. Its
 emulator step succeeded, and the two main-viewport tests, the dialog restoration test and
 the caption tests were part of the executed suite. That run predates the KMP migration and the
-test-count summary step; the checked-in inventory is now 18 library plus 26 sample tests.
+test-count summary step; the suite then held 18 library and 26 sample tests.
 
 For the `3.0.0` release commit `a0c686e` both emulator workflows passed all 44 tests then in the
 suite ([tablet](https://github.com/mortezasun/android-calendarview/actions/runs/43854430879),
-[phone](https://github.com/mortezasun/android-calendarview/actions/runs/43854430766)). The
-current uncommitted Kotlin `2.5.0-RC` / Platform `37.1` working tree adds the two
-`SolarHijriComposeRegressionTest` cases, bringing the source inventory to **46 tests (18 library,
-28 sample)**; those 46 tests compile locally on Linux but have not yet executed on an emulator.
+[phone](https://github.com/mortezasun/android-calendarview/actions/runs/43854430766)). The current
+`master` tree on Kotlin `2.5.0` / Compose Multiplatform `1.13.0` / Platform `37.1` adds the
+day-appearance, `CalendarDayView`, month-picker/legend and sample saved-state coverage and the
+three engine-template tests, bringing the source inventory to **63 tests (25 library, 35 sample,
+3 engine templates)**; those 63 tests compile locally on Linux but have not yet executed on an
+emulator.
 The earlier `1a24725` runs passed the then-42 tests
 ([tablet](https://github.com/mortezasun/android-calendarview/actions/runs/43836063797),
 [phone](https://github.com/mortezasun/android-calendarview/actions/runs/43836063805)); the
@@ -148,7 +166,7 @@ Remaining limits:
   locale, form-factor or rotation matrix.
 - The main-viewport tests use the actual launcher callbacks and real day nodes, but they
   do not test drag-range selection or a host-owned dialog; the picker grid itself is covered by
-  `CalendarMonthPickerComposeTest` in `:library`.
+  `CalendarMonthPickerAndLegendComposeTest` in `:library`.
 - Pager/list gestures are covered only by the existing navigation and dialog tests.
 - The workflow uses action major-version refs, not pinned commit SHAs.
 

@@ -28,15 +28,15 @@ uses for year/quarter heatmaps.
 
 ## Measured run
 
-Environment: Linux VM container, 2 vCPU, OpenJDK 17.0.21, Gradle 9.9.1, Kotlin `2.5.0-RC`,
-kotlinx-benchmark 0.5.0, JMH 1.37, 2026-11-16 (UTC 2026-11-17).
+Environment: Linux VM container, 4 vCPU, OpenJDK `17.0.21.1`, Gradle 9.9.3, Kotlin `2.5.0`,
+kotlinx-benchmark 0.5.0, JMH 1.37, 2026-12-07 (UTC).
 
 ```text
-Benchmark                                     Mode  Cnt   Score    Error  Units
-CalendarBenchmarks.gregorianHeatmapAdapter    avgt    5   5.345 ± 17.577  us/op
-CalendarBenchmarks.gregorianMonthCalculation  avgt    5   0.454 ±  0.023  us/op
-CalendarBenchmarks.hijriHeatmapAdapter        avgt    5   0.786 ±  0.185  us/op
-CalendarBenchmarks.hijriMonthCalculation      avgt    5  12.009 ±  5.985  us/op
+Benchmark                                     Mode  Cnt  Score   Error  Units
+CalendarBenchmarks.gregorianHeatmapAdapter    avgt    5  0.729 ± 0.304  us/op
+CalendarBenchmarks.gregorianMonthCalculation  avgt    5  0.459 ± 0.126  us/op
+CalendarBenchmarks.hijriHeatmapAdapter        avgt    5  0.633 ± 0.301  us/op
+CalendarBenchmarks.hijriMonthCalculation      avgt    5  9.718 ± 1.080  us/op
 ```
 
 For reference, the earlier post-`3.0.0` smoke run on an 8 vCPU Linux container (JDK 21.0.13,

@@ -2,7 +2,7 @@
 
 ## Overview
 
-`android-calendarview` is a **Kotlin Multiplatform Compose calendar library** targeting Android, JVM, Apple (`iosArm64`, `iosSimulatorArm64`, `macosArm64`), and Web (`js`, `wasmJs`) — plus `linuxX64`, `linuxArm64`, `mingwX64`, and `iosX64` on the pure `:calendar-chinese-native` engine — with an interactive Android demo app. `3.0.0` (at commit `a0c686e`) is the first Kotlin Multiplatform release; `2.4.0` remains the previous Android-only release, and the uncommitted working tree expands the matrix on Kotlin `2.5.0-RC` / Compose Multiplatform `1.13.0-beta02`. The migration is documented in [ADR 0006](decisions/0006-kotlin-multiplatform-calendar-modules.md). Version 2.0.0 eliminated all legacy XML layouts, ViewBinding, custom view measurement, and reflection.
+`android-calendarview` is a **Kotlin Multiplatform Compose calendar library** targeting Android, JVM, Apple (`iosArm64`, `iosSimulatorArm64`, `macosArm64`), and Web (`js`, `wasmJs`) — plus `linuxX64`, `linuxArm64`, `mingwX64`, and `iosX64` on the pure `:calendar-chinese-native` engine — with an interactive Android demo app. `3.1.1` is the current release on Kotlin `2.5.0` / Compose Multiplatform `1.13.0`; `3.0.0` (at commit `a0c686e`) was the first Kotlin Multiplatform release, and `2.4.0` remains the previous Android-only release. The migration is documented in [ADR 0006](decisions/0006-kotlin-multiplatform-calendar-modules.md). Version 2.0.0 eliminated all legacy XML layouts, ViewBinding, custom view measurement, and reflection.
 
 The architecture follows standard Compose state and rendering patterns:
 - **Stateless rendering:** `CalendarMonthGrid` and `CalendarDayCell` render month layouts declaratively.
