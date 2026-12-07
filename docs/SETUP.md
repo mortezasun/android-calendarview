@@ -77,11 +77,11 @@ Building only the core library:
 
 ```bash
 ./gradlew jvmTest                                 # 287 KMP JVM tests across all 7 modules
-./gradlew testAndroidHostTest                     # 267 shared commonTest suites on Android host
+./gradlew testAndroidHostTest                     # 267 shared tests on the Android host (+10 in :kmp-sample)
 ./gradlew :calendarviewsample:testDebugUnitTest   # 68 sample JVM tests
 ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner in Node & Chrome
 ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm engine tests on Node.js
-./gradlew wasmJsBrowserTest                       # 283 Wasm tests across all 7 modules in Chrome
+./gradlew wasmJsBrowserTest                       # 283 Wasm tests in Chrome across all 7 modules (+10 in :kmp-sample)
 ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 ./gradlew :calendar-chinese-native:mingwX64Test   # 16 Kotlin/Native Windows tests (Windows host)
 ./gradlew lint                                    # Android Lint for the 6 KMP modules and sample
