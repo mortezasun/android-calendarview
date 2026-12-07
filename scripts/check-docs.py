@@ -540,7 +540,11 @@ LIBRARY_MODULES = (
 ANDROID_MODULES = tuple(
     module for module in LIBRARY_MODULES if module != "calendar-chinese-native"
 )
-SAMPLE_MODULES = ("calendarviewsample", "kmp-sample")
+UNIT_TEST_SOURCE_SETS = {
+    **{module: {"commonTest", "jvmTest"} for module in LIBRARY_MODULES},
+    "calendarviewsample": {"test"},
+    "kmp-sample": {"commonTest"},
+}
 
 
 def count_test_directory(relative: str) -> int:
@@ -574,15 +578,44 @@ def test_inventory() -> tuple[dict[str, int], dict[str, int]]:
 
 
 def check_unmodeled_test_sources() -> None:
-    modeled = {"commonTest", "jvmTest", "test", "androidTest"}
     for source_dir in ROOT.glob("*/src/*"):
-        if not source_dir.is_dir() or source_dir.name in modeled:
+        if not source_dir.is_dir() or source_dir.name == "androidTest":
+            continue
+        module = source_dir.relative_to(ROOT).parts[0]
+        if source_dir.name in UNIT_TEST_SOURCE_SETS.get(module, set()):
             continue
         tests = count_test_directory(str(source_dir.relative_to(ROOT)))
         if tests:
             fail(
                 f"{source_dir.relative_to(ROOT)}: {tests} @Test methods in an unmodeled "
                 "test source set; extend scripts/check-docs.py"
+            )
+
+
+TEST_TARGET_PATTERNS = {
+    "jvm": r"^\s+jvm(?:\(|\s*\{)",
+    "android": r"^\s+android\s*\{",
+    "js": r"^\s+js\s*\{",
+    "wasmJs": r"^\s+wasmJs\s*\{",
+}
+
+
+def check_test_targets() -> None:
+    """The quoted per-runner counts assume every library module keeps these targets."""
+    for module in LIBRARY_MODULES:
+        build = read(f"{module}/build.gradle.kts")
+        expected = ("jvm", "js", "wasmJs")
+        for target in expected:
+            if not re.search(TEST_TARGET_PATTERNS[target], build, re.MULTILINE):
+                fail(
+                    f"{module}: no {target} target, but the documented test counts assume one"
+                )
+        if module != "calendar-chinese-native" and not re.search(
+            TEST_TARGET_PATTERNS["android"], build, re.MULTILINE
+        ):
+            fail(
+                f"{module}: no Android target, but the documented Android-host count "
+                "includes it"
             )
 
 
@@ -733,6 +766,7 @@ TEST_COUNT_CLAIMS = (
 
 TEST_COUNTS, MODULE_COMMON = test_inventory()
 check_unmodeled_test_sources()
+check_test_targets()
 check_claims(TEST_COUNT_CLAIMS, TEST_COUNTS, MODULE_COMMON, LIBRARY_MODULES, "test sources")
 
 # Every workflow branch trigger must target the documented default branch. The former `kmp`
