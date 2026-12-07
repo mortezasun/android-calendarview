@@ -144,7 +144,7 @@ The library is deliberately small:
    `./gradlew :calendar-chinese-native:linuxX64Test` (16 Kotlin/Native tests). The Compose UI and
    sample acceptance tests live in `src/androidTest` and need an emulator or device;
    `./gradlew :library:compileAndroidDeviceTest :calendarviewsample:compileDebugAndroidTestKotlin`
-   only proves all 46 instrumentation tests compile.
+   only proves all 60 instrumentation tests compile.
 5. Run `./gradlew lint` when the change is non-trivial.
 6. Inspect `git diff` and `git status`: only intended files, no build output, no unrelated mode
    changes.
