@@ -32,7 +32,7 @@ dependencies {
 Inside a Kotlin source-set block (`commonMain.dependencies`, `jvmMain.dependencies`, ...) the
 receiver is `KotlinDependencyHandler`, which has no `platform(...)` member. Use the versioned
 coordinate shown in each target section below, or
-`implementation(project.dependencies.platform("...:calendar-bom:3.1.1"))`.
+`implementation(project.dependencies.platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))`.
 
 The Compose modules are `library`, `calendar-gregorian`, `calendar-hijri`, `calendar-solarHijri`,
 `calendar-solarHijri-native` and `calendar-chinese-compose`. The headless engine is
@@ -44,8 +44,12 @@ Add the dependency to `commonMain` (or to `androidMain` when only the Android ta
 The library requires `minSdk 27`, uses Jetpack Compose and ships no XML views or ViewBinding.
 
 ```kotlin
-commonMain.dependencies {
-    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+        }
+    }
 }
 ```
 
@@ -70,9 +74,13 @@ The same Compose artifacts resolve for the JVM target. A Compose Desktop applica
 `jvmMain`:
 
 ```kotlin
-jvmMain.dependencies {
-    implementation(compose.desktop.currentOs)
-    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+kotlin {
+    sourceSets {
+        jvmMain.dependencies {
+            implementation(compose.desktop.currentOs)
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+        }
+    }
 }
 ```
 
