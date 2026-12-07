@@ -233,8 +233,9 @@ Multiplatform `1.13.0` against `platforms;android-37.1` (while tagged `3.0.0` us
 and Compose Multiplatform `1.12.2`). After any wrapper or plugin upgrade, rerun the full gate
 stack: JVM/Android-host/JS/Wasm/Linux tests, `lint`, sample release, instrumentation compile
 checks, `api-check.sh`, `klib-api-check.sh`, `check-commonmain-purity.sh`, and 60-module
-`verify-publication.sh`. Gradle `9.9.3` still reports upstream deprecation warnings from the active
-KMP/Compose plugins; record any new warning and the plugin that owns it rather than suppressing it.
+`verify-publication.sh`. Gradle `9.9.3` still reports an upstream deprecation warning from Dokka
+`2.3.0` (`Configuration.setVisible`); record any new warning and the plugin that owns it rather
+than suppressing it.
 
 ## Release and versioning notes
 
