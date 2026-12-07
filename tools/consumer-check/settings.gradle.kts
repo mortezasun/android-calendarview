@@ -24,3 +24,6 @@ dependencyResolutionManagement {
 rootProject.name = "calendar-consumer-check"
 include(":jvm-consumer")
 include(":android-consumer")
+include(":js-consumer")
+include(":wasm-consumer")
+include(":desktop-consumer")

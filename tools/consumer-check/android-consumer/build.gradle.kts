@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val calendarVersion = providers.gradleProperty("calendarVersion").getOrElse("3.1.1")
+
 android {
     namespace = "consumer.android"
     compileSdk {
@@ -43,7 +45,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:$calendarVersion"))
     implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")

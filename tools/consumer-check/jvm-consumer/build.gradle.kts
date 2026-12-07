@@ -3,6 +3,8 @@ plugins {
     application
 }
 
+val calendarVersion = providers.gradleProperty("calendarVersion").getOrElse("3.1.1")
+
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
@@ -19,6 +21,6 @@ application {
 }
 
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:$calendarVersion"))
     implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native")
 }
