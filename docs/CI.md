@@ -38,8 +38,8 @@ request to `master`, and on demand. It has no Java or Android dependency and fai
 - a current-version mismatch between the root `build.gradle.kts`, `AGENTS.md`'s current-work
   heading, the Getting Started toolchain line, the sample `versionName`, the status header, the
   README release line, the dependency snippets, or the consumer version fallbacks;
-- a workflow branch trigger other than `master`, or a `docs/CI.md` claim
-  that the removed `update` branch is still active;
+- a workflow branch trigger other than `master`, or a `docs/CI.md` claim that the removed `update`
+  branch or the merged KMP development line is still active;
 - a relative Markdown link in the README, AGENTS, CONTRIBUTING, SECURITY or `docs/**` that does
   not resolve to a repository file.
 

@@ -7,7 +7,7 @@ in a console, backend or Node.js process.
 The module is `:calendar-chinese-native`, published as
 `com.github.mortezasun.android-calendarview:calendar-chinese-native`. Add JitPack as described in
 [Platform integration guides](PLATFORM_GUIDES.md), then depend on the engine (and the BOM if you use
-more than one module):
+more than one module). For a JVM or Android module:
 
 ```kotlin
 dependencies {

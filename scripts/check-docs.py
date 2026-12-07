@@ -89,7 +89,12 @@ if VERSION:
     elif latest.group(1) != VERSION:
         fail(f"README.md: latest release says {latest.group(1)}, root version is {VERSION}")
 
-    for relative in ("README.md", "docs/GETTING_STARTED.md"):
+    for relative in (
+        "README.md",
+        "docs/GETTING_STARTED.md",
+        "docs/PLATFORM_GUIDES.md",
+        "docs/HEADLESS_ENGINES.md",
+    ):
         text = read(relative)
         for coordinate in re.finditer(
             r"android-calendarview:(calendar-[A-Za-z-]+|library):([0-9][^\"\s)]*)",

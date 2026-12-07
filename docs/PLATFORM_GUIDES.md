@@ -40,7 +40,7 @@ The Compose modules are `library`, `calendar-gregorian`, `calendar-hijri`, `cale
 
 ## Android
 
-Add the dependency to `androidMain` (or to `commonMain` when the shared code also targets Android).
+Add the dependency to `commonMain` (or to `androidMain` when only the Android target needs it).
 The library requires `minSdk 27`, uses Jetpack Compose and ships no XML views or ViewBinding.
 
 ```kotlin
