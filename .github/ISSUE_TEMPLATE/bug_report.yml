@@ -1,0 +1,111 @@
+name: Bug report
+description: Report a reproducible defect in the calendar library, engine or published artifacts.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please search existing issues first, and do not include secrets or
+        personal data. Security issues belong in the private advisory process described in SECURITY.md.
+
+  - type: input
+    id: library-version
+    attributes:
+      label: Library version
+      description: The exact version from your dependency declaration (for example 3.1.1).
+      placeholder: "3.1.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      description: Which published module is affected?
+      options:
+        - library
+        - calendar-gregorian
+        - calendar-hijri
+        - calendar-solarHijri
+        - calendar-solarHijri-native
+        - calendar-chinese-native
+        - calendar-chinese-compose
+        - calendar-bom
+        - calendarviewsample (demo)
+        - kmp-sample (demo)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target
+    attributes:
+      label: Target
+      description: Where does the problem reproduce?
+      options:
+        - Android
+        - JVM / Desktop
+        - iOS
+        - macOS
+        - JS (Node.js)
+        - JS (browser)
+        - Wasm (browser)
+        - Linux x64
+        - Linux ARM64
+        - Windows
+    validations:
+      required: true
+
+  - type: input
+    id: toolchain
+    attributes:
+      label: Kotlin and Compose versions
+      description: The Kotlin, Compose Multiplatform and Android Gradle Plugin versions you use.
+      placeholder: "Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3"
+    validations:
+      required: true
+
+  - type: input
+    id: locale-font-scale
+    attributes:
+      label: Locale and font scale
+      description: The CalendarLocale or system locale, layout direction and Android font scale, if relevant.
+      placeholder: "fa-IR, RTL, font scale 1.3"
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Steps, a small code sample or a repository that reproduces the problem.
+      placeholder: |
+        1. Depend on ...
+        2. Render ...
+        3. Tap ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include the full exception or log excerpt if there is one.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched the existing issues and did not find a duplicate.
+          required: true
+        - label: This report contains no secrets, credentials or personal data.
+          required: true

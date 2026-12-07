@@ -86,6 +86,12 @@ Building only the core library:
 ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 ./gradlew :calendar-chinese-native:mingwX64Test   # 16 Kotlin/Native Windows tests (Windows host)
 ./gradlew lint                                    # Android Lint for the 6 KMP modules and sample
+python3 scripts/check-docs.py                     # version, branch-trigger and relative-link guards
+
+# Isolated consumers of the just-published artifacts (publishToMavenLocal first)
+./gradlew -p tools/consumer-check :jvm-consumer:run :desktop-consumer:run \
+  :js-consumer:jsNodeProductionRun :wasm-consumer:wasmJsNodeTest \
+  -PconsumerRepo="$HOME/.m2/repository"
 ./gradlew :library:compileAndroidDeviceTest :calendarviewsample:compileDebugAndroidTestKotlin
 ```
 

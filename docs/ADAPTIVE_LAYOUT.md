@@ -43,8 +43,9 @@ content (the grid itself adds none between day cells).
   cell). The width of a day is whatever the container gives it. The 320 dp default is therefore
   **not** a 48 dp-width touch-target guarantee.
 - The default is not changed silently because it alters visible behaviour of existing callers.
-  Hosts that want 48 dp-wide days pass `minMonthWidth = 336.dp` (or `376.dp` with week numbers).
-  The sample app implements this policy explicitly via `sampleTargetMonthWidth(showWeekNumbers)`.
+  Hosts that want 48 dp-wide days pass `minMonthWidth = 336.dp` (or `376.dp` with week numbers), or
+  call `calendarMonthMinWidth(showWeekNumbers)` in `:library`, which returns exactly those values.
+  The sample app's `sampleTargetMonthWidth(showWeekNumbers)` delegates to the library helper.
   New layout options stay additive defaulted parameters placed before the trailing content lambda;
   `maxColumns` follows that rule.
 
@@ -113,5 +114,6 @@ All planned phases 1 through 7 are implemented:
 
 ## Open decisions
 
-- Whether to add `maxColumns` and/or a 48 dp-day preset to `CalendarMonthColumns`.
 - Whether the 320 dp default should ever change (visible behaviour change; major/minor policy).
+- Whether `CalendarMonthColumns` should accept a precomputed day-width preset; the pure
+  `calendarMonthMinWidth` helper now covers the arithmetic without changing the default.

@@ -154,7 +154,7 @@ Requirements:
 - Node.js / Yarn toolchain (downloaded automatically by Gradle when testing JS/Wasm) and
   Chromium/Chrome for headless JS and Compose Wasm browser tests (`jsBrowserTest`, `wasmJsBrowserTest`)
 
-Toolchain (`3.1.0` multi-target release line): Kotlin `2.5.0`,
+Toolchain (`3.1.1` multi-target release line): Kotlin `2.5.0`,
 Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`, Compose BOM `2026.12.00`,
 `compileSdk` 37.1, `minSdk` 27. See [SETUP.md](SETUP.md) for detailed environment notes.
 

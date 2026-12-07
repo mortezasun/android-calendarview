@@ -13,7 +13,8 @@
 
 A **Kotlin Multiplatform** Jetpack Compose calendar library built around a shared, calendar-independent core (`CalendarMonthGrid`, epoch-day selection engine, month containers, product views, heatmaps) and pluggable calendar engines for **Gregorian**, **Islamic Hijri**, **Solar Hijri (Jalali / Persian)**, and the **Chinese lunisolar calendar** — with full RTL support.
 
-- **Guides:** [Getting Started](docs/GETTING_STARTED.md) · [Usage Guide](docs/USAGE_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Project Status](docs/PROJECT_STATUS.md)
+- **Guides:** [Getting Started](docs/GETTING_STARTED.md) · [Usage Guide](docs/USAGE_GUIDE.md) · [Platform Guides](docs/PLATFORM_GUIDES.md) · [Headless Engines](docs/HEADLESS_ENGINES.md) · [Architecture](docs/ARCHITECTURE.md) · [Project Status](docs/PROJECT_STATUS.md)
+- **Try it:** [Wasm demo](https://mortezasun.github.io/android-calendarview/demo/) · [API docs](https://mortezasun.github.io/android-calendarview/api/) — built by the `API documentation` workflow and deployed once the repository Pages source is set to GitHub Actions.
 - **Latest Stable Release (`3.1.1`):** Full KMP target expansion (`Android`, `JVM`, `iOS`, `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` on `:calendar-chinese-native`) on Kotlin `2.5.0` and Compose Multiplatform `1.13.0` ([Changelog](docs/releases/3.1.1-changelog.md) · [Full Changelog](CHANGELOG.md)).
 
 ---
@@ -21,12 +22,14 @@ A **Kotlin Multiplatform** Jetpack Compose calendar library built around a share
 ## ✨ Features
 
 - **100% Jetpack Compose** – Declarative month grids, scrolling containers, heatmaps, and product views with no XML layouts or reflection.
-- **Four Calendar Systems (Five Engine Entries)** – Gregorian (`GregorianYearMonth`), Hijri (`HijriDate` with pluggable `HijriDateProvider`), Solar Hijri / Jalali (`SolarHijriDate` via a dependency-free Borkowski engine), and Chinese lunisolar (`ChineseCalendarEngine`, pure Kotlin across `1901..2099` with explicit leap months).
+- **Four Calendar Systems (Five Engine Entries)** – Gregorian (`GregorianYearMonth`), Hijri (`HijriDate` with pluggable `HijriDateProvider`, including Umm al-Qura, day offsets and a deterministic tabular provider), Solar Hijri / Jalali (`SolarHijriDate` via a dependency-free Borkowski engine), and Chinese lunisolar (`ChineseCalendarEngine`, pure Kotlin across `1901..2099` with explicit leap months).
 - **Dynamic Alternative Calendar Labels** – Pair any primary calendar with any secondary calendar (`gregorianSecondaryLabel`, `hijriSecondaryLabel`, `solarHijriSecondaryLabel`, `solarHijriNativeSecondaryLabel`, `chineseSecondaryLabel` + matching accessibility & title helpers) in `Month`, `CalendarWeekGrid`, and `CalendarAgenda`.
 - **Universal Epoch-Day Selection** – `None`, `Single`, `Multiple`, and `Range` modes (with optional `CalendarRangePolicy`) keyed by `Long` epoch days and persisted with `rememberSaveable`. `CalendarSelection.presets(firstDayOfWeek, todayEpochDay)` derives today, this week (honoring the configured first weekday), this month and the last seven days on the same epoch-day identity, with no platform date access.
 - **Range Drag and Day Styling Helpers** – `CalendarRangeDrag` is pure drag state with policy/window validation and `CalendarSelectionState.selectRange(drag, window)`; `calendarDayContent` / `CalendarDayAppearance` style weekends or caller-owned holidays through the existing `dayContent` slot.
 - **Day View** – `CalendarDayView` renders a stateless, calendar-independent hour timeline from `CalendarDayEvent(startMinute, endMinute)` values, with automatic side-by-side layout of overlapping events (`layoutDayEvents`).
 - **Selectable-Day Window** – `CalendarDateWindow(minEpochDay, maxEpochDay)` limits where days may be selected and plugs into every `isDateEnabled` parameter; `CalendarRangePolicy` still limits the range length.
+- **48 dp Month Width Helper** – `calendarMonthMinWidth(showWeekNumbers)` returns the 336 dp / 376 dp minimum that keeps day cells at 48 dp, without changing the 320 dp `CalendarMonthColumns` default.
+- **Gregorian–Chinese Parity** – `GregorianChineseCalendarMonth` now accepts `isDateEnabled` and `dayContent` like the other month composables, so filtering, styling and the Chinese secondary label compose in one grid.
 - **Stateless & Controlled** – Callers own selection state and visible month bounds via saveable engine `*MonthState` holders and `CalendarMonthHeader`.
 - **Rich Product Views** – `CalendarWeekGrid`, `CalendarAgenda`, `CalendarMonthList`, `CalendarMonthPager`, `CalendarMonthColumns` (with optional `maxColumns`, so extra months wrap into further rows), event markers, optional week numbers, `LocalCalendarStyle`, custom `dayContent`, `CalendarMonthData` / `CalendarWeekData` overloads, and `toHeatmap()` adapters.
 - **Stepped Heatmaps and Legend** – `HeatmapBuckets` snaps the `colorForIntensity` lookup to ascending thresholds (`buckets = HeatmapBuckets(listOf(0.25f, 0.5f, 0.75f))`), and `HeatmapLegend` renders the same steps with caller-supplied labels and descriptions. Accessibility labels and stored intensities keep the real percentages.
@@ -59,10 +62,11 @@ A **Kotlin Multiplatform** Jetpack Compose calendar library built around a share
 | `jvm`, `js` (Node/browser), `wasmJs` (Node/browser), `linuxX64` | `Android verification` on Linux runners |
 | `android` | API 29 phone and tablet emulator runs in `Android instrumentation` and `Android tablet verification` |
 | Windows (`mingwX64`) | [Native runtime](https://github.com/mortezasun/android-calendarview/actions/workflows/native-runtime.yml) on a hosted `windows-latest` runner: `:calendar-chinese-native:mingwX64Test`, nightly and on demand |
-| iOS/macOS (`ios*`, `macosArm64`), `linuxArm64` | Not executed; cross-compiled and KLIB-ABI-checked only. Apple runtime tests wait for a macOS runner job, and `linuxArm64` needs an ARM runner |
+| macOS (`macosArm64`) | The same [Native runtime](https://github.com/mortezasun/android-calendarview/actions/workflows/native-runtime.yml) workflow on a hosted `macos-14` runner: the root `macosArm64Test` across all modules, nightly and on demand |
+| iOS (`ios*`), `linuxArm64` | Not executed; cross-compiled and KLIB-ABI-checked only. `iosSimulatorArm64Test` is the next macOS entry, and `linuxArm64` needs an ARM Linux runner |
 
 > [!NOTE]
-> The Windows runtime job is scheduled but has not been observed green on `master` yet, and Apple/`linuxArm64` runtime execution remains unverified. See [Project Status](docs/PROJECT_STATUS.md) for the exact verification matrix.
+> The Windows and macOS jobs are scheduled but have not been observed green on `master` yet, and iOS/`linuxArm64` runtime execution remains unverified. See [Project Status](docs/PROJECT_STATUS.md) for the exact verification matrix.
 
 ---
 
@@ -113,8 +117,10 @@ For full examples across Hijri, Solar Hijri, Chinese, week/agenda views, month n
 | [Architecture](docs/ARCHITECTURE.md) | Module graph, rendering pipeline, epoch-day state, product views, and distribution layout |
 | [Project Status](docs/PROJECT_STATUS.md) | Verified checks, CI/JitPack history, and open platform/hardware gates |
 | [Kotlin 2.5 Upgrade](docs/KOTLIN_2_5_UPGRADE.md) | Kotlin `2.5.0` / Compose Multiplatform `1.13.0` upgrade notes and checklist |
+| [Platform Guides](docs/PLATFORM_GUIDES.md) · [Headless Engines](docs/HEADLESS_ENGINES.md) · [Hijri Conventions](docs/HIJRI_CONVENTIONS.md) | Per-target integration, Compose-free engine usage and the Hijri method choices |
+| [Compatibility](docs/COMPATIBILITY.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | SemVer/support policy, contribution workflow and private vulnerability reporting |
 | [Setup](docs/SETUP.md) · [Development](docs/DEVELOPMENT.md) | Local SDK toolchain, API/KLIB/purity guards, and contribution conventions |
-| [CI Workflows](docs/CI.md) · [Benchmarks](docs/BENCHMARKS.md) | GitHub Actions verification/publishing pipelines and JVM performance baseline |
+| [CI Workflows](docs/CI.md) · [Benchmarks](docs/BENCHMARKS.md) | GitHub Actions verification/publishing/docs/release pipelines and JVM performance baseline |
 | [Chinese Calendar Spec](docs/CHINESE_CALENDAR_SPEC.md) · [Quality](docs/CHINESE_CALENDAR_QUALITY.md) | Lunisolar table provenance, API contract, and test matrix |
 | [Adaptive Layout](docs/ADAPTIVE_LAYOUT.md) · [Containers](docs/COMPOSE_MONTH_CONTAINERS.md) · [Adjacent Days](docs/ADJACENT_MONTH_DAYS.md) | Responsive columns, lazy/pager contracts, and adjacent-month day rules |
 | [Compose Tests](docs/COMPOSE_TESTS.md) · [Sample UI Tests](docs/SAMPLE_UI_TESTS.md) · [Instrumentation Results](docs/INSTRUMENTATION_RESULTS.md) | Compose instrumentation test coverage and emulator results |

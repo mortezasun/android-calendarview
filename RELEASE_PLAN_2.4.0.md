@@ -412,5 +412,5 @@ license or broken remote consumer is an open blocker, not a silent exception.
 ## Evidence
 
 Details, commands and results:
-[PROJECT_STATUS.md](docs/PROJECT_STATUS.md#current-development-240-chinese-calendar-unreleased-2026-11-13)
+[PROJECT_STATUS history](docs/history/PROJECT_STATUS-2026-11.md#previous-release-240-chinese-calendar-2026-11-14)
 and [releases/2.4.0.md](docs/releases/2.4.0.md#verification-2026-11-13-local-working-tree).

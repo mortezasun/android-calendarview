@@ -59,6 +59,11 @@ fun HijriScreen() {
 }
 ```
 
+To use the deterministic arithmetic (tabular) calendar instead of the platform chronology, pass
+`TabularHijriDateProvider`. It is a convention, not moon sighting: it can differ from Umm al-Qura by
+a day. See [Hijri conventions](HIJRI_CONVENTIONS.md) for the epoch, leap-year rule and the exact
+difference.
+
 To apply a declared local day offset (or a custom `HijriDateProvider`), pass the same provider to
 `rememberHijriMonthState` and `HijriCalendarMonth` alongside matching `todayEpochDay`:
 
@@ -203,9 +208,9 @@ fun GregorianChineseScreen() {
 }
 ```
 
-`GregorianChineseCalendarMonth` follows Gregorian month boundaries and does not accept
-`isDateEnabled`; use `ChineseCalendarMonth` when day filtering or Chinese-first grid pagination is
-required.
+`GregorianChineseCalendarMonth` follows Gregorian month boundaries and accepts `isDateEnabled`,
+`dayContent`, `locale`, keyboard navigation and the same grid options as the other month
+composables; use `ChineseCalendarMonth` when Chinese-first grid pagination is required.
 
 ---
 

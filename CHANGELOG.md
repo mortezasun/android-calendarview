@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+Additive API and verification work on top of `3.1.1`; the published coordinates stay `3.1.1` until
+the next release is approved.
+
+### Added
+
+- `calendarMonthMinWidth(showWeekNumbers, dayWidth, weekNumberColumnWidth)` in `:library` returns the
+  336 dp / 376 dp minimum that keeps 48 dp day cells; the sample delegates to it.
+- `GregorianChineseCalendarMonth` now accepts `isDateEnabled` and `dayContent` like the other month
+  composables. A hidden overload keeps the previous `3.1.1` signature for compiled consumers.
+- A scheduled macOS `macosArm64Test` job in the `Native runtime` workflow, alongside the Windows
+  `mingwX64Test` job; the native summary now covers one results directory per module.
+- A `Documentation guards` workflow for version, branch-trigger and relative-link drift.
+- A Pages site that publishes Dokka at `/api/`, the Wasm sample at `/demo/` and a landing page.
+- A reusable `Release` workflow that refuses to move a tag, requires green checks, and attaches the
+  APK, desktop app image, Wasm demo and checksums to the GitHub Release.
+- `TabularHijriDateProvider` (16-based 30-year civil cycle) with `isLeapYear`/`lengthOfMonth`, and
+  a [`docs/HIJRI_CONVENTIONS.md`](docs/HIJRI_CONVENTIONS.md) guide that states its epoch, leap rule
+  and one-day differences from Umm al-Qura.
+- Published-artifact consumers for JS (Node.js), Wasm (Node.js) and the Compose JVM artifact.
+- Platform, headless-engine, compatibility, contribution and security documentation, plus
+  Dependabot configuration and an issue form. The pre-2026-11-24 project-status log is split into
+  `docs/history/PROJECT_STATUS-2026-11.md`, leaving the active status page focused on current state.
+
+### Fixed
+
+- `AGENTS.md` and `docs/GETTING_STARTED.md` now state the `3.1.1` version instead of `3.1.0`.
+- The Wasm demo is built and published instead of leaving the sample distribution unverified.
+
 ## 3.1.1 - 2026-12-04
 
 Patch release with locale tag normalization, expanded Compose UI test coverage, CI reliability improvements, and aligned Android sample app. Binary-compatible with `3.1.0` and `3.0.0`.

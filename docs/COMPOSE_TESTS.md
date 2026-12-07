@@ -103,7 +103,7 @@ uses `assertIsDisplayed()`; that is the separate visibility contract.
 
 ## Emulator workflow
 
-`.github/workflows/android-instrumentation.yml` runs on `master`/`update`/`kmp` pushes, pull
+`.github/workflows/android-instrumentation.yml` runs on `master` pushes, pull
 requests targeting those branches and manual dispatch. It uses `ubuntu-24.04`, installs the
 documented compile SDK and build tools, compiles both instrumentation APKs, then starts API 29
 `google_apis` x86_64 with animations disabled. API 29 is a runtime baseline, not a full

@@ -1,10 +1,11 @@
 # CI workflows
 
-Workflows live in `.github/workflows/`. Verification workflows run on pushes and pull requests for
-`master` and `kmp`; the documentation and native runtime workflows use the triggers described
-below. Library artifacts are not published, signed or deployed; the documentation workflow can
-deploy HTML to GitHub Pages. Verification and publishing jobs use read-only repository
-permissions.
+Workflows live in `.github/workflows/`. Verification, publishing and documentation-guard workflows
+run on pushes and pull requests for `master`; the documentation and native runtime
+workflows use the triggers described below. Library artifacts are not published, signed or deployed
+by the verification workflows; the documentation workflow can deploy the site to GitHub Pages, and
+the separate `Release` workflow creates a tag and GitHub Release only when a maintainer dispatches
+it. Verification and publishing jobs use read-only repository permissions.
 
 ## Android verification
 
@@ -13,9 +14,10 @@ permissions.
 - **assemble**: `:calendarviewsample:assembleDebug assembleAndroidMain
   :calendar-chinese-native:jvmJar :calendar-bom:generatePomFileForCalendarBomPublication`
   followed by `bash scripts/check-commonmain-purity.sh` and `bash scripts/api-check.sh`.
-- **unit-tests**: `jvmTest testAndroidHostTest :calendarviewsample:testDebugUnitTest jsNodeTest
-  jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest` plus the Python suites
-  in `scripts/` and `tools/chinese-calendar/`.
+- **unit-tests**: `jvmTest :kmp-sample:desktopTest testAndroidHostTest
+  :calendarviewsample:testDebugUnitTest jsNodeTest jsBrowserTest
+  :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest` plus the Python suites in `scripts/`
+  and `tools/chinese-calendar/`.
 - **native-engine**: `:calendar-chinese-native:linuxX64Test`, plus cross-compilation of
   `:calendar-chinese-native:linuxArm64MainKlibrary` and
   `:calendar-chinese-native:mingwX64MainKlibrary`.
@@ -28,14 +30,36 @@ The KMP library plugin creates no Android test or lint tasks, so the modules app
 `com.android.lint` and opt in to `withHostTest`/`withDeviceTest`; see
 [ADR 0006](decisions/0006-kotlin-multiplatform-calendar-modules.md).
 
-`.github/workflows/docs.yml` runs on pushes to `master` and `kmp` and via `workflow_dispatch`. It
-executes `:dokkaGenerate`, always uploads the `dokka-html` artifact, and deploys it with
+## Documentation guards
+
+`.github/workflows/docs-guards.yml` runs `python3 scripts/check-docs.py` on every push and pull
+request to `master`, and on demand. It has no Java or Android dependency and fails fast on:
+
+- a current-version mismatch between the root `build.gradle.kts`, `AGENTS.md`'s current-work
+  heading, the Getting Started toolchain line, the sample `versionName`, the status header, the
+  README release line, the dependency snippets, or the consumer version fallbacks;
+- a workflow branch trigger other than `master`, or a `docs/CI.md` claim
+  that the removed `update` branch is still active;
+- a relative Markdown link in the README, AGENTS, CONTRIBUTING, SECURITY or `docs/**` that does
+  not resolve to a repository file.
+
+## API documentation and the live demo
+
+`.github/workflows/docs.yml` runs on pushes to `master` and via `workflow_dispatch`. It
+executes `:dokkaGenerate` and `:kmp-sample:wasmJsBrowserDistribution`, then assembles one Pages
+site: `/api/` (Dokka), `/demo/` (the Wasm sample) and `/` (`site/index.html`, which links both).
+It always uploads the `dokka-html` and `pages-site` artifacts, and deploys with
 `actions/deploy-pages` only when the repository Pages source reports `build_type: workflow`.
-With any other Pages state the artifact is the documented fallback. The job needs `pages: write`
+
+With any other Pages state the artifacts are the documented fallback. The job needs `pages: write`
 and `id-token: write`, but no library publication credentials. For the post-release tooling run
 `43863485535` the build job succeeded and uploaded `dokka-html`; the Pages deploy job was skipped
 because the repository Pages source was not `build_type: workflow` and the Pages site returned
-HTTP 404. The artifact is therefore the current documentation delivery.
+HTTP 404. Enabling Pages with GitHub Actions as the source remains a maintainer repository setting.
+
+The README has no screenshot gallery yet: capturing the Android or Compose Desktop UI needs an
+emulator or a display, so the checked-in demo and the generated API docs are the current visual
+surface.
 
 The `:benchmarks` module is intentionally not part of any CI workflow. Run
 `:benchmarks:mainBenchmark` locally for the JVM baseline; its configuration and measured result
@@ -43,27 +67,35 @@ are in [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Native runtime
 
-`.github/workflows/native-runtime.yml` executes the `:calendar-chinese-native` engine on a hosted
-Windows runner instead of only cross-compiling it. It runs on a nightly schedule and through
-`workflow_dispatch`; it is deliberately not a pull-request gate yet, because the first cold run
-downloads the Kotlin/Native Windows toolchain (LLVM, MinGW sysroot) and should not block
-contributors. Add `push`/`pull_request` triggers once the job is green on `master` for a few
-scheduled runs.
+`.github/workflows/native-runtime.yml` executes native test binaries instead of only cross-compiling
+them. It runs nightly and through `workflow_dispatch`; it is deliberately not a pull-request gate
+yet, because the first cold run downloads the Kotlin/Native toolchain and should not block
+contributors. Add `push`/`pull_request` triggers once both jobs are green on `master`.
 
-The job sets up Temurin JDK 17 and installs the documented SDK packages through
-`scripts/install-android-sdk.ps1`, which resolves the image's `sdkmanager.bat` instead of relying on
-PATH (the multi-module build configures the Android modules even when only the native task runs).
-It caches `~/.konan` under a key derived from `gradle/libs.versions.toml` and runs
-`scripts/run-gradle-with-retry.sh :calendar-chinese-native:mingwX64Test`. The job summary is written
-by `scripts/summarize-native-test-results.sh`, which reads the one JUnit result directory of the
-matrix entry and fails when no test executed (missing results, or every test skipped), so an empty
-or unexpectedly skipped native execution cannot look green.
+| Matrix entry | Runner | Task | Result directories |
+|---|---|---|---|
+| `windows-mingw-x64` | `windows-latest` | `:calendar-chinese-native:mingwX64Test` | one engine directory |
+| `macos-arm64` | `macos-14` | `macosArm64Test` (all modules with the macOS target) | one directory per module |
 
-Apple (`ios*`, `macosArm64`) runtime tests need a macOS runner and are not part of this workflow
-yet: when that runner budget is approved, add one matrix entry per module and test task (a current
-arm64 `macos-*` label, `tasks: macosArm64Test`, that module's results and report directories), then
-add `iosSimulatorArm64Test`. `linuxArm64` would need an ARM Linux runner. Until then those targets
-remain cross-compiled and KLIB-ABI-checked only.
+Both entries set up Temurin JDK 17 and install the documented Android SDK packages, because the
+multi-module build configures the Android modules even when only a native task runs. Windows uses
+`scripts/install-android-sdk.ps1` (which resolves `sdkmanager.bat` from the SDK root instead of
+PATH); macOS uses `scripts/install-android-sdk.sh` for the same packages. The Windows checkout
+disables Git CRLF conversion before checkout so `gradlew` and `scripts/*.sh` keep their LF endings.
+Both cache `~/.konan` under a key derived from `gradle/libs.versions.toml`, and both reuse
+`scripts/run-gradle-with-retry.sh` for the transient `HTTP 429` case.
+
+The job summary is written by `scripts/summarize-native-test-results.sh`. The matrix declares the
+modules that must produce results; the workflow fails when any of those directories is missing, and
+the script accepts one directory per module, prints a row per module, and fails when any directory
+executed no test (empty results, or every test skipped). An empty or unexpectedly skipped native
+execution therefore cannot look green.
+The root `macosArm64Test` task executes the `commonTest` logic suites of every module that declares
+the macOS target; Compose UI tests stay emulator/device-verified.
+
+`iosSimulatorArm64Test` is the next macOS entry once the arm64 job is stable. `linuxArm64` would
+need an ARM Linux runner. Until those land, those targets remain cross-compiled and
+KLIB-ABI-checked only, and are documented as such in the README and project status.
 
 ## Android instrumentation and tablet
 
@@ -73,8 +105,8 @@ API 29 `google_apis` x86_64 emulator and runs `scripts/run-connected-tests.sh`. 
 `:library:connectedAndroidDeviceTest` and `:calendarviewsample:connectedDebugAndroidTest` and
 preserves each exit status.
 
-`.github/workflows/android-tablet.yml` runs the same tests on a 1600×2560 240 dpi tablet
-emulator after building the sample, both instrumentation APKs, the JVM/host tests and lint.
+`.github/workflows/android-tablet.yml` runs the same tests on a 1600×2560 240 dpi tablet emulator
+after building the sample, both instrumentation APKs, the JVM/host tests and lint.
 
 Both emulator workflows publish failed test cases as public check-run annotations through
 `scripts/report-instrumented-failures.py`; the raw logs and uploaded artifacts still require a
@@ -86,15 +118,44 @@ the device-test sources (`compileAndroidDeviceTest`) works without an emulator.
 ## Publishing verification
 
 `.github/workflows/android-publishing.yml` publishes the seven modules and the BOM to an isolated
-local Maven repository, runs `scripts/verify-publication.sh`, then builds
-`tools/consumer-check` (`:jvm-consumer:run :android-consumer:assembleRelease`) against that
-repository. The verifier checks all 60 published artifact directories (root metadata,
-`<module>-android` AARs, `<module>-jvm` JARs, `-iosarm64`/`-iossimulatorarm64`/`-macosarm64`/`-js`/
-`-wasm-js` KLIBs, plus the Chinese engine's `-linuxx64`/`-linuxarm64`/`-mingwx64`/`-iosx64` KLIBs,
-POM dependencies, `.module` `files[]`/`available-at` references, and BOM constraints). Linux CI
-cross-compiles the Apple, Windows and Linux ARM binaries without executing them; the `Native
-runtime` workflow executes the Windows (`mingwX64`) tests on a hosted Windows runner, while Apple
-and `linuxArm64` runtime execution remains open.
+local Maven repository, runs `scripts/verify-publication.sh`, then builds the tracked consumers in
+`tools/consumer-check` against that repository only:
+
+| Consumer | What it proves |
+|---|---|
+| `:jvm-consumer:run` | the BOM and the pure-engine JVM artifact resolve and run |
+| `:android-consumer:assembleRelease` | the Compose Android artifact resolves through the BOM and survives R8 |
+| `:desktop-consumer:run` | the Compose module's JVM artifact resolves and its month data runs headlessly |
+| `:js-consumer:jsNodeProductionRun` | the published Kotlin/JS engine artifact resolves and runs on Node.js |
+| `:wasm-consumer:wasmJsNodeTest` | the published Kotlin/Wasm engine artifact resolves and runs on Node.js |
+
+All consumers take `-PcalendarVersion` (default: the root version) and resolve the candidate
+repository from `-PconsumerRepo`. The verifier checks all 60 published artifact directories (root
+metadata, `<module>-android` AARs, `<module>-jvm` JARs,
+`-iosarm64`/`-iossimulatorarm64`/`-macosarm64`/`-js`/`-wasm-js` KLIBs, plus the Chinese engine's
+`-linuxx64`/`-linuxarm64`/`-mingwx64`/`-iosx64` KLIBs, POM dependencies, `.module`
+`files[]`/`available-at` references, and BOM constraints). Linux CI cross-compiles the Apple,
+Windows and Linux ARM binaries; the `Native runtime` workflow executes the Windows and macOS
+binaries on hosted runners, while iOS and `linuxArm64` runtime execution remains open.
+
+## Release
+
+`.github/workflows/release.yml` is a manual and reusable (`workflow_call`) release job. It:
+
+1. refuses a requested version that differs from the root `build.gradle.kts` version;
+2. refuses to move an existing tag or replace an existing GitHub Release;
+3. requires `Android verification`, `Android publishing verification`, `API documentation` and
+   `Documentation guards` to be green on the checked-out commit;
+4. builds the unsigned release APK, the Linux x64 Compose Desktop app image, the Wasm demo and
+   `SHA256SUMS`;
+5. creates the tag at the checked-out commit and publishes the GitHub Release with those files.
+
+The release job grants `contents: write` for the tag/release and `actions: read` for the
+verification-run lookup. It never uploads to JitPack or Maven Central.
+
+It performs no JitPack or Maven Central upload. The original one-off `publish-3-0-0.yml`
+workflow was removed; this is the replacement for future releases, which still need explicit
+maintainer approval through the manual dispatch.
 
 ## Environment
 
@@ -102,11 +163,3 @@ JDK 17 (Temurin), the repository Gradle wrapper and the documented SDK packages
 (`platform-tools`, `platforms;android-37.1`, `build-tools;36.0.0`). Diagnostics and reports are
 uploaded for seven days. A workflow commit is not evidence of a successful run; check the run
 for the exact commit in the Actions tab.
-
-## Approved release
-
-`.github/workflows/publish-3-0-0.yml` runs only for a push to `kmp` whose head commit message
-contains `release: 3.0.0`. It waits for the named verification, instrumentation, publishing and
-KLIB jobs on that exact commit, refuses to move an existing `3.0.0` tag, and creates the GitHub
-release and tag with `contents: write`. The workflow must already exist on the branch before the
-release commit is pushed.

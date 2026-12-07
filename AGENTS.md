@@ -3,19 +3,19 @@
 Binding working rules for coding agents in this repository. Read this file and the linked
 documents before changing any code.
 
-## Current work: Kotlin Multiplatform `3.1.0`
+## Current work: Kotlin Multiplatform `3.1.1`
 
-`:library` and the calendar modules are on Kotlin Multiplatform `3.1.0` (`Android`, `JVM`, `iOS`,
+`:library` and the calendar modules are on Kotlin Multiplatform `3.1.1` (`Android`, `JVM`, `iOS`,
 `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` targets on `:calendar-chinese-native`) built with
 **Kotlin `2.5.0`**, **Compose Multiplatform `1.13.0`**, **AGP `9.5.3`**, and **Gradle `9.9.3`**
 against `compileSdk 37.1`. Distribution is via **JitPack** and GitHub Releases (Maven Central
 publishing is not configured). Read
 [ADR 0006](docs/decisions/0006-kotlin-multiplatform-calendar-modules.md) for the API design and
 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for verified vs. open items. Hardware runtime
-verification remains open: Windows (`mingwX64`) now has a nightly `Native runtime` workflow
-(`.github/workflows/native-runtime.yml`) that is not yet observed green in CI, Apple (`ios*`,
-`macosArm64`) and `linuxArm64` have no runtime job, and physical-device/TalkBack acceptance stays
-manual. Do not report any of them as done.
+verification remains open: Windows (`mingwX64`) and macOS (`macosArm64`) now have a nightly
+`Native runtime` workflow (`.github/workflows/native-runtime.yml`) that is not yet observed green
+in CI, iOS (`ios*`) and `linuxArm64` have no runtime job, and physical-device/TalkBack acceptance
+stays manual. Do not report any of them as done.
 
 The engine must stay self-written pure Kotlin and usable without Compose, Android or other
 calendar engines; the separate Compose facade may reuse `:library`. Do not copy/port external
@@ -85,7 +85,9 @@ is not part of your task and never reset, stash or overwrite it without explicit
 - The Hijri method hook is engine-local: `HijriDateProvider` maps epoch days to `HijriDate` and
   back. Keep the Umm-al-Qura default and forward a caller-supplied provider through month data,
   week data, `HijriCalendarMonth` and the provider-aware `HijriMonthState`/`rememberHijriMonthState`;
-  never put mutable provider state in `:library`.
+  never put mutable provider state in `:library`. `OffsetHijriDateProvider` and
+  `TabularHijriDateProvider` are opt-in conventions; the tabular one must stay documented as
+  arithmetic, not moon sighting or Umm al-Qura (see `docs/HIJRI_CONVENTIONS.md`).
 - Public composable signatures are API. Add options as defaulted parameters before the trailing
   `dayContent` (and, for heatmaps, `colorForIntensity`) lambda so existing calls keep compiling.
   Do not rename or remove parameters as a side effect of another change.
@@ -126,9 +128,11 @@ bash ./gradlew :library:publishToMavenLocal :calendar-gregorian:publishToMavenLo
   :calendar-solarHijri-native:publishToMavenLocal :calendar-chinese-native:publishToMavenLocal \
   :calendar-chinese-compose:publishToMavenLocal \
   :calendar-bom:publishToMavenLocal -Dmaven.repo.local=/tmp/m2-verify
-bash scripts/verify-publication.sh /tmp/m2-verify 3.1.0-beta
+bash scripts/verify-publication.sh /tmp/m2-verify 3.1.1
 bash ./gradlew -p tools/consumer-check :jvm-consumer:run :android-consumer:assembleRelease \
+  :js-consumer:jsNodeProductionRun :wasm-consumer:wasmJsNodeTest :desktop-consumer:run \
   -PconsumerRepo=/tmp/m2-verify
+python3 scripts/check-docs.py                        # version, branch and link guards
 ```
 
 Single-module compile checks, for example `bash ./gradlew :library:compileAndroidMain`, are
