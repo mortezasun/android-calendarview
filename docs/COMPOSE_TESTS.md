@@ -3,9 +3,10 @@
 Last CI emulator execution: 2026-11-16 (`3.0.0` release commit `a0c686e`: 44/44 tests passed in both
 emulator workflows; the earlier `1a24725` run passed 42/42 before the accessibility tests were
 added). Current `master` inventory: **63 test methods** (25 library, 35 sample, plus one engine
-template test each in `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`;
-compile-verified on Linux with Kotlin `2.5.0` / Compose Multiplatform `1.13.0` / Platform `37.1`;
-awaiting CI API 29 emulator execution).
+template test each in `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`),
+compile-verified on Linux with Kotlin `2.5.0` / Compose Multiplatform `1.13.0` / Platform `37.1`.
+The 60 library/sample tests await CI API 29 emulator execution; the three engine templates are
+compile-checked only.
 
 Historical post-migration execution for `1a24725`: 42/42 tests passed in both the tablet and
 phone workflows with the `junit4.v2` rules.
@@ -17,9 +18,9 @@ Historical: the 2.1.0 release-tree runs passed the then 26 tests on API 29 on 20
 
 The checked-in Android instrumentation suite contains **63 test methods** across five modules:
 **25 in `:library`**, **35 in `:calendarviewsample`**, and **one `ExampleInstrumentedTest` in each
-of `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`**. The rules come from
-`androidx.compose.ui.test.junit4.v2` and therefore use the standard test dispatcher. The source
-inventory is:
+of `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`**. The Compose tests use the
+rules from `androidx.compose.ui.test.junit4.v2` and therefore use the standard test dispatcher; the
+three engine templates are plain `AndroidJUnit4` tests. The source inventory is:
 
 ### `:library`
 
@@ -146,11 +147,11 @@ test-count summary step; the suite then held 18 library and 26 sample tests.
 For the `3.0.0` release commit `a0c686e` both emulator workflows passed all 44 tests then in the
 suite ([tablet](https://github.com/mortezasun/android-calendarview/actions/runs/43854430879),
 [phone](https://github.com/mortezasun/android-calendarview/actions/runs/43854430766)). The current
-`master` tree on Kotlin `2.5.0` / Compose Multiplatform `1.13.0` / Platform `37.1` adds the
-day-appearance, `CalendarDayView`, month-picker/legend and sample saved-state coverage and the
-three engine-template tests, bringing the source inventory to **63 tests (25 library, 35 sample,
-3 engine templates)**; those 63 tests compile locally on Linux but have not yet executed on an
-emulator.
+`master` tree on Kotlin `2.5.0` / Compose Multiplatform `1.13.0` / Platform `37.1` has grown to
+**25 library and 35 sample tests** (60 total); counting the three engine `ExampleInstrumentedTest`
+templates that the earlier 44 figure left out gives the current inventory of **63 tests**. All 63
+compile locally on Linux, but none of the additions have executed on an emulator: the CI workflow
+builds and runs only `:library` and `:calendarviewsample` (60 tests).
 The earlier `1a24725` runs passed the then-42 tests
 ([tablet](https://github.com/mortezasun/android-calendarview/actions/runs/43836063797),
 [phone](https://github.com/mortezasun/android-calendarview/actions/runs/43836063805)); the

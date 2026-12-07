@@ -44,6 +44,6 @@ Kotlin `2.4.21`, 2026-11-16) measured `0.975 ± 0.425` (`gregorianHeatmapAdapter
 `0.450 ± 0.153` (`gregorianMonthCalculation`), `0.771 ± 0.100` (`hijriHeatmapAdapter`), and
 `10.786 ± 1.816` us/op (`hijriMonthCalculation`).
 
-The numbers are useful for regression direction only. The 2 vCPU VM container is shared and fast
-allocation-sensitive operations (`gregorianHeatmapAdapter`, min `0.971` / max `11.172` us/op) show
-high variance; rerun on the target device class before making a performance budget or release claim.
+The numbers are useful for regression direction only. The VM container is shared and the
+allocation-sensitive operations show the widest error bars in both runs; rerun on the target device
+class before making a performance budget or release claim.
