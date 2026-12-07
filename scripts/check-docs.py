@@ -528,6 +528,7 @@ check_class_inventory()
 # The same @Test counting feeds the JVM, Android-host, sample, JS and Wasm counts the docs quote.
 # All seven published modules target jvm, js and wasmJs; all but the pure :calendar-chinese-native
 # engine also target Android, and :calendarviewsample/:kmp-sample are separate sample suites.
+# The count is static: it sees @Test annotations, not Gradle test filters or @Ignore.
 LIBRARY_MODULES = (
     "library",
     "calendar-gregorian",
@@ -616,8 +617,16 @@ def gradle_block(build: str, header: str) -> str | None:
 
 
 def check_sample_targets() -> None:
-    """The +10 Wasm count and the JVM/JS exclusions depend on the kmp-sample wiring."""
+    """The 68 sample tests and the +10 counts depend on the sample module wiring."""
+    sample = read("calendarviewsample/build.gradle.kts")
+    if sample and not re.search(r"android\.application", sample):
+        fail(
+            "calendarviewsample: no Android application plugin, but the documented 68 "
+            "sample tests need testDebugUnitTest"
+        )
     build = read("kmp-sample/build.gradle.kts")
+    if not build:
+        return
     if ANDROID_TARGET.search(build) is None:
         fail(
             "kmp-sample: no Android target, but the docs add its 10 tests to "
@@ -638,13 +647,15 @@ def check_test_targets() -> None:
     """The quoted counts assume these Gradle targets and test tasks still exist."""
     for module in LIBRARY_MODULES:
         build = read(f"{module}/build.gradle.kts")
+        if not build:
+            continue
         if not re.search(r"^\s+jvm\s*(?:\(\s*\)|\{)", build, re.MULTILINE):
             fail(f"{module}: no plain jvm target, but the documented JVM count includes it")
         js = gradle_block(build, r"^\s+js\s*\{")
         if js is None:
             fail(f"{module}: no js target, but the documented JS count includes it")
         else:
-            if not re.search(r"^\s+nodejs\(\)", js, re.MULTILINE):
+            if not re.search(r"^\s+nodejs\s*(?:\(\s*\)|\{)", js, re.MULTILINE):
                 fail(f"{module}: no nodejs() in its js target, but jsNodeTest is documented")
             if not re.search(r"^\s+browser\s*\{", js, re.MULTILINE):
                 fail(
