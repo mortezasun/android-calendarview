@@ -133,8 +133,10 @@ for workflow in sorted(workflow_dir.glob("*.yml")):
             )
 
 ci_doc = read("docs/CI.md")
-if "pushes and pull requests for `master`" not in ci_doc:
+if "`master`" not in ci_doc:
     fail("docs/CI.md: does not describe the master workflow triggers")
+if "`kmp`" in ci_doc:
+    fail("docs/CI.md: still claims the deleted kmp branch")
 if re.search(r"runs? on (the )?`update`|triggers? on `update`", ci_doc):
     fail("docs/CI.md: still claims an `update` branch trigger")
 

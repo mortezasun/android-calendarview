@@ -85,8 +85,7 @@ kotlin {
     }
     sourceSets {
         jsMain.dependencies {
-            implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
-            implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native")
+            implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native:3.1.1")
         }
     }
 }

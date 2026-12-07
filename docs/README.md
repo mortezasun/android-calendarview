@@ -52,5 +52,4 @@ you are trying to do; the current verified state is always [PROJECT_STATUS.md](P
 
 The `ADAPTIVE_*`, `INSTRUMENTATION_RESULTS`, `COMPOSE_TESTS` and `SAMPLE_UI_TESTS` documents record
 implementation history; where they disagree with [PROJECT_STATUS.md](PROJECT_STATUS.md), the status
-file wins. The full 1,472-line status history has not yet been split into `docs/history/`; the index
-above is the first step of that consolidation.
+file wins.

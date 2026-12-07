@@ -1430,4 +1430,3 @@ Local checks for `7320fe2` (Temurin 17.0.21+9, Platform `android-37.0`, Build-To
 Remaining limits: no local emulator or physical device was available; API 29 is not a full device
 matrix; the main-viewport tests use the current month's first day and do not cover drag-range
 selection.
-

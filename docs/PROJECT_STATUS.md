@@ -9,7 +9,7 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
 - **Native runtime CI, reviewed and extended.** The pushed Windows job was inspected: CRLF is
   disabled before checkout, JDK 17 and SDK 37.1 are installed, `~/.konan` is cached, Gradle runs
   through the retry wrapper, and the summary fails when no test executed. The plan's missing macOS
-  entry is now in the same workflow: `macos-14` runs the root `macosArm64Test` across every module
+  entry is now in the same workflow: `macos-15` runs the root `macosArm64Test` across every module
   with the macOS target, installs the SDK through `scripts/install-android-sdk.sh`, and accepts one
   result directory per module. The workflow requires every expected module directory, and the
   summarizer aggregates them and fails if any module executed no test.

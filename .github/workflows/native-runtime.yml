@@ -38,7 +38,7 @@ jobs:
             test_task: mingwX64Test
             expected_modules: 'calendar-chinese-native'
           - name: macos-arm64
-            os: macos-14
+            os: macos-15
             tasks: 'macosArm64Test'
             test_task: macosArm64Test
             expected_modules: >-

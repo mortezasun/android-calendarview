@@ -75,7 +75,12 @@ contributors. Add `push`/`pull_request` triggers once both jobs are green on `ma
 | Matrix entry | Runner | Task | Result directories |
 |---|---|---|---|
 | `windows-mingw-x64` | `windows-latest` | `:calendar-chinese-native:mingwX64Test` | one engine directory |
-| `macos-arm64` | `macos-14` | `macosArm64Test` (all modules with the macOS target) | one directory per module |
+| `macos-arm64` | `macos-15` | `macosArm64Test` (all modules with the macOS target) | one directory per module |
+
+`macos-15` is the arm64 label; `macos-15-intel` is the x64 image. The standard arm64 runner has
+3 cores and 7 GB RAM, so a cold seven-module Kotlin/Native build can run out of memory. The retry
+wrapper covers transient failures; if the job hits `OutOfMemoryError`, split the matrix per module
+before promoting it to a pull-request gate.
 
 Both entries set up Temurin JDK 17 and install the documented Android SDK packages, because the
 multi-module build configures the Android modules even when only a native task runs. Windows uses
@@ -151,11 +156,9 @@ binaries on hosted runners, while iOS and `linuxArm64` runtime execution remains
 5. creates the tag at the checked-out commit and publishes the GitHub Release with those files.
 
 The release job grants `contents: write` for the tag/release and `actions: read` for the
-verification-run lookup. It never uploads to JitPack or Maven Central.
-
-It performs no JitPack or Maven Central upload. The original one-off `publish-3-0-0.yml`
-workflow was removed; this is the replacement for future releases, which still need explicit
-maintainer approval through the manual dispatch.
+verification-run lookup. It performs no JitPack or Maven Central upload; the original one-off
+`publish-3-0-0.yml` workflow was removed, and this is the replacement for future releases, which
+still need explicit maintainer approval through the manual dispatch.
 
 ## Environment
 

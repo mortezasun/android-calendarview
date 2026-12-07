@@ -29,6 +29,11 @@ dependencies {
 }
 ```
 
+Inside a Kotlin source-set block (`commonMain.dependencies`, `jvmMain.dependencies`, ...) the
+receiver is `KotlinDependencyHandler`, which has no `platform(...)` member. Use the versioned
+coordinate shown in each target section below, or
+`implementation(project.dependencies.platform("...:calendar-bom:3.1.1"))`.
+
 The Compose modules are `library`, `calendar-gregorian`, `calendar-hijri`, `calendar-solarHijri`,
 `calendar-solarHijri-native` and `calendar-chinese-compose`. The headless engine is
 `calendar-chinese-native`; see [Headless engines](HEADLESS_ENGINES.md).
@@ -40,8 +45,7 @@ The library requires `minSdk 27`, uses Jetpack Compose and ships no XML views or
 
 ```kotlin
 commonMain.dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
-    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
+    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
 }
 ```
 
@@ -68,8 +72,7 @@ The same Compose artifacts resolve for the JVM target. A Compose Desktop applica
 ```kotlin
 jvmMain.dependencies {
     implementation(compose.desktop.currentOs)
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
-    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
+    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
 }
 ```
 
@@ -90,8 +93,7 @@ kotlin {
     iosSimulatorArm64()
     sourceSets {
         commonMain.dependencies {
-            implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
         }
     }
 }
@@ -125,8 +127,7 @@ kotlin {
     }
     sourceSets {
         jsMain.dependencies {
-            implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
         }
     }
 }
@@ -143,13 +144,12 @@ Add the dependency to `wasmJsMain` and declare the browser target. Compose Multi
 output is a browser application; packaging and serving the distribution remain the host's job.
 
 ```kotlin
-@OptIn(ExperimentalWasmDsl::class)
 kotlin {
+    @OptIn(ExperimentalWasmDsl::class)
     wasmJs { browser() }
     sourceSets {
         wasmJsMain.dependencies {
-            implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
         }
     }
 }

@@ -62,7 +62,7 @@ A **Kotlin Multiplatform** Jetpack Compose calendar library built around a share
 | `jvm`, `js` (Node/browser), `wasmJs` (Node/browser), `linuxX64` | `Android verification` on Linux runners |
 | `android` | API 29 phone and tablet emulator runs in `Android instrumentation` and `Android tablet verification` |
 | Windows (`mingwX64`) | [Native runtime](https://github.com/mortezasun/android-calendarview/actions/workflows/native-runtime.yml) on a hosted `windows-latest` runner: `:calendar-chinese-native:mingwX64Test`, nightly and on demand |
-| macOS (`macosArm64`) | The same [Native runtime](https://github.com/mortezasun/android-calendarview/actions/workflows/native-runtime.yml) workflow on a hosted `macos-14` runner: the root `macosArm64Test` across all modules, nightly and on demand |
+| macOS (`macosArm64`) | The same [Native runtime](https://github.com/mortezasun/android-calendarview/actions/workflows/native-runtime.yml) workflow on a hosted `macos-15` arm64 runner: the root `macosArm64Test` across all modules, nightly and on demand |
 | iOS (`ios*`), `linuxArm64` | Not executed; cross-compiled and KLIB-ABI-checked only. `iosSimulatorArm64Test` is the next macOS entry, and `linuxArm64` needs an ARM Linux runner |
 
 > [!NOTE]
