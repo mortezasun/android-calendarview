@@ -132,7 +132,7 @@ bash scripts/verify-publication.sh /tmp/m2-verify 3.1.1
 bash ./gradlew -p tools/consumer-check :jvm-consumer:run :android-consumer:assembleRelease \
   :js-consumer:jsNodeProductionRun :wasm-consumer:wasmJsNodeTest :desktop-consumer:run \
   -PconsumerRepo=/tmp/m2-verify
-python3 scripts/check-docs.py                        # version, branch and link guards
+python3 scripts/check-docs.py                        # version, inventory, branch and link guards
 ```
 
 Single-module compile checks, for example `bash ./gradlew :library:compileAndroidMain`, are

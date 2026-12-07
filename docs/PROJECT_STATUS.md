@@ -16,8 +16,9 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
 - **Documentation guards.** `.github/workflows/docs-guards.yml` runs `scripts/check-docs.py` on
   `master` pushes and pull requests. It checks the current version across the root build,
   AGENTS, Getting Started, the sample, the status header, the README and the consumer fallbacks;
-  rejects workflow branch triggers outside `master`; and resolves every relative Markdown
-  link. The live `AGENTS.md`/Getting Started `3.1.0` drift is fixed.
+  verifies the documented instrumentation inventory against the `@Test` methods under
+  `androidTest`; rejects workflow branch triggers outside `master`; and resolves every relative
+  Markdown link. The live `AGENTS.md`/Getting Started `3.1.0` drift is fixed.
 - **Pages demo and API docs.** `.github/workflows/docs.yml` now builds Dokka and
   `:kmp-sample:wasmJsBrowserDistribution`, assembles `/api/`, `/demo/` and the landing page from
   `site/index.html`, uploads the site artifact, and keeps the deploy step conditional on the
