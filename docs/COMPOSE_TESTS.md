@@ -19,8 +19,9 @@ Historical: the 2.1.0 release-tree runs passed the then 26 tests on API 29 on 20
 The checked-in Android instrumentation suite contains **63 test methods** across five modules:
 **25 in `:library`**, **35 in `:calendarviewsample`**, and **one `ExampleInstrumentedTest` in each
 of `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`**. The Compose tests use the
-rules from `androidx.compose.ui.test.junit4.v2` and therefore use the standard test dispatcher; the
-three engine templates are plain `AndroidJUnit4` tests. The source inventory is:
+rules from `androidx.compose.ui.test.junit4.v2` and therefore use the standard test dispatcher. The
+five generated `ExampleInstrumentedTest` files (`:library`, `:calendarviewsample` and the three
+engine modules) are plain `AndroidJUnit4` tests. The source inventory is:
 
 ### `:library`
 
