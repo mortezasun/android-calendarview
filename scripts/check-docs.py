@@ -4,8 +4,8 @@
 Checks:
   * the root publication version is repeated consistently in the files that describe the current
     release (README, Getting Started, AGENTS, the sample, the status header and the consumer BOMs);
-  * the instrumentation inventory quoted in the current-state docs matches the `@Test` methods
-    under the `androidTest` source sets;
+  * the instrumentation inventory and the JVM, Android-host, sample, JS and Wasm test counts
+    quoted in the current-state docs match the `@Test` methods in the test source sets;
   * every workflow branch trigger targets the documented `master` branch;
   * relative Markdown links resolve to a file in the repository.
 
@@ -266,7 +266,7 @@ def instrumentation_inventory() -> tuple[dict[str, int], dict[str, int]]:
 
 
 @dataclass(frozen=True)
-class InventoryClaim:
+class CountClaim:
     """One documented sentence or command comment quoting the instrumentation inventory."""
 
     relative: str
@@ -277,10 +277,11 @@ class InventoryClaim:
     grouped: tuple[str, tuple[str, ...]] | None = None
     word: tuple[str, str] | None = None
     per_module: str | None = None
+    modules_group: str | None = None
 
 
-INVENTORY_CLAIMS = (
-    InventoryClaim(
+INSTRUMENTATION_CLAIMS = (
+    CountClaim(
         "docs/COMPOSE_TESTS.md",
         "current inventory summary",
         r"inventory: \*\*(?P<total>\d+) test methods\*\* \((?P<library>\d+) library, "
@@ -288,14 +289,14 @@ INVENTORY_CLAIMS = (
         {"total": "total", "library": "library", "sample": "sample"},
         engine_group="engine",
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/COMPOSE_TESTS.md",
         "expanded-suite status",
         r"The expanded (?P<grouped>\d+)-test library/sample suite has not run in CI",
         {},
         grouped=("grouped", ("library", "sample")),
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/COMPOSE_TESTS.md",
         "test inventory",
         r"suite contains \*\*(?P<total>\d+) test methods\*\* across (?P<modules_word>[a-z]+) "
@@ -306,14 +307,14 @@ INVENTORY_CLAIMS = (
         engine_group="engine",
         word=("modules_word", "modules"),
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/COMPOSE_TESTS.md",
         "engine template inventory",
         r"\((?P<per_module>\d+) tests? per module\)",
         {},
         per_module="per_module",
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/COMPOSE_TESTS.md",
         "verification summary",
         r"grown to \*\*(?P<library>\d+) library and (?P<sample>\d+) sample tests\*\* "
@@ -323,20 +324,20 @@ INVENTORY_CLAIMS = (
         grouped=("grouped", ("library", "sample")),
         word=("engine_word", "engine_templates"),
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/COMPOSE_TESTS.md",
         "workflow scope",
         r"builds and runs only `:library` and `:calendarviewsample` \((?P<grouped>\d+) tests\)",
         {},
         grouped=("grouped", ("library", "sample")),
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/COMPOSE_TESTS.md",
         "compile-check note",
         r"All (?P<total>\d+) compile locally",
         {"total": "total"},
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/SAMPLE_UI_TESTS.md",
         "sample inventory status",
         r"contributes \*\*(?P<sample>\d+) of the (?P<total>\d+)\*\* checked-in instrumentation "
@@ -345,27 +346,27 @@ INVENTORY_CLAIMS = (
         {"sample": "sample", "total": "total", "library": "library", "sample_again": "sample"},
         engine_group="engine",
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/SAMPLE_UI_TESTS.md",
         "expanded-suite status",
         r"the expanded suite \((?P<library>\d+) library and (?P<sample>\d+) sample tests\) "
         r"has not run",
         {"library": "library", "sample": "sample"},
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/SAMPLE_UI_TESTS.md",
         "compile-check note",
         r"Those (?P<total>\d+) tests are compile-verified",
         {"total": "total"},
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/SAMPLE_UI_TESTS.md",
         "workflow scope",
         r"execution of the expanded (?P<grouped>\d+)-test library/sample suite",
         {},
         grouped=("grouped", ("library", "sample")),
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/SETUP.md",
         "instrumentation inventory",
         r"holds the (?P<total>\d+) instrumentation tests \((?P<library>\d+) in `:library` "
@@ -374,19 +375,19 @@ INVENTORY_CLAIMS = (
         {"total": "total", "library": "library", "sample": "sample"},
         engine_group="engine",
     ),
-    InventoryClaim(
+    CountClaim(
         "docs/DEVELOPMENT.md",
         "instrumentation compile note",
         r"proves all (?P<total>\d+) instrumentation tests compile",
         {"total": "total"},
     ),
-    InventoryClaim(
+    CountClaim(
         "AGENTS.md",
         "library instrumentation command",
         r"# (?P<library>\d+) instrumented tests \(compile only, no emulator\)",
         {"library": "library"},
     ),
-    InventoryClaim(
+    CountClaim(
         "AGENTS.md",
         "sample instrumentation command",
         r"# (?P<sample>\d+) sample instrumentation tests \(compile only\)",
@@ -395,9 +396,15 @@ INVENTORY_CLAIMS = (
 )
 
 
-def check_inventory_claims(counts: dict[str, int], module_tests: dict[str, int]) -> None:
+def check_claims(
+    claims: tuple[CountClaim, ...],
+    counts: dict[str, int],
+    module_tests: dict[str, int],
+    module_names: tuple[str, ...],
+    source_label: str,
+) -> None:
     normalized: dict[str, str] = {}
-    for claim in INVENTORY_CLAIMS:
+    for claim in claims:
         if claim.relative not in normalized:
             normalized[claim.relative] = " ".join(read(claim.relative).split())
         match = re.search(claim.pattern, normalized[claim.relative])
@@ -412,7 +419,7 @@ def check_inventory_claims(counts: dict[str, int], module_tests: dict[str, int])
             if documented != counts[key]:
                 fail(
                     f"{claim.relative}: {claim.label} says {documented} "
-                    f"{key.replace('_', ' ')}, androidTest sources have {counts[key]}"
+                    f"{key.replace('_', ' ')}, {source_label} have {counts[key]}"
                 )
         if claim.grouped:
             group, keys = claim.grouped
@@ -421,7 +428,7 @@ def check_inventory_claims(counts: dict[str, int], module_tests: dict[str, int])
             if documented != counted:
                 fail(
                     f"{claim.relative}: {claim.label} says {documented} for "
-                    f"{' plus '.join(keys)}, androidTest sources have {counted}"
+                    f"{' plus '.join(keys)}, {source_label} have {counted}"
                 )
         if claim.word:
             group, key = claim.word
@@ -429,26 +436,45 @@ def check_inventory_claims(counts: dict[str, int], module_tests: dict[str, int])
             if NUMBER_WORDS.get(word) != counts[key]:
                 fail(
                     f"{claim.relative}: {claim.label} says '{word}' "
-                    f"{key.replace('_', ' ')}, androidTest sources have {counts[key]}"
+                    f"{key.replace('_', ' ')}, {source_label} have {counts[key]}"
                 )
         if claim.per_module:
             documented = int(match.group(claim.per_module))
-            per_module = {module_tests[module] for module in ENGINE_MODULES}
+            per_module = {module_tests[module] for module in module_names}
             if per_module != {documented}:
                 noun = "test" if documented == 1 else "tests"
                 fail(
                     f"{claim.relative}: {claim.label} says {documented} {noun} per engine "
-                    f"module, androidTest sources have "
+                    f"module, {source_label} have "
                     f"{', '.join(str(n) for n in sorted(per_module))}"
                 )
+        if claim.modules_group:
+            documented = {
+                name: int(count)
+                for name, count in re.findall(
+                    r"`([A-Za-z][A-Za-z0-9-]*)` (\d+)", match.group(claim.modules_group)
+                )
+            }
+            if set(documented) != set(module_names):
+                fail(
+                    f"{claim.relative}: {claim.label} lists "
+                    f"{', '.join(sorted(documented)) or 'no modules'}; the guard models "
+                    f"{', '.join(sorted(module_names))}"
+                )
+            for module, documented_count in documented.items():
+                if module in module_tests and documented_count != module_tests[module]:
+                    fail(
+                        f"{claim.relative}: {claim.label} says {documented_count} tests in "
+                        f"{module}, its test source set has {module_tests[module]}"
+                    )
         if claim.engine_group:
             documented = set(re.findall(r"`:([A-Za-z0-9-]+)`", match.group(claim.engine_group)))
-            expected = {module for module in ENGINE_MODULES if module_tests[module]}
+            expected = {module for module in module_names if module_tests[module]}
             if documented != expected:
                 fail(
                     f"{claim.relative}: {claim.label} lists "
-                    f"{', '.join(sorted(documented)) or 'no engine modules'}; androidTest "
-                    f"sources have {', '.join(sorted(expected)) or 'none'}"
+                    f"{', '.join(sorted(documented)) or 'no engine modules'}; {source_label} "
+                    f"have {', '.join(sorted(expected)) or 'none'}"
                 )
 
 
@@ -488,9 +514,226 @@ def check_class_inventory() -> None:
         fail(f"{COMPOSE_TESTS}: the inventory omits {', '.join(sorted(missing))}")
 
 
-COUNTS, MODULE_TESTS = instrumentation_inventory()
-check_inventory_claims(COUNTS, MODULE_TESTS)
+INSTRUMENTATION_COUNTS, INSTRUMENTATION_MODULES = instrumentation_inventory()
+check_claims(
+    INSTRUMENTATION_CLAIMS,
+    INSTRUMENTATION_COUNTS,
+    INSTRUMENTATION_MODULES,
+    ENGINE_MODULES,
+    "androidTest sources",
+)
 check_class_inventory()
+
+# --- Unit-test inventory ---------------------------------------------------------------------
+# The same @Test counting feeds the JVM, Android-host, sample, JS and Wasm counts the docs quote.
+# All seven published modules target jvm, js and wasmJs; all but the pure :calendar-chinese-native
+# engine also target Android, and :calendarviewsample/:kmp-sample are separate sample suites.
+LIBRARY_MODULES = (
+    "library",
+    "calendar-gregorian",
+    "calendar-hijri",
+    "calendar-solarHijri",
+    "calendar-solarHijri-native",
+    "calendar-chinese-native",
+    "calendar-chinese-compose",
+)
+ANDROID_MODULES = tuple(
+    module for module in LIBRARY_MODULES if module != "calendar-chinese-native"
+)
+SAMPLE_MODULES = ("calendarviewsample", "kmp-sample")
+
+
+def count_test_directory(relative: str) -> int:
+    total = 0
+    for pattern in ("**/*.kt", "**/*.java"):
+        for path in (ROOT / relative).glob(pattern):
+            total += count_test_annotations(path)
+    return total
+
+
+def test_inventory() -> tuple[dict[str, int], dict[str, int]]:
+    common = {
+        module: count_test_directory(f"{module}/src/commonTest") for module in LIBRARY_MODULES
+    }
+    jvm = {module: count_test_directory(f"{module}/src/jvmTest") for module in LIBRARY_MODULES}
+    common_total = sum(common.values())
+    counts = {
+        "common": common_total,
+        "jvm": common_total + sum(jvm.values()),
+        "library_jvm": jvm["library"],
+        "chinese_compose_jvm": jvm["calendar-chinese-compose"],
+        "android_host": sum(common[module] for module in ANDROID_MODULES),
+        "kmp_sample": count_test_directory("kmp-sample/src/commonTest"),
+        "sample": count_test_directory("calendarviewsample/src/test"),
+        "js": common_total,
+        "wasm_browser": common_total,
+        "per_runner": common_total,
+        "wasm_node": common["calendar-chinese-native"],
+    }
+    return counts, common
+
+
+def check_unmodeled_test_sources() -> None:
+    modeled = {"commonTest", "jvmTest", "test", "androidTest"}
+    for source_dir in ROOT.glob("*/src/*"):
+        if not source_dir.is_dir() or source_dir.name in modeled:
+            continue
+        tests = count_test_directory(str(source_dir.relative_to(ROOT)))
+        if tests:
+            fail(
+                f"{source_dir.relative_to(ROOT)}: {tests} @Test methods in an unmodeled "
+                "test source set; extend scripts/check-docs.py"
+            )
+
+
+TEST_COUNT_CLAIMS = (
+    CountClaim(
+        "AGENTS.md",
+        "JVM test command",
+        r"# (?P<jvm>\d+) KMP JVM tests across all 7 modules",
+        {"jvm": "jvm"},
+    ),
+    CountClaim(
+        "AGENTS.md",
+        "Android-host test command",
+        r"# (?P<android_host>\d+) shared tests on the Android host "
+        r"\(\+(?P<kmp_sample>\d+) in :kmp-sample\)",
+        {"android_host": "android_host", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
+        "AGENTS.md",
+        "sample test command",
+        r"# (?P<sample>\d+) sample unit tests",
+        {"sample": "sample"},
+    ),
+    CountClaim(
+        "AGENTS.md",
+        "JS test command",
+        r"# (?P<js>\d+) JS tests per runner across all 7 modules",
+        {"js": "js"},
+    ),
+    CountClaim(
+        "AGENTS.md",
+        "Wasm browser test command",
+        r"# (?P<wasm_browser>\d+) Wasm tests in headless Chrome across all 7 modules "
+        r"\(\+(?P<kmp_sample>\d+) in :kmp-sample\)",
+        {"wasm_browser": "wasm_browser", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
+        "AGENTS.md",
+        "Wasm node test command",
+        r"# (?P<wasm_node>\d+) Wasm tests on Node\.js",
+        {"wasm_node": "wasm_node"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "JVM test command",
+        r"# (?P<jvm>\d+) KMP JVM tests across all 7 modules",
+        {"jvm": "jvm"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "Android-host test command",
+        r"# (?P<android_host>\d+) shared tests on the Android host "
+        r"\(\+(?P<kmp_sample>\d+) in :kmp-sample\)",
+        {"android_host": "android_host", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "sample test command",
+        r"# (?P<sample>\d+) sample JVM tests",
+        {"sample": "sample"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "JS test command",
+        r"# (?P<js>\d+) JS tests per runner in Node & Chrome",
+        {"js": "js"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "Wasm node test command",
+        r"# (?P<wasm_node>\d+) Wasm engine tests on Node\.js",
+        {"wasm_node": "wasm_node"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "Wasm browser test command",
+        r"# (?P<wasm_browser>\d+) Wasm tests in Chrome across all 7 modules "
+        r"\(\+(?P<kmp_sample>\d+) in :kmp-sample\)",
+        {"wasm_browser": "wasm_browser", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "commonTest inventory",
+        r"`commonTest` holds (?P<common>\d+) shared tests across the seven library modules "
+        r"\((?P<modules>[^)]*)\)",
+        {"common": "common"},
+        modules_group="modules",
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "jvmTest inventory",
+        r"`jvmTest` runs (?P<jvm>\d+) tests \(`commonTest` (?P<common>\d+) \+ "
+        r"(?P<library_jvm>\d+) `CalendarLocaleJavaTest` cases in `:library` \+ "
+        r"(?P<chinese_compose_jvm>\d+) `ChineseJvmBenchmarkTest`\)",
+        {
+            "jvm": "jvm",
+            "common": "common",
+            "library_jvm": "library_jvm",
+            "chinese_compose_jvm": "chinese_compose_jvm",
+        },
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "Android-host inventory",
+        r"`testAndroidHostTest` runs (?P<android_host>\d+) tests across the six Android KMP "
+        r"modules \(plus (?P<kmp_sample>\d+) in `:kmp-sample`\)",
+        {"android_host": "android_host", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "JS/Wasm per-runner inventory",
+        r"`wasmJsBrowserTest` \((?P<per_runner>\d+) each; `wasmJsBrowserTest` at the root adds "
+        r"(?P<kmp_sample>\d+) `:kmp-sample` tests\)",
+        {"per_runner": "per_runner", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "Wasm node inventory",
+        r"additionally runs (?P<wasm_node>\d+) engine fixtures on `wasmJsNodeTest`",
+        {"wasm_node": "wasm_node"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "sample inventory",
+        r"The sample keeps (?P<sample>\d+) JVM tests in `src/test`",
+        {"sample": "sample"},
+    ),
+    CountClaim(
+        "docs/DEVELOPMENT.md",
+        "JVM test step",
+        r"\((?P<jvm>\d+) KMP JVM tests\)",
+        {"jvm": "jvm"},
+    ),
+    CountClaim(
+        "docs/DEVELOPMENT.md",
+        "Android-host test step",
+        r"\((?P<android_host>\d+) tests on the Android host runtime plus "
+        r"(?P<kmp_sample>\d+) in `:kmp-sample`\)",
+        {"android_host": "android_host", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
+        "docs/DEVELOPMENT.md",
+        "sample test step",
+        r"\((?P<sample>\d+) sample tests\)",
+        {"sample": "sample"},
+    ),
+)
+
+TEST_COUNTS, MODULE_COMMON = test_inventory()
+check_unmodeled_test_sources()
+check_claims(TEST_COUNT_CLAIMS, TEST_COUNTS, MODULE_COMMON, LIBRARY_MODULES, "test sources")
 
 # Every workflow branch trigger must target the documented default branch. The former `kmp`
 # development branch was merged into `master` and deleted.
