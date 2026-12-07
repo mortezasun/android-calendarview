@@ -137,6 +137,7 @@ INSTRUMENTATION_GROUPS = {
 }
 ENGINE_MODULES = INSTRUMENTATION_GROUPS["engine"]
 TEST_ANNOTATION = re.compile(r"@(?:[A-Za-z_][\w.]*\.)?Test\b")
+# Word numbers the documented sentences spell out; extend if a count is spelled differently.
 NUMBER_WORDS = {
     "one": 1,
     "two": 2,
@@ -253,7 +254,6 @@ def instrumentation_inventory() -> tuple[dict[str, int], dict[str, int]]:
         "library": module_tests["library"],
         "sample": module_tests["calendarviewsample"],
         "engine_templates": sum(1 for module in ENGINE_MODULES if module_tests[module]),
-        "library_sample": module_tests["library"] + module_tests["calendarviewsample"],
         "modules": sum(1 for tests in module_tests.values() if tests),
         "total": module_tests["library"]
         + module_tests["calendarviewsample"]
@@ -273,6 +273,7 @@ class InventoryClaim:
     engine_group: str | None = None
     grouped: tuple[str, tuple[str, ...]] | None = None
     word: tuple[str, str] | None = None
+    per_module: str | None = None
 
 
 INVENTORY_CLAIMS = (
@@ -304,6 +305,13 @@ INVENTORY_CLAIMS = (
     ),
     InventoryClaim(
         "docs/COMPOSE_TESTS.md",
+        "engine template inventory",
+        r"\((?P<per_module>\d+) tests? per module\)",
+        {},
+        per_module="per_module",
+    ),
+    InventoryClaim(
+        "docs/COMPOSE_TESTS.md",
         "verification summary",
         r"grown to \*\*(?P<library>\d+) library and (?P<sample>\d+) sample tests\*\* "
         r"\((?P<grouped>\d+) total\); counting the (?P<engine_word>[a-z]+) engine "
@@ -320,6 +328,12 @@ INVENTORY_CLAIMS = (
         grouped=("grouped", ("library", "sample")),
     ),
     InventoryClaim(
+        "docs/COMPOSE_TESTS.md",
+        "compile-check note",
+        r"All (?P<total>\d+) compile locally",
+        {"total": "total"},
+    ),
+    InventoryClaim(
         "docs/SAMPLE_UI_TESTS.md",
         "sample inventory status",
         r"contributes \*\*(?P<sample>\d+) of the (?P<total>\d+)\*\* checked-in instrumentation "
@@ -334,6 +348,12 @@ INVENTORY_CLAIMS = (
         r"the expanded suite \((?P<library>\d+) library and (?P<sample>\d+) sample tests\) "
         r"has not run",
         {"library": "library", "sample": "sample"},
+    ),
+    InventoryClaim(
+        "docs/SAMPLE_UI_TESTS.md",
+        "compile-check note",
+        r"Those (?P<total>\d+) tests are compile-verified",
+        {"total": "total"},
     ),
     InventoryClaim(
         "docs/SAMPLE_UI_TESTS.md",
@@ -373,8 +393,11 @@ INVENTORY_CLAIMS = (
 
 
 def check_inventory_claims(counts: dict[str, int], module_tests: dict[str, int]) -> None:
+    normalized: dict[str, str] = {}
     for claim in INVENTORY_CLAIMS:
-        match = re.search(claim.pattern, " ".join(read(claim.relative).split()))
+        if claim.relative not in normalized:
+            normalized[claim.relative] = " ".join(read(claim.relative).split())
+        match = re.search(claim.pattern, normalized[claim.relative])
         if not match:
             fail(
                 f"{claim.relative}: could not read the documented {claim.label}; "
@@ -404,6 +427,14 @@ def check_inventory_claims(counts: dict[str, int], module_tests: dict[str, int])
                 fail(
                     f"{claim.relative}: {claim.label} says '{word}' "
                     f"{key.replace('_', ' ')}, androidTest sources have {counts[key]}"
+                )
+        if claim.per_module:
+            documented = int(match.group(claim.per_module))
+            per_module = {module_tests[module] for module in ENGINE_MODULES}
+            if per_module != {documented}:
+                fail(
+                    f"{claim.relative}: {claim.label} says {documented} test per engine module, "
+                    f"androidTest sources have {', '.join(str(n) for n in sorted(per_module))}"
                 )
         if claim.engine_group:
             documented = set(re.findall(r"`:([A-Za-z0-9-]+)`", match.group(claim.engine_group)))
