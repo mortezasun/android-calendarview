@@ -45,12 +45,13 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   34 of 35 sample tests passed) but `CalendarSampleUiTest.heatmapsTabRendersIntegratedHeatmapViewAndDialog`
   failed with `OutOfMemoryError`: the API 29 image defines no `dalvik.vm.heapgrowthlimit`, so the
   app process fell back to ART's 16 MB default (`growth limit 16777216`) and the tablet-sized
-  heatmap screen exhausted it. The job now raises the limit to 512m before the tests and fails
-  when the property is still missing. The intermediate run on `c20e227` stopped in the APK build
-  on repository rate-limiting before any test ran. `Android tablet verification` on `f806b18`
-  passed: 60 tests (25 library, 35 sample), 0 failures, and the same 17-line script exits 0
-  end to end locally under the action's line-by-line execution. See
-  [ADAPTIVE_TABLET_CI.md](ADAPTIVE_TABLET_CI.md).
+  heatmap screen exhausted it. The property alone is not enough because ART creates app heaps in
+  zygote at boot: the job now sets it, restarts the framework, re-applies the window, and fails
+  before the tests when the property or the window is wrong. The intermediate run on `c20e227`
+  stopped in the APK build on repository rate-limiting before any test ran. The run on `f806b18`
+  passed with 60 tests (25 library, 35 sample) and 0 failures, but that pass still used the 16 MB
+  limit, so the heap change is verified locally against the app's GC targets and needs a fresh
+  run. See [ADAPTIVE_TABLET_CI.md](ADAPTIVE_TABLET_CI.md).
 - **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow and
   the Pages deployment. `actionlint 1.7.12`, the targeted tests and
   `python3 scripts/check-docs.py` pass locally.

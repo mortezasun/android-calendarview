@@ -83,6 +83,11 @@ jobs:
             adb root
             adb wait-for-device
             adb shell setprop dalvik.vm.heapgrowthlimit 512m
+            # ART creates the heap in zygote at boot, so the property only reaches app processes
+            # after the framework restarts. Wait for the window service to come back afterwards.
+            adb shell stop
+            adb shell start
+            timeout 240 sh -c 'until ! adb shell service check window 2>/dev/null | grep -q ": found"; do sleep 1; done; until adb shell service check window 2>/dev/null | grep -q ": found"; do sleep 1; done'
             adb shell wm size 1600x2560
             adb shell wm density 240
             adb shell settings put system accelerometer_rotation 0

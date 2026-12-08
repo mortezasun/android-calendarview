@@ -13,7 +13,8 @@ cannot silently run in the wrong window again. The action executes each line of 
 separate shell command, so every line in the script must stay self-contained. The API 29 image
 ships no `dalvik.vm.heapgrowthlimit`, so app processes fall back to ART's 16 MB default and the
 heatmap screen ran out of memory at the tablet size. The script raises the limit to 512m through
-`adb root` and fails before the tests when the property still reports the default.
+`adb root`, restarts the framework because ART creates the heap in zygote at boot, re-applies the
+window, and fails before the tests when the property or the applied window is wrong.
 
 The workflow records the exact checked-out commit, builds the sample and both instrumentation APKs, runs all JVM tests plus core/sample lint, and invokes the existing `run-connected-tests.sh` without filtering or skipping tests. Both core and sample connected suites run. Reports and diagnostics are uploaded even after failure when available. A failed build or test remains a failed job.
 
