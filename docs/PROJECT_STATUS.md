@@ -13,10 +13,13 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   0.043 s, Solar 0.172 s, Hijri 0.048 s, cross-engine 0.075 s.
 - **Native runtime matrix.** Added `iosSimulatorArm64Test` on `macos-15` and
   `:calendar-chinese-native:linuxArm64Test` on `ubuntu-24.04-arm`; the Linux ARM entry installs the
-  documented SDK and caches `~/.konan` per OS and architecture. Neither entry has run yet. Windows
-  is green in the two existing runs; macOS still has no run since its matrix entry was added.
+  documented SDK and caches `~/.konan` per OS and architecture. The iOS entry resolves and boots an
+  available iPhone simulator before Gradle and pins the task to its UDID. Neither entry has run
+  yet. Windows is green in the two existing runs; macOS still has no run since its matrix entry was
+  added.
 - **minSdk 27 smoke.** `Android instrumentation` now has a separate API 27 job running only
-  `:library:connectedAndroidDeviceTest`; the full core and sample suites stay on API 29.
+  `:library:connectedAndroidDeviceTest`; the full core and sample suites stay on API 29. The job is
+  green on `f624537` (`minSdk 27 library smoke`, 25 tests, 0 failures, 3m 34s).
 - **Distribution smoke.** Added `scripts/check-jitpack-release.sh` and
   `.github/workflows/distribution-smoke.yml` to check the JitPack build status and build-log POM
   entries nightly, avoiding cold-cache 404s. The script passes against 3.1.1; the scheduled
@@ -25,8 +28,8 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   `Documentation guards` validates the Gradle wrapper; added a pull-request template. The
   Dependabot Pages action bumps (`upload-pages-artifact` v5, `deploy-pages` v5) are applied in
   `docs.yml`.
-- **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the API 27 emulator, the
-  distribution workflow and the Pages deployment. `actionlint 1.7.12`, the targeted tests and
+- **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow and
+  the Pages deployment. `actionlint 1.7.12`, the targeted tests and
   `python3 scripts/check-docs.py` pass locally.
 
 ## Verification, demo and release tooling (`master`, 2026-12-07)

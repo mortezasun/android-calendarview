@@ -42,7 +42,7 @@ The six Compose modules target Android, JVM, `iosArm64`, `iosSimulatorArm64`, `m
 
 | Target | Artifact is published | Runtime test evidence |
 |--------|-----------------------|-----------------------|
-| Android | Yes | Emulator instrumentation on API 29 (phone and tablet workflows) |
+| Android | Yes | Emulator instrumentation on API 29 (phone and tablet workflows); API 27 library smoke is green |
 | JVM | Yes | `jvmTest` on Linux CI |
 | JS (Node.js and browser) | Yes | `jsNodeTest` and `jsBrowserTest` on Linux CI |
 | Wasm (Node.js and browser) | Yes | `wasmJsNodeTest` and `wasmJsBrowserTest` on Linux CI |
@@ -52,7 +52,7 @@ The six Compose modules target Android, JVM, `iosArm64`, `iosSimulatorArm64`, `m
 | Linux ARM64 | Yes (`:calendar-chinese-native`) | Scheduled `linuxArm64Test` on `ubuntu-24.04-arm`; not yet observed green |
 
 "Published" means the artifact and its Gradle Module Metadata are produced by the publication
-pipeline; it does not by itself prove execution on that target. Windows is green in the scheduled workflow; the macOS, iOS simulator and `linuxArm64` jobs are scheduled and dispatchable, and their caveats are removed only after a green run is recorded on `master`.
+pipeline; it does not by itself prove execution on that target. Windows and the API 27 library smoke are green; the macOS, iOS simulator and `linuxArm64` jobs are scheduled and dispatchable, and their caveats are removed only after a green run is recorded on `master`.
 
 ## API stability and deprecation
 

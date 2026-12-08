@@ -46,6 +46,19 @@ subprojects {
     }
 }
 
+// Kotlin/Native simulator tests spawn the test binary on a booted simulator. CI resolves and boots
+// one, then exports its UDID as IOS_TEST_DEVICE so the task does not depend on a hardcoded name.
+// A local run can pass -PiosTestDevice=<name-or-udid> instead.
+val iosTestDevice = providers.environmentVariable("IOS_TEST_DEVICE")
+    .orElse(providers.gradleProperty("iosTestDevice"))
+subprojects {
+    tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>()
+        .matching { it.name == "iosSimulatorArm64Test" }
+        .configureEach {
+            iosTestDevice.orNull?.let { device.set(it) }
+        }
+}
+
 // Clear plugin-level Ivy URL registration so Kotlin/JS and Kotlin/Wasm use the repositories
 // declared centrally in settings.gradle.kts without violating FAIL_ON_PROJECT_REPOS.
 allprojects {

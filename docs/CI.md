@@ -112,8 +112,11 @@ execution therefore cannot look green.
 The root `macosArm64Test` task executes the `commonTest` logic suites of every module that declares
 the macOS target; Compose UI tests stay emulator/device-verified.
 
-The iOS simulator matrix entry runs on the same `macos-15` image, and the Linux ARM entry uses the
-free `ubuntu-24.04-arm` public runner. Neither has been observed green yet; until they are, iOS
+The iOS simulator matrix entry runs on the same `macos-15` image. Before Gradle starts, it resolves
+the first available iPhone in `simctl`, boots that UDID, waits for `bootstatus`, and exports the
+UDID as `IOS_TEST_DEVICE`; the root build pins the `iosSimulatorArm64Test` task to it. The
+Linux ARM entry uses the free `ubuntu-24.04-arm` public runner. Neither has been observed green
+yet; until they are, iOS
 simulator and `linuxArm64` remain unverified at runtime, while the other iOS targets stay
 cross-compiled and KLIB-ABI-checked only.
 
@@ -130,7 +133,8 @@ after building the sample, both instrumentation APKs, the JVM/host tests and lin
 
 `Android instrumentation` also has a separate `minSdk 27 library smoke` job that runs only
 `:library:connectedAndroidDeviceTest` on API 27, while the full core and sample suites stay on API
-29. Docs-only pushes skip the instrumentation and tablet workflows through `paths-ignore`.
+29. The API 27 job is green on `f624537` (25 tests, 0 failures); docs-only pushes skip the
+instrumentation and tablet workflows through `paths-ignore`.
 
 Both emulator workflows publish failed test cases as public check-run annotations through
 `scripts/report-instrumented-failures.py`; the raw logs and uploaded artifacts still require a

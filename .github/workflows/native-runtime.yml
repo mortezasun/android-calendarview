@@ -127,6 +127,26 @@ jobs:
           mkdir -p .ci-diagnostics
           { java -version; bash ./gradlew --version; } 2>&1 | tee .ci-diagnostics/native-toolchain.txt
 
+      - name: Boot an iOS simulator
+        if: matrix.test_task == 'iosSimulatorArm64Test'
+        shell: bash
+        run: |
+          set -euo pipefail
+          UDID="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              for device in devices[runtime]:
+                  if device.get("isAvailable", True) and device["name"].startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit("no available iPhone simulator")
+          ')"
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID" -b
+          echo "IOS_TEST_DEVICE=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices booted
+
       - name: Run the native tests
         shell: bash
         run: bash scripts/run-gradle-with-retry.sh ${{ matrix.tasks }} --no-daemon --stacktrace --console=plain
