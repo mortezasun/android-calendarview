@@ -4,6 +4,31 @@ Last updated: 2026-12-07 (UTC)
 Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
 
+## Verification hardening (`master`, 2026-12-08)
+
+- **Exhaustive JVM sweeps.** Added JVM-only tests that walk every supported day: Chinese
+  1901–2099, Solar Hijri `-61..3177`, tabular Hijri 1900–2100, and a cross-engine epoch-day sweep
+  in the Android sample. The JVM count is now 290 and the sample count 69; `AGENTS.md`,
+  `docs/SETUP.md`, `docs/DEVELOPMENT.md` and the docs guard were updated. Local runs: Chinese
+  0.043 s, Solar 0.172 s, Hijri 0.048 s, cross-engine 0.075 s.
+- **Native runtime matrix.** Added `iosSimulatorArm64Test` on `macos-15` and
+  `:calendar-chinese-native:linuxArm64Test` on `ubuntu-24.04-arm`; the Linux ARM entry installs the
+  documented SDK and caches `~/.konan` per OS and architecture. Neither entry has run yet. Windows
+  is green in the two existing runs; macOS still has no run since its matrix entry was added.
+- **minSdk 27 smoke.** `Android instrumentation` now has a separate API 27 job running only
+  `:library:connectedAndroidDeviceTest`; the full core and sample suites stay on API 29.
+- **Distribution smoke.** Added `scripts/check-jitpack-release.sh` and
+  `.github/workflows/distribution-smoke.yml` to check the JitPack build status and build-log POM
+  entries nightly, avoiding cold-cache 404s. The script passes against 3.1.1; the scheduled
+  workflow has not run yet.
+- **CI hygiene.** Docs-only pushes skip the instrumentation and tablet workflows;
+  `Documentation guards` validates the Gradle wrapper; added a pull-request template. The
+  Dependabot Pages action bumps (`upload-pages-artifact` v5, `deploy-pages` v5) are applied in
+  `docs.yml`.
+- **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the API 27 emulator, the
+  distribution workflow and the Pages deployment. `actionlint 1.7.12`, the targeted tests and
+  `python3 scripts/check-docs.py` pass locally.
+
 ## Verification, demo and release tooling (`master`, 2026-12-07)
 
 - **Native runtime CI, reviewed and extended.** The pushed Windows job was inspected: CRLF is

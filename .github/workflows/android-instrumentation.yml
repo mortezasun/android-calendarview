@@ -3,8 +3,22 @@ name: Android instrumentation
 on:
   push:
     branches: [master]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'site/**'
+      - 'scripts/check-docs.py'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/docs-guards.yml'
   pull_request:
     branches: [master]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'site/**'
+      - 'scripts/check-docs.py'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/docs-guards.yml'
   workflow_dispatch:
 
 permissions:
@@ -84,3 +98,59 @@ jobs:
       - name: Report failed instrumented tests
         if: ${{ failure() && steps.instrumentation.outcome == 'failure' }}
         run: python3 scripts/report-instrumented-failures.py
+
+  min-sdk-smoke:
+    name: minSdk 27 library smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Set up Android command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Install documented compile SDK and build tools
+        run: sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;36.0.0"
+
+      - name: Compile library instrumentation APK
+        run: bash scripts/run-gradle-with-retry.sh :library:assembleAndroidDeviceTest --no-daemon --stacktrace --console=plain
+
+      - name: Prepare and verify KVM access
+        run: bash scripts/prepare-kvm.sh
+
+      - name: Run library instrumented tests on API 27
+        id: instrumentation
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 27
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
+          script: bash scripts/run-gradle-with-retry.sh :library:connectedAndroidDeviceTest --no-daemon --stacktrace --console=plain
+
+      - name: Upload minSdk reports and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-instrumentation-api27-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: |
+            library/build/reports/**
+            library/build/test-results/**
+            library/build/outputs/androidTest-results/**
+            library/build/outputs/apk/**

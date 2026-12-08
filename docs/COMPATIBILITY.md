@@ -47,12 +47,12 @@ The six Compose modules target Android, JVM, `iosArm64`, `iosSimulatorArm64`, `m
 | JS (Node.js and browser) | Yes | `jsNodeTest` and `jsBrowserTest` on Linux CI |
 | Wasm (Node.js and browser) | Yes | `wasmJsNodeTest` and `wasmJsBrowserTest` on Linux CI |
 | Linux x64 | Yes (`:calendar-chinese-native`) | `linuxX64Test` on Linux CI |
-| Windows (`mingwX64`) | Yes (`:calendar-chinese-native`) | Scheduled `Native runtime` workflow; not yet observed green on `master` |
-| iOS/macOS (`ios*`, `macosArm64`) | Yes | Cross-compiled and KLIB-ABI-checked; a scheduled macOS `macosArm64Test` job exists but has not been observed green, and iOS simulator execution has no job yet |
-| Linux ARM64 | Yes (`:calendar-chinese-native`) | Cross-compiled only; needs an ARM runner |
+| Windows (`mingwX64`) | Yes (`:calendar-chinese-native`) | Scheduled `Native runtime` workflow on `windows-latest`; observed green |
+| iOS/macOS (`ios*`, `macosArm64`) | Yes | Cross-compiled and KLIB-ABI-checked; `macosArm64Test` and `iosSimulatorArm64Test` jobs are scheduled in `Native runtime` but not yet observed green |
+| Linux ARM64 | Yes (`:calendar-chinese-native`) | Scheduled `linuxArm64Test` on `ubuntu-24.04-arm`; not yet observed green |
 
 "Published" means the artifact and its Gradle Module Metadata are produced by the publication
-pipeline; it does not by itself prove execution on that target. The Windows and macOS jobs are scheduled and dispatchable, and their caveats are removed only after a green run is recorded on `master`. iOS simulator and `linuxArm64` runtime execution remain open.
+pipeline; it does not by itself prove execution on that target. Windows is green in the scheduled workflow; the macOS, iOS simulator and `linuxArm64` jobs are scheduled and dispatchable, and their caveats are removed only after a green run is recorded on `master`.
 
 ## API stability and deprecation
 

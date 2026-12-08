@@ -24,5 +24,8 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Validate the Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
       - name: Check versions, test counts, branch claims and relative links
         run: python3 scripts/check-docs.py

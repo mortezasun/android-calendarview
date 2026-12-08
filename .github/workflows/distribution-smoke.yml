@@ -1,0 +1,29 @@
+name: Distribution smoke
+
+# JitPack is the sole distribution channel. This scheduled check catches a missing module or a
+# failed JitPack build before users hit it, without building the project.
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: distribution-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jitpack:
+    name: JitPack release artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Resolve every published module from JitPack
+        run: bash scripts/check-jitpack-release.sh

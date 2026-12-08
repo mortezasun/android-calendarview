@@ -6,9 +6,9 @@ name: Native runtime
 # downloads the Kotlin/Native toolchain. Promote them to push/pull_request triggers once they are
 # green on `master` for a few scheduled runs; see docs/CI.md.
 #
-# Windows runs the pure engine only. macOS runs the root `macosArm64Test` task, which executes the
-# commonTest logic suites of every module that declares the macOS target; Compose UI tests stay
-# device-verified. `iosSimulatorArm64Test` is the next entry once the macOS job is stable.
+# Windows runs the pure engine only. macOS runs the root `macosArm64Test` and
+# `iosSimulatorArm64Test` tasks, which execute the commonTest logic suites of every module that
+# declares those targets; Compose UI tests stay device-verified. Linux ARM runs the pure engine.
 
 on:
   schedule:
@@ -49,6 +49,23 @@ jobs:
               calendar-solarHijri-native
               calendar-chinese-native
               calendar-chinese-compose
+          - name: ios-simulator-arm64
+            os: macos-15
+            tasks: 'iosSimulatorArm64Test'
+            test_task: iosSimulatorArm64Test
+            expected_modules: >-
+              library
+              calendar-gregorian
+              calendar-hijri
+              calendar-solarHijri
+              calendar-solarHijri-native
+              calendar-chinese-native
+              calendar-chinese-compose
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            tasks: ':calendar-chinese-native:linuxArm64Test'
+            test_task: linuxArm64Test
+            expected_modules: 'calendar-chinese-native'
     steps:
       # The Windows runner image enables core.autocrlf, which would rewrite `gradlew` and
       # `scripts/*.sh` to CRLF during checkout and break their Bash execution. Disable it first.
@@ -83,15 +100,20 @@ jobs:
         shell: bash
         run: bash scripts/install-android-sdk.sh
 
+      - name: Install documented Android SDK packages (Linux ARM)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: bash scripts/install-android-sdk.sh
+
       # The Kotlin/Native compiler lives in ~/.konan and is keyed by the catalog, so a Kotlin bump
       # cannot restore a stale toolchain.
       - name: Cache the Kotlin/Native toolchain
         uses: actions/cache@v6
         with:
           path: ~/.konan
-          key: ${{ runner.os }}-konan-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-konan-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
-            ${{ runner.os }}-konan-
+            ${{ runner.os }}-${{ runner.arch }}-konan-
 
       - name: Record toolchain diagnostics
         shell: bash

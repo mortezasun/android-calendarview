@@ -3,8 +3,22 @@ name: Android tablet verification
 on:
   push:
     branches: [master]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'site/**'
+      - 'scripts/check-docs.py'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/docs-guards.yml'
   pull_request:
     branches: [master]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'site/**'
+      - 'scripts/check-docs.py'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/docs-guards.yml'
   workflow_dispatch:
 
 permissions:

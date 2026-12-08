@@ -1,8 +1,8 @@
 # CI workflows
 
 Workflows live in `.github/workflows/`. Verification, publishing and documentation-guard workflows
-run on pushes and pull requests for `master`; the documentation and native runtime
-workflows use the triggers described below. Library artifacts are not published, signed or deployed
+run on pushes and pull requests for `master`; the documentation, native runtime and distribution
+smoke workflows use the triggers described below. Library artifacts are not published, signed or deployed
 by the verification workflows; the documentation workflow can deploy the site to GitHub Pages, and
 the separate `Release` workflow creates a tag and GitHub Release only when a maintainer dispatches
 it. Verification and publishing jobs use read-only repository permissions.
@@ -50,6 +50,9 @@ request to `master`, and on demand. It has no Java or Android dependency and fai
 - a relative Markdown link in the README, AGENTS, CONTRIBUTING, SECURITY or `docs/**` that does
   not resolve to a repository file.
 
+The same job runs `gradle/actions/wrapper-validation` before the Python guard, so a replaced Gradle
+wrapper jar fails the workflow.
+
 ## API documentation and the live demo
 
 `.github/workflows/docs.yml` runs on pushes to `master` and via `workflow_dispatch`. It
@@ -83,6 +86,8 @@ contributors. Add `push`/`pull_request` triggers once both jobs are green on `ma
 |---|---|---|---|
 | `windows-mingw-x64` | `windows-latest` | `:calendar-chinese-native:mingwX64Test` | one engine directory |
 | `macos-arm64` | `macos-15` | `macosArm64Test` (all modules with the macOS target) | one directory per module |
+| `ios-simulator-arm64` | `macos-15` | `iosSimulatorArm64Test` (all modules with the iOS simulator target) | one directory per module |
+| `linux-arm64` | `ubuntu-24.04-arm` | `:calendar-chinese-native:linuxArm64Test` | one engine directory |
 
 `macos-15` is the arm64 label; `macos-15-intel` is the x64 image. The standard arm64 runner has
 3 cores and 7 GB RAM, so a cold seven-module Kotlin/Native build can run out of memory. The retry
@@ -105,9 +110,10 @@ execution therefore cannot look green.
 The root `macosArm64Test` task executes the `commonTest` logic suites of every module that declares
 the macOS target; Compose UI tests stay emulator/device-verified.
 
-`iosSimulatorArm64Test` is the next macOS entry once the arm64 job is stable. `linuxArm64` would
-need an ARM Linux runner. Until those land, those targets remain cross-compiled and
-KLIB-ABI-checked only, and are documented as such in the README and project status.
+The iOS simulator matrix entry runs on the same `macos-15` image, and the Linux ARM entry uses the
+free `ubuntu-24.04-arm` public runner. Neither has been observed green yet; until they are, iOS
+simulator and `linuxArm64` remain unverified at runtime, while the other iOS targets stay
+cross-compiled and KLIB-ABI-checked only.
 
 ## Android instrumentation and tablet
 
@@ -119,6 +125,10 @@ preserves each exit status.
 
 `.github/workflows/android-tablet.yml` runs the same tests on a 1600×2560 240 dpi tablet emulator
 after building the sample, both instrumentation APKs, the JVM/host tests and lint.
+
+`Android instrumentation` also has a separate `minSdk 27 library smoke` job that runs only
+`:library:connectedAndroidDeviceTest` on API 27, while the full core and sample suites stay on API
+29. Docs-only pushes skip the instrumentation and tablet workflows through `paths-ignore`.
 
 Both emulator workflows publish failed test cases as public check-run annotations through
 `scripts/report-instrumented-failures.py`; the raw logs and uploaded artifacts still require a
@@ -147,8 +157,16 @@ metadata, `<module>-android` AARs, `<module>-jvm` JARs,
 `-iosarm64`/`-iossimulatorarm64`/`-macosarm64`/`-js`/`-wasm-js` KLIBs, plus the Chinese engine's
 `-linuxx64`/`-linuxarm64`/`-mingwx64`/`-iosx64` KLIBs, POM dependencies, `.module`
 `files[]`/`available-at` references, and BOM constraints). Linux CI cross-compiles the Apple,
-Windows and Linux ARM binaries; the `Native runtime` workflow executes the Windows and macOS
-binaries on hosted runners, while iOS and `linuxArm64` runtime execution remains open.
+Windows and Linux ARM binaries; the `Native runtime` workflow executes the Windows binaries and
+has scheduled macOS, iOS simulator and Linux ARM jobs that are not yet observed green.
+
+## Distribution smoke
+
+`.github/workflows/distribution-smoke.yml` runs nightly and on demand. It executes
+`scripts/check-jitpack-release.sh`, which asks the JitPack build-status API for the root version
+and then checks the published build log for every module POM (seven modules plus the BOM). Reading
+the status and log avoids JitPack's transient cold-cache 404s. It needs no SDK or Gradle execution
+and fails when the build failed or a module is missing.
 
 ## Release
 
