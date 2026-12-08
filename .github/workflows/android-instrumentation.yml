@@ -135,11 +135,19 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 27
-          target: google_apis
+          target: default
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
           script: bash scripts/run-gradle-with-retry.sh :library:connectedAndroidDeviceTest --no-daemon --stacktrace --console=plain
+
+      - name: Summarize instrumented test reports
+        if: always()
+        run: python3 scripts/summarize-instrumented-tests.py
+
+      - name: Report failed instrumented tests
+        if: ${{ failure() && steps.instrumentation.outcome == 'failure' }}
+        run: python3 scripts/report-instrumented-failures.py
 
       - name: Upload minSdk reports and diagnostics
         if: always()

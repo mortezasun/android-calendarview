@@ -80,7 +80,7 @@ are in [BENCHMARKS.md](BENCHMARKS.md).
 `.github/workflows/native-runtime.yml` executes native test binaries instead of only cross-compiling
 them. It runs nightly and through `workflow_dispatch`; it is deliberately not a pull-request gate
 yet, because the first cold run downloads the Kotlin/Native toolchain and should not block
-contributors. Add `push`/`pull_request` triggers once both jobs are green on `master`.
+contributors. Add `push`/`pull_request` triggers once the matrix is green on `master`.
 
 | Matrix entry | Runner | Task | Result directories |
 |---|---|---|---|
@@ -94,13 +94,15 @@ contributors. Add `push`/`pull_request` triggers once both jobs are green on `ma
 wrapper covers transient failures; if the job hits `OutOfMemoryError`, split the matrix per module
 before promoting it to a pull-request gate.
 
-Both entries set up Temurin JDK 17 and install the documented Android SDK packages, because the
+All entries set up Temurin JDK 17 and install the documented Android SDK packages, because the
 multi-module build configures the Android modules even when only a native task runs. Windows uses
 `scripts/install-android-sdk.ps1` (which resolves `sdkmanager.bat` from the SDK root instead of
-PATH); macOS uses `scripts/install-android-sdk.sh` for the same packages. The Windows checkout
-disables Git CRLF conversion before checkout so `gradlew` and `scripts/*.sh` keep their LF endings.
-Both cache `~/.konan` under a key derived from `gradle/libs.versions.toml`, and both reuse
-`scripts/run-gradle-with-retry.sh` for the transient `HTTP 429` case.
+PATH); macOS uses `scripts/install-android-sdk.sh` for the same packages. The Linux ARM runner has
+no Android SDK by default, so it runs `android-actions/setup-android` before that script. The
+Windows checkout disables Git CRLF conversion before checkout so `gradlew` and `scripts/*.sh` keep
+their LF endings. All entries cache `~/.konan` under a key derived from the runner OS, architecture
+and `gradle/libs.versions.toml`, and all reuse `scripts/run-gradle-with-retry.sh` for the transient
+`HTTP 429` case.
 
 The job summary is written by `scripts/summarize-native-test-results.sh`. The matrix declares the
 modules that must produce results; the workflow fails when any of those directories is missing, and
