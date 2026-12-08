@@ -4,6 +4,13 @@ Prepared on 2026-11-12 for branch `update`, after commit `8bd281c`.
 
 The existing instrumentation workflow remains unchanged. `android-tablet.yml` adds a separate API 29 emulator job with a 1600x2560 pixel window at 240 dpi in portrait orientation. It uses a real resized emulator display, not only the virtual required-size fixture in the adaptive layout tests.
 
+The job requests the `pixel_2` hardware profile before applying the window override. Without a
+profile the runner creates a 320x640 pixel AVD, where the 1600x2560 override cannot take effect,
+so the suite ran in a compact phone window instead of the intended tablet window and month-title
+assertions failed below the fold. The job writes the applied `wm size` and `wm density` values to
+the step summary and fails before running tests when either override is missing, so the suites
+cannot silently run in the wrong window again.
+
 The workflow records the exact checked-out commit, builds the sample and both instrumentation APKs, runs all JVM tests plus core/sample lint, and invokes the existing `run-connected-tests.sh` without filtering or skipping tests. Both core and sample connected suites run. Reports and diagnostics are uploaded even after failure when available. A failed build or test remains a failed job.
 
 This is additional verification infrastructure, not a successful test result. No run outcome, build success or passing count has been verified when preparing this patch. The Actions check-runs endpoint could not be retrieved in this session. Review the actual job logs and artifacts for the exact candidate revision before closing any finding.

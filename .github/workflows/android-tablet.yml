@@ -42,7 +42,7 @@ jobs:
       - name: Record exact verification revision
         run: |
           echo "Verified checkout: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Tablet configuration: API 29, 1600x2560 pixels, 240 dpi, portrait" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tablet configuration: API 29 pixel_2 AVD, 1600x2560 pixels, 240 dpi, portrait" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -72,6 +72,10 @@ jobs:
           api-level: 29
           target: google_apis
           arch: x86_64
+          # The AVD profile sets the largest display override the emulator accepts. The runner's
+          # default AVD has no profile (320x640 px), where the 1600x2560 override cannot be
+          # applied, so the suite silently runs in a compact phone window instead of a tablet.
+          profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
           script: |
@@ -82,6 +86,19 @@ jobs:
             mkdir -p .ci-diagnostics
             adb shell wm size > .ci-diagnostics/tablet-size.txt
             adb shell wm density > .ci-diagnostics/tablet-density.txt
+            {
+              echo "Applied display overrides:"
+              sed 's/^/- /' .ci-diagnostics/tablet-size.txt
+              sed 's/^/- /' .ci-diagnostics/tablet-density.txt
+            } >> "$GITHUB_STEP_SUMMARY"
+            if ! grep -q 'Override size: 1600x2560' .ci-diagnostics/tablet-size.txt; then
+              echo "::error::Tablet size override was not applied: $(tr -d '\r' < .ci-diagnostics/tablet-size.txt)"
+              exit 1
+            fi
+            if ! grep -q 'Override density: 240' .ci-diagnostics/tablet-density.txt; then
+              echo "::error::Tablet density override was not applied: $(tr -d '\r' < .ci-diagnostics/tablet-density.txt)"
+              exit 1
+            fi
             bash scripts/run-connected-tests.sh
 
       - name: Summarize available instrumented test reports

@@ -28,8 +28,16 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   `Documentation guards` validates the Gradle wrapper; added a pull-request template. The
   Dependabot Pages action bumps (`upload-pages-artifact` v5, `deploy-pages` v5) are applied in
   `docs.yml`.
-- **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow and
-  the Pages deployment. `actionlint 1.7.12`, the targeted tests and
+- **Tablet window fix.** `android-tablet.yml` now requests the `pixel_2` hardware profile and
+  fails before running tests unless the applied `wm size`/`wm density` report the documented
+  1600x2560 at 240 dpi. The runner creates its AVD without a profile (320x640 pixels), where that
+  override cannot take effect, so the suite ran in a much smaller window: the failing title nodes
+  sat at the 16 dp content edge (compact layout) and four tests asserted month titles below the
+  fold on `69c6b8f` and `84733fa4d`. The four tests fail locally at 320x640 pixels at 240 dpi and
+  pass in the verified window; local connected runs reported 25 library and 35 sample tests with
+  0 failures. The CI run for this change has not been observed yet.
+- **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow,
+  the Pages deployment and the tablet workflow change. `actionlint 1.7.12`, the targeted tests and
   `python3 scripts/check-docs.py` pass locally.
 
 ## Verification, demo and release tooling (`master`, 2026-12-07)
