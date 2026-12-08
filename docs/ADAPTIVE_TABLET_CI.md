@@ -10,9 +10,10 @@ so the suite ran in a compact phone window instead of the intended tablet window
 assertions failed below the fold. The job writes the applied `wm size` and `wm density` values to
 the step summary and fails before running tests when either override is missing, so the suites
 cannot silently run in the wrong window again. The action executes each line of `script:` as a
-separate shell command, so every line in the script must stay self-contained. The emulator gets
-4 GB of RAM: the `pixel_2` profile's 1536 MB was not enough for the resized surface during the
-full 60-test run, which failed with `OutOfMemoryError`.
+separate shell command, so every line in the script must stay self-contained. The API 29 image
+ships no `dalvik.vm.heapgrowthlimit`, so app processes fall back to ART's 16 MB default and the
+heatmap screen ran out of memory at the tablet size. The script raises the limit to 512m through
+`adb root` and fails before the tests when the property still reports the default.
 
 The workflow records the exact checked-out commit, builds the sample and both instrumentation APKs, runs all JVM tests plus core/sample lint, and invokes the existing `run-connected-tests.sh` without filtering or skipping tests. Both core and sample connected suites run. Reports and diagnostics are uploaded even after failure when available. A failed build or test remains a failed job.
 

@@ -43,9 +43,10 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   now consists of one-line commands, and the window checks and suites were replayed locally under
   the same line-by-line execution. The next run, on `37599d9`, applied the window (25 library and
   34 of 35 sample tests passed) but `CalendarSampleUiTest.heatmapsTabRendersIntegratedHeatmapViewAndDialog`
-  failed with `OutOfMemoryError`: the `pixel_2` profile gives the guest only 1536 MB, which is not
-  enough for the resized surface over the full 60-test run. The emulator now requests 4 GB. See
-  [ADAPTIVE_TABLET_CI.md](ADAPTIVE_TABLET_CI.md).
+  failed with `OutOfMemoryError`: the API 29 image defines no `dalvik.vm.heapgrowthlimit`, so the
+  app process fell back to ART's 16 MB default (`growth limit 16777216`) and the tablet-sized
+  heatmap screen exhausted it. The job now raises the limit to 512m before the tests and fails
+  when the property is still missing. See [ADAPTIVE_TABLET_CI.md](ADAPTIVE_TABLET_CI.md).
 - **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow and
   the Pages deployment. `actionlint 1.7.12`, the targeted tests and
   `python3 scripts/check-docs.py` pass locally.

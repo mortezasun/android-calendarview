@@ -132,8 +132,9 @@ preserves each exit status.
 1600×2560 at 240 dpi after building the sample, both instrumentation APKs, the JVM/host tests and
 lint. The job records the applied `wm size` and `wm density` values and fails before the tests
 when either override is missing, so it cannot silently run in the AVD's default phone window. The
-emulator is sized at 4 GB of RAM because the profile's 1536 MB was exhausted by the resized
-surface during the full 60-test run.
+script also raises `dalvik.vm.heapgrowthlimit` to 512m, because the API 29 image defines no value
+and app processes otherwise fall back to ART's 16 MB default, which the tablet-sized heatmap
+screen exhausts.
 
 `Android instrumentation` also has a separate `minSdk 27 library smoke` job that runs only
 `:library:connectedAndroidDeviceTest` on API 27, while the full core and sample suites stay on API

@@ -77,13 +77,12 @@ jobs:
           # 1600x2560 override cannot be applied, so the suite silently ran in a compact phone
           # window instead of a tablet window.
           profile: pixel_2
-          # The profile gives the guest 1536 MB. The resized 1600x2560 surface with the full
-          # 60-test run exhausted that and failed with OutOfMemoryError, so size the emulator for
-          # the window the job actually uses.
-          ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
           script: |
+            adb root
+            adb wait-for-device
+            adb shell setprop dalvik.vm.heapgrowthlimit 512m
             adb shell wm size 1600x2560
             adb shell wm density 240
             adb shell settings put system accelerometer_rotation 0
@@ -96,6 +95,10 @@ jobs:
             echo "Applied density: $(tr -d '\r' < .ci-diagnostics/tablet-density.txt | tr '\n' ' ')" >> "$GITHUB_STEP_SUMMARY"
             grep -q 'Override size: 1600x2560' .ci-diagnostics/tablet-size.txt || { echo "::error::Tablet size override was not applied: $(tr -d '\r' < .ci-diagnostics/tablet-size.txt | tr '\n' ' ')"; exit 1; }
             grep -q 'Override density: 240' .ci-diagnostics/tablet-density.txt || { echo "::error::Tablet density override was not applied: $(tr -d '\r' < .ci-diagnostics/tablet-density.txt | tr '\n' ' ')"; exit 1; }
+            # The API 29 image ships no dalvik.vm.heapgrowthlimit, so every app process falls back
+            # to ART's 16 MB default and the tablet-sized heatmap screen runs out of memory.
+            adb shell getprop dalvik.vm.heapgrowthlimit | grep -q '512m' || { echo "::error::App heap growth limit was not raised: $(adb shell getprop dalvik.vm.heapgrowthlimit | tr -d '\r')"; exit 1; }
+            echo "Applied heap growth limit: $(adb shell getprop dalvik.vm.heapgrowthlimit | tr -d '\r')" >> "$GITHUB_STEP_SUMMARY"
             bash scripts/run-connected-tests.sh
 
       - name: Summarize available instrumented test reports
