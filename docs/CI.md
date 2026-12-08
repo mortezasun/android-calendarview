@@ -134,7 +134,9 @@ lint. The job records the applied `wm size` and `wm density` values and fails be
 when either override is missing, so it cannot silently run in the AVD's default phone window. The
 script also raises `dalvik.vm.heapgrowthlimit` to 512m and restarts the framework, because the API
 29 image defines no value and ART builds app heaps in zygote at boot; without the restart app
-processes keep ART's 16 MB default, which the tablet-sized heatmap screen exhausts.
+processes keep ART's 16 MB default, which the tablet-sized heatmap screen exhausts. Its APK build
+raises the shared retry wrapper to four attempts with a 45 s delay, because repository
+rate-limiting stopped that build before any test on recent runs.
 
 `Android instrumentation` also has a separate `minSdk 27 library smoke` job that runs only
 `:library:connectedAndroidDeviceTest` on API 27, while the full core and sample suites stay on API

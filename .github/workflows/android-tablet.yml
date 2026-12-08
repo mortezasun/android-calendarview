@@ -60,6 +60,11 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;36.0.0"
 
       - name: Compile core and sample instrumentation APKs
+        # Repository rate-limiting stopped this build on 2 of 5 recent runs, so allow more retries
+        # than the shared default while the cold Gradle cache downloads dependencies.
+        env:
+          GRADLE_RETRY_ATTEMPTS: 4
+          GRADLE_RETRY_DELAY_SECONDS: 45
         run: bash scripts/run-gradle-with-retry.sh :library:assembleAndroidDeviceTest :calendarviewsample:assembleDebugAndroidTest --no-daemon --stacktrace --console=plain
 
       - name: Prepare and verify KVM access
