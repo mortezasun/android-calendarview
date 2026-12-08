@@ -12,10 +12,11 @@ against `compileSdk 37.1`. Distribution is via **JitPack** and GitHub Releases (
 publishing is not configured). Read
 [ADR 0006](docs/decisions/0006-kotlin-multiplatform-calendar-modules.md) for the API design and
 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for verified vs. open items. Hardware runtime
-verification remains open: Windows (`mingwX64`) and macOS (`macosArm64`) now have a nightly
-`Native runtime` workflow (`.github/workflows/native-runtime.yml`) that is not yet observed green
-in CI, iOS (`ios*`) and `linuxArm64` have no runtime job, and physical-device/TalkBack acceptance
-stays manual. Do not report any of them as done.
+verification remains partly open: Windows (`mingwX64`) is observed green in the nightly `Native
+runtime` workflow (`.github/workflows/native-runtime.yml`); macOS (`macosArm64`), iOS simulator
+(`iosSimulatorArm64`) and `linuxArm64` now have scheduled jobs in that workflow but have not been
+observed green yet, and physical-device/TalkBack acceptance stays manual. Do not report any of
+them as done.
 
 The engine must stay self-written pure Kotlin and usable without Compose, Android or other
 calendar engines; the separate Compose facade may reuse `:library`. Do not copy/port external
@@ -103,9 +104,9 @@ These commands pass on Linux with OpenJDK `17.0.21`, Android SDK Platform `37.1`
 
 ```bash
 bash ./gradlew :calendarviewsample:assembleDebug       # builds library + all calendar modules
-bash ./gradlew jvmTest                                 # 287 KMP JVM tests across all 7 modules
+bash ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
 bash ./gradlew testAndroidHostTest                     # 267 shared tests on the Android host (+10 in :kmp-sample)
-bash ./gradlew :calendarviewsample:testDebugUnitTest   # 68 sample unit tests
+bash ./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample unit tests
 bash ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner across all 7 modules
 bash ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm tests on Node.js
 bash ./gradlew wasmJsBrowserTest                       # 283 Wasm tests in headless Chrome across all 7 modules (+10 in :kmp-sample)
@@ -137,8 +138,9 @@ python3 scripts/check-docs.py                        # version, test-count, bran
 
 Single-module compile checks, for example `bash ./gradlew :library:compileAndroidMain`, are
 acceptable for smaller changes. Native runtime tests on iOS/macOS (`ios*`, `macosArm64`) and
-`linuxArm64` cannot run on an x86_64 Linux VM. `bash ./gradlew :calendar-chinese-native:mingwX64Test`
-runs only on a Windows host (16 tests) and is wired into the scheduled `Native runtime` workflow.
+`linuxArm64` cannot run on an x86_64 Linux VM; they run in the scheduled `Native runtime` matrix
+on macOS and `ubuntu-24.04-arm`. `bash ./gradlew :calendar-chinese-native:mingwX64Test` runs only
+on a Windows host (16 tests) and is wired into the same workflow.
 Report any command that could not be run and why.
 
 ### Build conventions

@@ -136,9 +136,9 @@ The library is deliberately small:
    ```bash
    ./gradlew :calendarviewsample:assembleDebug
    ```
-4. Run `./gradlew jvmTest` (287 KMP JVM tests), `./gradlew testAndroidHostTest` (267 tests on the
+4. Run `./gradlew jvmTest` (290 KMP JVM tests), `./gradlew testAndroidHostTest` (267 tests on the
    Android host runtime plus 10 in `:kmp-sample`),
-   `./gradlew :calendarviewsample:testDebugUnitTest` (68 sample tests),
+   `./gradlew :calendarviewsample:testDebugUnitTest` (69 sample tests),
    `./gradlew jsNodeTest jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest`
    (Kotlin/JS and Kotlin/Wasm suites in Node.js and headless Chrome), and
    `./gradlew :calendar-chinese-native:linuxX64Test` (16 Kotlin/Native tests). The Compose UI,

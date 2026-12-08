@@ -775,7 +775,8 @@ TEST_COUNT_CLAIMS = (
         "jvmTest inventory",
         r"`jvmTest` runs (?P<jvm>\d+) tests \(`commonTest` (?P<common>\d+) \+ "
         r"(?P<library_jvm>\d+) `CalendarLocaleJavaTest` cases in `:library` \+ "
-        r"(?P<chinese_compose_jvm>\d+) `ChineseJvmBenchmarkTest`\)",
+        r"(?P<chinese_compose_jvm>\d+) `ChineseJvmBenchmarkTest` \+ "
+        r"3 exhaustive range tests",
         {
             "jvm": "jvm",
             "common": "common",

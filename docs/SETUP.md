@@ -76,9 +76,9 @@ Building only the core library:
 ## Tests and lint
 
 ```bash
-./gradlew jvmTest                                 # 287 KMP JVM tests across all 7 modules
+./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
 ./gradlew testAndroidHostTest                     # 267 shared tests on the Android host (+10 in :kmp-sample)
-./gradlew :calendarviewsample:testDebugUnitTest   # 68 sample JVM tests
+./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample JVM tests
 ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner in Node & Chrome
 ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm engine tests on Node.js
 ./gradlew wasmJsBrowserTest                       # 283 Wasm tests in Chrome across all 7 modules (+10 in :kmp-sample)
@@ -98,13 +98,16 @@ python3 scripts/check-docs.py                     # version, test-count, branch-
 35, `calendar-hijri` 37, `calendar-solarHijri` 22, `calendar-solarHijri-native` 37,
 `calendar-chinese-native` 16, `calendar-chinese-compose` 21): selection engine and saved-state
 snapshots, month-cell building, heatmap data and style validation, the Hijri date-provider mapping,
-and engine month/week builders. `jvmTest` runs 287 tests (`commonTest` 283 + 3
-`CalendarLocaleJavaTest` cases in `:library` + 1 `ChineseJvmBenchmarkTest`).
+and engine month/week builders. `jvmTest` runs 290 tests (`commonTest` 283 + 3
+`CalendarLocaleJavaTest` cases in `:library` + 1 `ChineseJvmBenchmarkTest` + 3 exhaustive
+range tests in `:calendar-chinese-native`, `:calendar-solarHijri-native` and `:calendar-hijri`).
 `testAndroidHostTest` runs 267 tests across the six Android KMP modules (plus 10 in `:kmp-sample`).
 All seven modules execute their `commonTest` suites on `jsNodeTest`, `jsBrowserTest`, and
 `wasmJsBrowserTest` (283 each; `wasmJsBrowserTest` at the root adds 10 `:kmp-sample` tests);
 `:calendar-chinese-native` additionally runs 16 engine fixtures on `wasmJsNodeTest` and `linuxX64Test`.
-The sample keeps 68 JVM tests in `src/test`.
+The sample keeps 69 JVM tests in `src/test`, including one cross-engine epoch-day sweep. The
+JVM-only exhaustive sweeps walk each engine's full supported range and do not change the JS or
+Wasm counts.
 
 Dokka and performance checks are available without joining the normal test gate:
 
