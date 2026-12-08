@@ -41,7 +41,11 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   the first guard used a multi-line shell block, which the emulator action cannot run because it
   executes every `script:` line as its own `sh -c` command, so the suites never started. The guard
   now consists of one-line commands, and the window checks and suites were replayed locally under
-  the same line-by-line execution. See [ADAPTIVE_TABLET_CI.md](ADAPTIVE_TABLET_CI.md).
+  the same line-by-line execution. The next run, on `37599d9`, applied the window (25 library and
+  34 of 35 sample tests passed) but `CalendarSampleUiTest.heatmapsTabRendersIntegratedHeatmapViewAndDialog`
+  failed with `OutOfMemoryError`: the `pixel_2` profile gives the guest only 1536 MB, which is not
+  enough for the resized surface over the full 60-test run. The emulator now requests 4 GB. See
+  [ADAPTIVE_TABLET_CI.md](ADAPTIVE_TABLET_CI.md).
 - **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow and
   the Pages deployment. `actionlint 1.7.12`, the targeted tests and
   `python3 scripts/check-docs.py` pass locally.

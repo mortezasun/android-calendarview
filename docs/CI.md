@@ -131,7 +131,9 @@ preserves each exit status.
 `.github/workflows/android-tablet.yml` runs the same tests on an API 29 `pixel_2` AVD resized to
 1600×2560 at 240 dpi after building the sample, both instrumentation APKs, the JVM/host tests and
 lint. The job records the applied `wm size` and `wm density` values and fails before the tests
-when either override is missing, so it cannot silently run in the AVD's default phone window.
+when either override is missing, so it cannot silently run in the AVD's default phone window. The
+emulator is sized at 4 GB of RAM because the profile's 1536 MB was exhausted by the resized
+surface during the full 60-test run.
 
 `Android instrumentation` also has a separate `minSdk 27 library smoke` job that runs only
 `:library:connectedAndroidDeviceTest` on API 27, while the full core and sample suites stay on API
