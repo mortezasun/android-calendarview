@@ -72,9 +72,10 @@ jobs:
           api-level: 29
           target: google_apis
           arch: x86_64
-          # The AVD profile sets the largest display override the emulator accepts. The runner's
-          # default AVD has no profile (320x640 px), where the 1600x2560 override cannot be
-          # applied, so the suite silently runs in a compact phone window instead of a tablet.
+          # The AVD profile sets the physical display, which bounds the largest size override the
+          # emulator accepts. Without a profile the runner creates a 320x640 px AVD, where the
+          # 1600x2560 override cannot be applied, so the suite silently ran in a compact phone
+          # window instead of a tablet window.
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
@@ -86,19 +87,11 @@ jobs:
             mkdir -p .ci-diagnostics
             adb shell wm size > .ci-diagnostics/tablet-size.txt
             adb shell wm density > .ci-diagnostics/tablet-density.txt
-            {
-              echo "Applied display overrides:"
-              sed 's/^/- /' .ci-diagnostics/tablet-size.txt
-              sed 's/^/- /' .ci-diagnostics/tablet-density.txt
-            } >> "$GITHUB_STEP_SUMMARY"
-            if ! grep -q 'Override size: 1600x2560' .ci-diagnostics/tablet-size.txt; then
-              echo "::error::Tablet size override was not applied: $(tr -d '\r' < .ci-diagnostics/tablet-size.txt)"
-              exit 1
-            fi
-            if ! grep -q 'Override density: 240' .ci-diagnostics/tablet-density.txt; then
-              echo "::error::Tablet density override was not applied: $(tr -d '\r' < .ci-diagnostics/tablet-density.txt)"
-              exit 1
-            fi
+            # The action runs every line of this script on its own, so each check stays one line.
+            echo "Applied size: $(tr -d '\r' < .ci-diagnostics/tablet-size.txt | tr '\n' ' ')" >> "$GITHUB_STEP_SUMMARY"
+            echo "Applied density: $(tr -d '\r' < .ci-diagnostics/tablet-density.txt | tr '\n' ' ')" >> "$GITHUB_STEP_SUMMARY"
+            grep -q 'Override size: 1600x2560' .ci-diagnostics/tablet-size.txt || { echo "::error::Tablet size override was not applied: $(tr -d '\r' < .ci-diagnostics/tablet-size.txt | tr '\n' ' ')"; exit 1; }
+            grep -q 'Override density: 240' .ci-diagnostics/tablet-density.txt || { echo "::error::Tablet density override was not applied: $(tr -d '\r' < .ci-diagnostics/tablet-density.txt | tr '\n' ' ')"; exit 1; }
             bash scripts/run-connected-tests.sh
 
       - name: Summarize available instrumented test reports

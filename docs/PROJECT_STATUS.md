@@ -35,9 +35,15 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   sat at the 16 dp content edge (compact layout) and four tests asserted month titles below the
   fold on `69c6b8f` and `84733fa4d`. The four tests fail locally at 320x640 pixels at 240 dpi and
   pass in the verified window; local connected runs reported 25 library and 35 sample tests with
-  0 failures. The CI run for this change has not been observed yet.
-- **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow,
-  the Pages deployment and the tablet workflow change. `actionlint 1.7.12`, the targeted tests and
+  0 failures. The workflow's script is executed line by line, so each applied-window check is a
+  single self-contained command.
+- **Tablet run outcome.** `Android tablet verification` on `254570b` failed in the emulator step:
+  the first guard used a multi-line shell block, which the emulator action cannot run because it
+  executes every `script:` line as its own `sh -c` command, so the suites never started. The guard
+  now consists of one-line commands, and the window checks and suites were replayed locally under
+  the same line-by-line execution. See [ADAPTIVE_TABLET_CI.md](ADAPTIVE_TABLET_CI.md).
+- **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow and
+  the Pages deployment. `actionlint 1.7.12`, the targeted tests and
   `python3 scripts/check-docs.py` pass locally.
 
 ## Verification, demo and release tooling (`master`, 2026-12-07)

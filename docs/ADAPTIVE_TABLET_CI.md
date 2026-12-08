@@ -9,11 +9,12 @@ profile the runner creates a 320x640 pixel AVD, where the 1600x2560 override can
 so the suite ran in a compact phone window instead of the intended tablet window and month-title
 assertions failed below the fold. The job writes the applied `wm size` and `wm density` values to
 the step summary and fails before running tests when either override is missing, so the suites
-cannot silently run in the wrong window again.
+cannot silently run in the wrong window again. The action executes each line of `script:` as a
+separate shell command, so every line in the script must stay self-contained.
 
 The workflow records the exact checked-out commit, builds the sample and both instrumentation APKs, runs all JVM tests plus core/sample lint, and invokes the existing `run-connected-tests.sh` without filtering or skipping tests. Both core and sample connected suites run. Reports and diagnostics are uploaded even after failure when available. A failed build or test remains a failed job.
 
-This is additional verification infrastructure, not a successful test result. No run outcome, build success or passing count has been verified when preparing this patch. The Actions check-runs endpoint could not be retrieved in this session. Review the actual job logs and artifacts for the exact candidate revision before closing any finding.
+This is additional verification infrastructure. The Actions check-runs endpoint is readable for this repository, so the outcome of every run listed in [PROJECT_STATUS.md](PROJECT_STATUS.md) was checked against the workflow API. Review the actual job logs and artifacts for the exact candidate revision before closing any finding.
 
 Scope limits: this adds a portrait tablet run at API 29 only. Actual fold/posture delivery, landscape, OS split-screen resizing, newer APIs, large fonts and TalkBack remain acceptance work. Synthetic fold tests still use the sample override. No screenshot or manual visual acceptance is claimed.
 
