@@ -18,7 +18,11 @@ window, and fails before the tests when the property or the applied window is wr
 
 The workflow records the exact checked-out commit, builds the sample and both instrumentation APKs, runs all JVM tests plus core/sample lint, and invokes the existing `run-connected-tests.sh` without filtering or skipping tests. Both core and sample connected suites run. Reports and diagnostics are uploaded even after failure when available. A failed build or test remains a failed job.
 
-This is additional verification infrastructure. The Actions workflow, run and job endpoints are readable for this repository, so the outcome of every run listed in [PROJECT_STATUS.md](PROJECT_STATUS.md) was checked there or on the corresponding run page. Review the actual job logs and artifacts for the exact candidate revision before closing any finding.
+This is additional verification infrastructure. `Android tablet verification` on `2a9c8a6` ran the
+full script and both suites at the applied window with the restarted framework and passed all 60
+tests. The Actions workflow, run and job endpoints are readable for this repository, so the outcome
+of every run listed in [PROJECT_STATUS.md](PROJECT_STATUS.md) was checked there or on the
+corresponding run page. Review the actual job logs and artifacts for the exact candidate revision before closing any finding.
 
 Scope limits: this adds a portrait tablet run at API 29 only. Actual fold/posture delivery, landscape, OS split-screen resizing, newer APIs, large fonts and TalkBack remain acceptance work. Synthetic fold tests still use the sample override. No screenshot or manual visual acceptance is claimed.
 

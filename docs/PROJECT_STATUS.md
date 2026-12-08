@@ -50,9 +50,11 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   before the tests when the property or the window is wrong. The intermediate run on `c20e227`
   stopped in the APK build on repository rate-limiting before any test ran. The run on `f806b18`
   passed with 60 tests (25 library, 35 sample) and 0 failures, but that pass still used the 16 MB
-  limit, so the heap change is verified locally against the app's GC targets and needs a fresh
-  run. The APK build now retries repository rate-limiting up to four times with a 45 s delay,
-  because that build stopped before any test on two recent runs. See
+  limit; the heap change was verified locally, where the app's GC targets grow to 27 MB instead of
+  clamping at 16 MB. The APK build now retries repository rate-limiting up to four times with a
+  45 s delay, because that build stopped before any test on two recent runs. `Android tablet
+  verification` on `2a9c8a6` passed with 60 tests (25 library, 35 sample) and 0 failures while
+  restarting the framework with the 512m limit. See
   [ADAPTIVE_TABLET_CI.md](ADAPTIVE_TABLET_CI.md).
 - **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow and
   the Pages deployment. `actionlint 1.7.12`, the targeted tests and
