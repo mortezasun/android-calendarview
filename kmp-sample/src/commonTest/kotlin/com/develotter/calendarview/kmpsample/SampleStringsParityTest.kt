@@ -1,5 +1,6 @@
 package com.develotter.calendarview.kmpsample
 
+import com.develotter.calendarview.enums.TypeSelectDay
 import com.develotter.calendarview.locale.CalendarLocale
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,12 +21,61 @@ class SampleStringsParityTest {
         put("jumpToMonth", SampleStrings.jumpToMonth(language))
         put("previousYear", SampleStrings.previousYear(language))
         put("nextYear", SampleStrings.nextYear(language))
+        put("previousMonth", SampleStrings.previousMonth(language))
+        put("nextMonth", SampleStrings.nextMonth(language))
         put("heatmapLevel", SampleStrings.heatmapLevel(language, 2))
-        put("settingsTitle", SampleStrings.settingsTitle(language))
+        put("todayAcrossCalendars", SampleStrings.todayAcrossCalendars(language))
+        put("exploreLibrary", SampleStrings.exploreLibrary(language))
+        put("exploreLibraryBody", SampleStrings.exploreLibraryBody(language))
+        put("calendarLabel", SampleStrings.calendarLabel(language))
+        put("primaryCalendar", SampleStrings.primaryCalendar(language))
+        put("secondaryCalendar", SampleStrings.secondaryCalendar(language))
+        put("none", SampleStrings.none(language))
+        put("view", SampleStrings.view(language))
+        put("firstDay", SampleStrings.firstDay(language))
+        put("firstDayHint", SampleStrings.firstDayHint(language))
+        put("hijriDayOffset", SampleStrings.hijriDayOffset(language))
+        put("chineseScript", SampleStrings.chineseScript(language))
+        put("showLeapMonth", SampleStrings.showLeapMonth(language))
+        put("selectedDate", SampleStrings.selectedDate(language))
+        put("outOfRange", SampleStrings.outOfRange(language))
+        put("layout", SampleStrings.layout(language))
+        put("selection", SampleStrings.selection(language))
+        put("rtl", SampleStrings.rtl(language))
+        put("markers", SampleStrings.markers(language))
+        put("customStyle", SampleStrings.customStyle(language))
+        put("restrictDates", SampleStrings.restrictDates(language))
+        put("previewDialog", SampleStrings.previewDialog(language))
+        put("calendarPreview", SampleStrings.calendarPreview(language))
+        put("dataset", SampleStrings.dataset(language))
+        put("orientation", SampleStrings.orientation(language))
+        put("palette", SampleStrings.palette(language))
+        put("cells", SampleStrings.cells(language))
+        put("selectCellHint", SampleStrings.selectCellHint(language))
+        put("reminder", SampleStrings.reminder(language))
+        put("activity", SampleStrings.activityDetails("X", 25, language))
+        put("unsupportedMonth", SampleStrings.unsupportedMonth("X", language))
+        put("weekOutOfRange", SampleStrings.weekOutOfRange("X", language))
+        put("monthOutOfRange", SampleStrings.monthOutOfRange("X", language))
+        put("yearOutOfRange", SampleStrings.yearOutOfRange("X", language))
         put("languageLabel", SampleStrings.languageLabel(language))
         put("themeLabel", SampleStrings.themeLabel(language))
         put("paletteLabel", SampleStrings.paletteLabel(language))
         DemoPage.entries.forEach { put("page.${it.name}", SampleStrings.pageTitle(it, language)) }
+        DemoCalendar.entries.forEach { put("calendar.${it.name}", SampleStrings.calendarName(it, language)) }
+        DemoCalendarView.entries.forEach { put("viewMode.${it.name}", SampleStrings.calendarViewName(it, language)) }
+        DemoChineseScript.entries.forEach { put("script.${it.name}", SampleStrings.chineseScriptName(it, language)) }
+        DemoFirstDayOfWeek.entries.forEach { put("firstDay.${it.name}", SampleStrings.firstDayName(it, language)) }
+        DemoMonthLayout.entries.forEach { put("monthLayout.${it.name}", SampleStrings.monthLayoutName(it, language)) }
+        TypeSelectDay.entries.forEach {
+            put("selectionMode.${it.name}", SampleStrings.selectionModeName(it, language))
+        }
+        DemoHeatmapOrientation.entries.forEach {
+            put("heatmapOrientation.${it.name}", SampleStrings.heatmapOrientationName(it, language))
+        }
+        DemoHeatmapCells.entries.forEach {
+            put("heatmapCells.${it.name}", SampleStrings.heatmapCellName(it, language))
+        }
         AppThemeMode.entries.forEach { put("mode.${it.name}", SampleStrings.themeModeName(it, language)) }
         AppThemePalette.entries.forEach { put("palette.${it.name}", SampleStrings.paletteName(it, language)) }
         sampleLanguages.forEach {

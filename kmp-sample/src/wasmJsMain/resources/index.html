@@ -2,8 +2,31 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>CalendarView KMP Sample</title>
-    <script type="application/javascript" src="kmp-sample.js"></script>
+    <style>
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            overflow: hidden;
+            background-color: #fffbfe;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: #1c1b1f;
+            }
+        }
+    </style>
 </head>
-<body></body>
+<body>
+<script type="application/javascript" src="kmp-sample.js"></script>
+</body>
 </html>

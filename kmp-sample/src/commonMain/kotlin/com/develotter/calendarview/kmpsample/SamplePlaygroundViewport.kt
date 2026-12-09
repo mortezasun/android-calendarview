@@ -96,6 +96,21 @@ internal fun SamplePlaygroundViewport(
         }
     }
 
+    val monthContent: @Composable (Int) -> Unit = { index ->
+        SamplePlaygroundMonth(
+            calendar = options.calendar,
+            monthAnchor = monthAnchors[index],
+            todayEpochDay = todayEpochDay,
+            selection = selection,
+            onDayTap = onDayTap,
+            showMarkers = options.showMarkers,
+            hijriProvider = hijriProvider,
+            chineseStyle = chineseStyle,
+            locale = options.locale,
+            firstDayOfWeek = options.firstDayOfWeek,
+        )
+    }
+
     CompositionLocalProvider(LocalCalendarStyle provides calendarStyle) {
         when (options.layout) {
             DemoMonthLayout.Single -> SampleSingleMonth(
@@ -119,20 +134,8 @@ internal fun SamplePlaygroundViewport(
                 state = rememberLazyListState(initialFirstVisibleItemIndex = SampleMonthCenter),
                 horizontalMonthWidth = 320.dp,
                 monthKey = { index -> monthAnchors[index] ?: "unsupported-$index" },
-            ) { index ->
-                SamplePlaygroundMonth(
-                    calendar = options.calendar,
-                    monthAnchor = monthAnchors[index],
-                    todayEpochDay = todayEpochDay,
-                    selection = selection,
-                    onDayTap = onDayTap,
-                    showMarkers = options.showMarkers,
-                    hijriProvider = hijriProvider,
-                    chineseStyle = chineseStyle,
-                    locale = options.locale,
-                    firstDayOfWeek = options.firstDayOfWeek,
-                )
-            }
+                monthContent = monthContent,
+            )
 
             DemoMonthLayout.HorizontalPager, DemoMonthLayout.VerticalPager -> CalendarMonthPager(
                 monthCount = SampleMonthWindow,
@@ -147,20 +150,8 @@ internal fun SamplePlaygroundViewport(
                     pageCount = { SampleMonthWindow },
                 ),
                 monthKey = { index -> monthAnchors[index] ?: "unsupported-$index" },
-            ) { index ->
-                SamplePlaygroundMonth(
-                    calendar = options.calendar,
-                    monthAnchor = monthAnchors[index],
-                    todayEpochDay = todayEpochDay,
-                    selection = selection,
-                    onDayTap = onDayTap,
-                    showMarkers = options.showMarkers,
-                    hijriProvider = hijriProvider,
-                    chineseStyle = chineseStyle,
-                    locale = options.locale,
-                    firstDayOfWeek = options.firstDayOfWeek,
-                )
-            }
+                monthContent = monthContent,
+            )
 
             DemoMonthLayout.AdaptiveColumns -> CalendarMonthColumns(
                 monthCount = SampleMonthWindow,
@@ -168,20 +159,8 @@ internal fun SamplePlaygroundViewport(
                 minMonthWidth = 320.dp,
                 state = rememberLazyGridState(initialFirstVisibleItemIndex = SampleMonthCenter),
                 monthKey = { index -> monthAnchors[index] ?: "unsupported-$index" },
-            ) { index ->
-                SamplePlaygroundMonth(
-                    calendar = options.calendar,
-                    monthAnchor = monthAnchors[index],
-                    todayEpochDay = todayEpochDay,
-                    selection = selection,
-                    onDayTap = onDayTap,
-                    showMarkers = options.showMarkers,
-                    hijriProvider = hijriProvider,
-                    chineseStyle = chineseStyle,
-                    locale = options.locale,
-                    firstDayOfWeek = options.firstDayOfWeek,
-                )
-            }
+                monthContent = monthContent,
+            )
         }
     }
 }
@@ -207,6 +186,7 @@ private fun SampleSingleMonth(
             override fun goToToday() { monthOffset.intValue = 0 }
         }
     }
+    val language = options.locale ?: CalendarLocale.English
     val title = sampleMonthTitle(
         calendar = options.calendar,
         anchorEpochDay = monthAnchor ?: todayEpochDay,
@@ -215,7 +195,10 @@ private fun SampleSingleMonth(
         hijriDateProvider = hijriProvider,
         chineseStyle = chineseStyle,
         locale = options.locale,
-    ) ?: "Unsupported month"
+    ) ?: SampleStrings.unsupportedMonth(
+        SampleStrings.calendarName(options.calendar, language),
+        language,
+    )
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -224,8 +207,8 @@ private fun SampleSingleMonth(
         CalendarMonthHeader(
             title = title,
             state = navigation,
-            previousMonthContentDescription = "Previous month",
-            nextMonthContentDescription = "Next month",
+            previousMonthContentDescription = SampleStrings.previousMonth(language),
+            nextMonthContentDescription = SampleStrings.nextMonth(language),
         )
         Column(
             modifier = Modifier
@@ -250,6 +233,7 @@ private fun SampleSingleMonth(
                 locale = options.locale,
                 firstDayOfWeek = options.firstDayOfWeek,
                 keyboardNavigation = true,
+                showHeader = false,
                 onMonthStep = { step -> monthOffset.intValue += step },
             )
         }
@@ -273,10 +257,17 @@ private fun SamplePlaygroundMonth(
     locale: CalendarLocale? = null,
     firstDayOfWeek: Int? = null,
     keyboardNavigation: Boolean = false,
+    showHeader: Boolean = true,
     onMonthStep: ((Int) -> Unit)? = null,
 ) {
+    val language = locale ?: CalendarLocale.English
     if (monthAnchor == null) {
-        Text("Month outside the supported range of ${calendar.label}.")
+        Text(
+            SampleStrings.monthOutOfRange(
+                SampleStrings.calendarName(calendar, language),
+                language,
+            ),
+        )
         return
     }
     val markers = remember(calendar, monthAnchor, showMarkers, todayEpochDay) {
@@ -294,7 +285,9 @@ private fun SamplePlaygroundMonth(
                 ).days
                     .filter { day -> day.epochDay % 5L == 0L }
                     .associate { day ->
-                        day.epochDay to listOf(CalendarDayMarker(SampleMarkerColor, "Reminder"))
+                        day.epochDay to listOf(
+                            CalendarDayMarker(SampleMarkerColor, SampleStrings.reminder(language)),
+                        )
                     }
             }.getOrDefault(emptyMap())
         }
@@ -312,6 +305,7 @@ private fun SamplePlaygroundMonth(
                     markers = markers,
                     locale = locale,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             } else {
@@ -324,6 +318,7 @@ private fun SamplePlaygroundMonth(
                     markers = markers,
                     locale = locale,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             }
@@ -341,6 +336,7 @@ private fun SamplePlaygroundMonth(
                     dateProvider = hijriProvider,
                     locale = locale,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             } else {
@@ -354,6 +350,7 @@ private fun SamplePlaygroundMonth(
                     dateProvider = hijriProvider,
                     locale = locale,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             }
@@ -370,6 +367,7 @@ private fun SamplePlaygroundMonth(
                     markers = markers,
                     locale = locale,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             } else {
@@ -382,6 +380,7 @@ private fun SamplePlaygroundMonth(
                     markers = markers,
                     locale = locale,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             }
@@ -398,6 +397,7 @@ private fun SamplePlaygroundMonth(
                     markers = markers,
                     locale = locale,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             } else {
@@ -410,6 +410,7 @@ private fun SamplePlaygroundMonth(
                     markers = markers,
                     locale = locale,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             }
@@ -426,6 +427,7 @@ private fun SamplePlaygroundMonth(
                     todayEpochDay = todayEpochDay,
                     markers = markers,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             } else {
@@ -438,6 +440,7 @@ private fun SamplePlaygroundMonth(
                     todayEpochDay = todayEpochDay,
                     markers = markers,
                     keyboardNavigation = keyboardNavigation,
+                    showHeader = showHeader,
                     onMonthStep = onMonthStep,
                 )
             }

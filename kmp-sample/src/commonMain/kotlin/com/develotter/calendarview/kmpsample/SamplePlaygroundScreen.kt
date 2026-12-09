@@ -2,11 +2,16 @@ package com.develotter.calendarview.kmpsample
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +57,7 @@ internal fun SamplePlaygroundScreen(
     renderDialogMonth: @Composable (DemoCalendar) -> Unit,
     rangePolicyAccepts: (Long) -> Boolean,
 ) {
+    val language = locale ?: CalendarLocale.English
     var calendarName by rememberSaveable { mutableStateOf(DemoCalendar.Gregorian.name) }
     var layoutName by rememberSaveable { mutableStateOf(DemoMonthLayout.Single.name) }
     var modeName by rememberSaveable { mutableStateOf(TypeSelectDay.Range.name) }
@@ -76,61 +82,120 @@ internal fun SamplePlaygroundScreen(
     val selection = key(options.selectionMode, limitRange) {
         rememberCalendarSelectionState(mode = options.selectionMode)
     }
+    val onDayClick: (Long) -> Unit = { day ->
+        if (!limitRange || rangePolicyAccepts(day)) {
+            selection.onDayClick(day)
+        }
+    }
+
+    val controls: @Composable () -> Unit = {
+        DemoChoices(
+            title = SampleStrings.calendarLabel(language),
+            items = DemoCalendar.entries,
+            selected = options.calendar,
+            label = { SampleStrings.calendarName(it, language) },
+        ) {
+            calendarName = it.name
+        }
+        DemoChoices(
+            title = SampleStrings.layout(language),
+            items = DemoMonthLayout.entries,
+            selected = options.layout,
+            label = { SampleStrings.monthLayoutName(it, language) },
+        ) {
+            layoutName = it.name
+        }
+        DemoChoices(
+            title = SampleStrings.selection(language),
+            items = TypeSelectDay.entries,
+            selected = options.selectionMode,
+            label = { SampleStrings.selectionModeName(it, language) },
+        ) {
+            modeName = it.name
+        }
+        DemoChoices(
+            title = SampleStrings.firstDay(language),
+            items = DemoFirstDayOfWeek.entries,
+            selected = firstDay,
+            label = { SampleStrings.firstDayName(it, language) },
+        ) {
+            firstDayName = it.name
+        }
+        Text(
+            text = sampleWeekdayOrderPreview(firstDay.iso, locale)
+                ?: SampleStrings.firstDayHint(language),
+            style = MaterialTheme.typography.bodySmall,
+        )
+
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(rtl, { rtl = !rtl }, { Text(SampleStrings.rtl(language)) })
+            FilterChip(markers, { markers = !markers }, { Text(SampleStrings.markers(language)) })
+            FilterChip(
+                customStyle,
+                { customStyle = !customStyle },
+                { Text(SampleStrings.customStyle(language)) },
+            )
+            FilterChip(
+                limitRange,
+                { limitRange = !limitRange },
+                { Text(SampleStrings.restrictDates(language)) },
+            )
+            OutlinedButton(onClick = { showDialog = true }) {
+                Text(SampleStrings.previewDialog(language))
+            }
+        }
+    }
+
+    val preview: @Composable () -> Unit = {
+        renderViewport(
+            options,
+            onDayClick,
+            { day -> day in selection.selection },
+        )
+    }
 
     CompositionLocalProvider(
         LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
     ) {
-        Column(
-            modifier = modifier.fillMaxSize().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text("Playground", style = MaterialTheme.typography.headlineSmall)
-            DemoChoices("Calendar", DemoCalendar.entries, options.calendar, { it.label }) {
-                calendarName = it.name
-            }
-            DemoChoices("Layout", DemoMonthLayout.entries, options.layout, { it.name }) {
-                layoutName = it.name
-            }
-            DemoChoices("Selection", TypeSelectDay.entries, options.selectionMode, { it.name }) {
-                modeName = it.name
-            }
-            DemoChoices("First day", DemoFirstDayOfWeek.entries, firstDay, { it.label }) {
-                firstDayName = it.name
-            }
-            Text(
-                text = sampleWeekdayOrderPreview(firstDay.iso)
-                    ?: "Each calendar uses its own default first day",
-                style = MaterialTheme.typography.bodySmall,
-            )
-
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(rtl, { rtl = !rtl }, { Text("RTL") })
-                FilterChip(markers, { markers = !markers }, { Text("Markers") })
-                FilterChip(customStyle, { customStyle = !customStyle }, { Text("Custom style") })
-                FilterChip(limitRange, { limitRange = !limitRange }, { Text("Restrict dates") })
-                OutlinedButton(onClick = { showDialog = true }) { Text("Preview dialog") }
-            }
-
-            Box(Modifier.weight(1f)) {
-                renderViewport(
-                    options,
-                    { day ->
-                        if (!limitRange || rangePolicyAccepts(day)) {
-                            selection.onDayClick(day)
-                        }
-                    },
-                    { day -> day in selection.selection },
-                )
+        BoxWithConstraints(modifier.fillMaxSize()) {
+            // A phone-width or short window scrolls the whole page and gives the preview 520 dp;
+            // a wide, tall window keeps the split view with the preview on the remaining height.
+            val scrollPage = maxWidth < 840.dp || maxHeight < 720.dp
+            if (scrollPage) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    controls()
+                    Box(Modifier.fillMaxWidth().height(520.dp)) {
+                        preview()
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    controls()
+                    Box(Modifier.weight(1f)) {
+                        preview()
+                    }
+                }
             }
         }
         if (showDialog) {
             CompositionLocalProvider(LocalPlaygroundFirstDayOfWeek provides firstDay.iso) {
                 AlertDialog(
                     onDismissRequest = { showDialog = false },
-                    title = { Text("Calendar preview") },
+                    title = { Text(SampleStrings.calendarPreview(language)) },
                     text = { renderDialogMonth(options.calendar) },
                     confirmButton = {
-                        TextButton(onClick = { showDialog = false }) { Text("Close") }
+                        TextButton(onClick = { showDialog = false }) {
+                            Text(SampleStrings.close(language))
+                        }
                     },
                 )
             }

@@ -36,6 +36,7 @@ internal fun SampleHeatmap(
 ) {
     val hijriProvider = remember { OffsetHijriDateProvider(0) }
     val chineseStyle = ChineseTextStyle.English
+    val language = options.locale ?: CalendarLocale.English
     val year = remember(options.calendar, todayEpochDay) {
         sampleYear(options.calendar, todayEpochDay, hijriProvider)
     }
@@ -53,15 +54,17 @@ internal fun SampleHeatmap(
         }.getOrDefault(emptyList())
     }
     if (months.isEmpty()) {
-        androidx.compose.material3.Text(
-            "The heatmap year is outside the supported range of ${options.calendar.label}.",
+        Text(
+            SampleStrings.yearOutOfRange(
+                SampleStrings.calendarName(options.calendar, language),
+                language,
+            ),
         )
         return
     }
 
     val baseColor = MaterialTheme.colorScheme.surfaceVariant
     val accent = options.palette.accentColor()
-    val language = options.locale ?: CalendarLocale.English
     // One stepped scale drives both the cells and the legend below them.
     val buckets = remember { HeatmapBuckets(listOf(0.25f, 0.5f, 0.75f)) }
     val orientation = when (options.orientation) {
@@ -89,7 +92,13 @@ internal fun SampleHeatmap(
         CalendarYearHeatmap(
             months = months,
             onDayClick = { day ->
-                onDetails("${day.label} · ${(day.intensity * 100f).roundToInt()}% activity")
+                onDetails(
+                    SampleStrings.activityDetails(
+                        label = day.label,
+                        percent = (day.intensity * 100f).roundToInt(),
+                        language = language,
+                    ),
+                )
             },
             modifier = Modifier.fillMaxWidth(),
             orientation = orientation,
@@ -105,10 +114,4 @@ internal fun SampleHeatmap(
             contentDescription = { level -> SampleStrings.heatmapLevel(language, level + 1) },
         )
     }
-}
-
-private fun DemoHeatmapPalette.accentColor(): Color = when (this) {
-    DemoHeatmapPalette.Green -> Color(0xFF2E7D32)
-    DemoHeatmapPalette.Blue -> Color(0xFF1F6FEB)
-    DemoHeatmapPalette.Amber -> Color(0xFFB26A00)
 }

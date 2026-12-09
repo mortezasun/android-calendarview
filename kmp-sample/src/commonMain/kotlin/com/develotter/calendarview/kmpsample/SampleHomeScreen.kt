@@ -1,5 +1,6 @@
 package com.develotter.calendarview.kmpsample
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,32 +8,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.develotter.calendarview.locale.CalendarLocale
 
-internal enum class DemoCalendar(val label: String) {
-    Gregorian("Gregorian"),
-    Hijri("Hijri"),
-    SolarHijri("Solar Hijri"),
-    SolarHijriNative("Solar Hijri Native"),
-    Chinese("Chinese"),
-}
+internal enum class DemoCalendar { Gregorian, Hijri, SolarHijri, SolarHijriNative, Chinese }
 
-internal enum class DemoPage(val label: String) {
-    Home("Home"),
-    Calendars("Calendars"),
-    Playground("Playground"),
-    Heatmaps("Heatmaps"),
-    Settings("Settings"),
-}
+internal enum class DemoPage { Home, Calendars, Playground, Heatmaps, Settings }
 
 @Composable
 internal fun SampleHomeScreen(
     todayLabels: Map<DemoCalendar, String>,
+    language: CalendarLocale,
     onOpenCalendar: (DemoCalendar) -> Unit,
     onNavigate: (DemoPage) -> Unit,
     modifier: Modifier = Modifier,
@@ -44,29 +37,45 @@ internal fun SampleHomeScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("CalendarView", style = MaterialTheme.typography.headlineMedium)
-        Text("Today across all calendars", style = MaterialTheme.typography.titleLarge)
+        Text(SampleStrings.appTitle(language), style = MaterialTheme.typography.headlineMedium)
+        Text(SampleStrings.todayAcrossCalendars(language), style = MaterialTheme.typography.titleLarge)
 
         DemoCalendar.entries.forEach { calendar ->
-            val date = todayLabels[calendar]
-            OutlinedButton(
-                onClick = { onOpenCalendar(calendar) },
-                modifier = Modifier.fillMaxWidth(),
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button) { onOpenCalendar(calendar) },
             ) {
-                Text(if (date == null) calendar.label else "${calendar.label} — $date")
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = SampleStrings.calendarName(calendar, language),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = todayLabels.getValue(calendar),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
+        ElevatedCard(Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Explore the library", style = MaterialTheme.typography.titleMedium)
-                Text("Compare calendar systems, try date selection and explore activity heatmaps.")
+                Text(
+                    text = SampleStrings.exploreLibrary(language),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(SampleStrings.exploreLibraryBody(language))
                 DemoPage.entries.filterNot { it == DemoPage.Home }.forEach { page ->
-                    OutlinedButton(onClick = { onNavigate(page) }) {
-                        Text(page.label)
+                    FilledTonalButton(onClick = { onNavigate(page) }) {
+                        Text(SampleStrings.pageTitle(page, language))
                     }
                 }
             }

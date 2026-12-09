@@ -1,6 +1,7 @@
 package com.develotter.calendarview.kmpsample
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -43,6 +44,7 @@ internal fun SampleCalendarsScreen(
     modifier: Modifier = Modifier,
     renderCalendar: @Composable (CalendarExplorerOptions, (Long) -> Unit) -> Unit,
 ) {
+    val language = locale ?: CalendarLocale.English
     var secondaryName by rememberSaveable { mutableStateOf<String?>(null) }
     var viewName by rememberSaveable { mutableStateOf(DemoCalendarView.Month.name) }
     var firstDayName by rememberSaveable { mutableStateOf(DemoFirstDayOfWeek.CalendarDefault.name) }
@@ -69,45 +71,70 @@ internal fun SampleCalendarsScreen(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Calendars", style = MaterialTheme.typography.headlineSmall)
-        DemoChoices("Primary calendar", DemoCalendar.entries, calendar, { it.label }, onCalendarChange)
         DemoChoices(
-            title = "Secondary calendar",
+            title = SampleStrings.primaryCalendar(language),
+            items = DemoCalendar.entries,
+            selected = calendar,
+            label = { SampleStrings.calendarName(it, language) },
+            onSelect = onCalendarChange,
+        )
+        DemoChoices(
+            title = SampleStrings.secondaryCalendar(language),
             items = listOf(null) + DemoCalendar.entries.filterNot { it == calendar },
             selected = secondary,
-            label = { it?.label ?: "None" },
+            label = { it?.let { selected -> SampleStrings.calendarName(selected, language) } ?: SampleStrings.none(language) },
             onSelect = { secondaryName = it?.name },
         )
-        DemoChoices("View", DemoCalendarView.entries, options.view, { it.name }) { viewName = it.name }
-        DemoChoices("First day", DemoFirstDayOfWeek.entries, firstDay, { it.label }) {
+        DemoChoices(
+            title = SampleStrings.view(language),
+            items = DemoCalendarView.entries,
+            selected = options.view,
+            label = { SampleStrings.calendarViewName(it, language) },
+        ) { viewName = it.name }
+        DemoChoices(
+            title = SampleStrings.firstDay(language),
+            items = DemoFirstDayOfWeek.entries,
+            selected = firstDay,
+            label = { SampleStrings.firstDayName(it, language) },
+        ) {
             firstDayName = it.name
         }
         Text(
-            text = sampleWeekdayOrderPreview(firstDay.iso)
-                ?: "Each calendar uses its own default first day",
+            text = sampleWeekdayOrderPreview(firstDay.iso, locale)
+                ?: SampleStrings.firstDayHint(language),
             style = MaterialTheme.typography.bodySmall,
         )
 
         if (calendar == DemoCalendar.Hijri) {
-            DemoChoices("Hijri day offset", listOf(-1, 0, 1), hijriOffset, Int::toString) {
+            DemoChoices(
+                title = SampleStrings.hijriDayOffset(language),
+                items = listOf(-1, 0, 1),
+                selected = hijriOffset,
+                label = Int::toString,
+            ) {
                 hijriOffset = it
             }
         }
         if (calendar == DemoCalendar.Chinese) {
-            DemoChoices("Chinese script", DemoChineseScript.entries, options.chineseScript, { it.name }) {
+            DemoChoices(
+                title = SampleStrings.chineseScript(language),
+                items = DemoChineseScript.entries,
+                selected = options.chineseScript,
+                label = { SampleStrings.chineseScriptName(it, language) },
+            ) {
                 scriptName = it.name
             }
             OutlinedButton(onClick = { leapMonthRequest++ }) {
-                Text("Show leap month 2 of 2023")
+                Text(SampleStrings.showLeapMonth(language))
             }
         }
 
         selectedDay?.let { day ->
-            Text("Selected date", style = MaterialTheme.typography.titleSmall)
+            Text(SampleStrings.selectedDate(language), style = MaterialTheme.typography.titleSmall)
             dateDetails(day).forEach { Text(it) }
         }
 
-        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+        Box(Modifier.weight(1f)) {
             renderCalendar(options) { selectedDay = it }
         }
     }

@@ -1,20 +1,23 @@
 package com.develotter.calendarview.kmpsample
 
 import androidx.compose.runtime.compositionLocalOf
+import com.develotter.calendarview.calendars.gregorian.GregorianYearMonth
+import com.develotter.calendarview.calendars.gregorian.compose.gregorianMonthData
+import com.develotter.calendarview.locale.CalendarLocale
 
 /**
  * First-day-of-week choice of the Playground. [iso] uses ISO-8601 numbering (1 = Monday ..
  * 7 = Sunday); `null` keeps the default of each calendar engine.
  */
-internal enum class DemoFirstDayOfWeek(val iso: Int?, val label: String) {
-    CalendarDefault(null, "Calendar default"),
-    Monday(1, "Monday"),
-    Tuesday(2, "Tuesday"),
-    Wednesday(3, "Wednesday"),
-    Thursday(4, "Thursday"),
-    Friday(5, "Friday"),
-    Saturday(6, "Saturday"),
-    Sunday(7, "Sunday"),
+internal enum class DemoFirstDayOfWeek(val iso: Int?) {
+    CalendarDefault(null),
+    Monday(1),
+    Tuesday(2),
+    Wednesday(3),
+    Thursday(4),
+    Friday(5),
+    Saturday(6),
+    Sunday(7),
 }
 
 /**
@@ -24,13 +27,18 @@ internal enum class DemoFirstDayOfWeek(val iso: Int?, val label: String) {
  */
 internal val LocalPlaygroundFirstDayOfWeek = compositionLocalOf<Int?> { null }
 
-private val ShortWeekdayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-
 /**
  * Weekday column order for an explicit [firstDay] (ISO 1..7), or `null` for the calendar default.
+ * The labels come from the Gregorian month data, so they follow [locale] and the reader direction
+ * exactly like the month grids do.
  */
-internal fun sampleWeekdayOrderPreview(firstDay: Int?): String? {
+internal fun sampleWeekdayOrderPreview(firstDay: Int?, locale: CalendarLocale? = null): String? {
     if (firstDay == null) return null
     require(firstDay in 1..7) { "firstDay must be in 1..7: $firstDay" }
-    return List(7) { offset -> ShortWeekdayNames[(firstDay - 1 + offset) % 7] }.joinToString(" · ")
+    return gregorianMonthData(
+        month = GregorianYearMonth.fromEpochDay(0L),
+        firstDayOfWeek = firstDay,
+        todayEpochDay = 0L,
+        locale = locale,
+    ).weekdayLabels.joinToString(" · ")
 }

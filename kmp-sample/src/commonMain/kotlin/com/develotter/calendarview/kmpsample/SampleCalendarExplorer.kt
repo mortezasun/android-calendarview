@@ -131,9 +131,9 @@ private fun SampleMonthSection(
     secondaryLabel: ((Long) -> String?)?,
 ) {
     val firstDay = options.firstDayOfWeek
+    val language = options.locale ?: CalendarLocale.English
     when (options.calendar) {
         DemoCalendar.Gregorian -> {
-            val language = options.locale ?: CalendarLocale.English
             val state = rememberGregorianMonthState(
                 initialMonth = GregorianYearMonth.fromEpochDay(todayEpochDay),
             )
@@ -167,7 +167,7 @@ private fun SampleMonthSection(
                         nextYearContentDescription = SampleStrings.nextYear(language),
                     )
                 }
-                SampleMonthFrame(title = state.title(options.locale), state = state) {
+                SampleMonthFrame(title = state.title(options.locale), state = state, language = language) {
                     if (firstDay == null) {
                         GregorianCalendarMonth(
                             month = state.month,
@@ -203,7 +203,7 @@ private fun SampleMonthSection(
                 initialMonth = hijriProvider.dateForEpochDay(todayEpochDay),
                 dateProvider = hijriProvider,
             )
-            SampleMonthFrame(title = state.title(options.locale), state = state) {
+            SampleMonthFrame(title = state.title(options.locale), state = state, language = language) {
                 if (firstDay == null) {
                     HijriCalendarMonth(
                         month = state.month,
@@ -236,7 +236,7 @@ private fun SampleMonthSection(
                 initialMonth = SolarHijriDate.fromEpochDay(todayEpochDay),
                 currentEpochDay = { todayEpochDay },
             )
-            SampleMonthFrame(title = state.title(options.locale), state = state) {
+            SampleMonthFrame(title = state.title(options.locale), state = state, language = language) {
                 if (firstDay == null) {
                     SolarHijriCalendarMonth(
                         month = state.month,
@@ -267,7 +267,7 @@ private fun SampleMonthSection(
                 initialMonth = SolarHijriDate.fromEpochDay(todayEpochDay),
                 currentEpochDay = { todayEpochDay },
             )
-            SampleMonthFrame(title = state.title(options.locale), state = state) {
+            SampleMonthFrame(title = state.title(options.locale), state = state, language = language) {
                 if (firstDay == null) {
                     SolarHijriNativeCalendarMonth(
                         month = state.month,
@@ -302,7 +302,7 @@ private fun SampleMonthSection(
                 initialMonth = initialMonth,
                 today = { todayEpochDay },
             )
-            SampleMonthFrame(title = state.title(chineseStyle), state = state) {
+            SampleMonthFrame(title = state.title(chineseStyle), state = state, language = language) {
                 if (firstDay == null) {
                     ChineseCalendarMonth(
                         month = state.month,
@@ -364,7 +364,13 @@ private fun SampleWeekSection(
     }
     val data = week.getOrNull()
     if (data == null) {
-        Text("This week is outside the supported range of ${options.calendar.label}.")
+        val language = options.locale ?: CalendarLocale.English
+        Text(
+            SampleStrings.weekOutOfRange(
+                SampleStrings.calendarName(options.calendar, language),
+                language,
+            ),
+        )
         return
     }
     CalendarWeekGrid(
@@ -407,7 +413,13 @@ private fun SampleAgendaSection(
     }
     val data = month.getOrNull()
     if (data == null) {
-        Text("This month is outside the supported range of ${options.calendar.label}.")
+        val language = options.locale ?: CalendarLocale.English
+        Text(
+            SampleStrings.monthOutOfRange(
+                SampleStrings.calendarName(options.calendar, language),
+                language,
+            ),
+        )
         return
     }
     Column(
@@ -424,6 +436,7 @@ private fun SampleAgendaSection(
 private fun SampleMonthFrame(
     title: String,
     state: CalendarMonthNavigationState,
+    language: CalendarLocale,
     content: @Composable () -> Unit,
 ) {
     Column(
@@ -433,8 +446,8 @@ private fun SampleMonthFrame(
         CalendarMonthHeader(
             title = title,
             state = state,
-            previousMonthContentDescription = "Previous month",
-            nextMonthContentDescription = "Next month",
+            previousMonthContentDescription = SampleStrings.previousMonth(language),
+            nextMonthContentDescription = SampleStrings.nextMonth(language),
         )
         Column(
             modifier = Modifier

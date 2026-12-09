@@ -18,13 +18,12 @@ import androidx.compose.ui.unit.dp
 import com.develotter.calendarview.locale.CalendarLocale
 
 internal enum class DemoHeatmapOrientation { WeeksAsColumns, WeeksAsRows }
-internal enum class DemoHeatmapPalette { Green, Blue, Amber }
 internal enum class DemoHeatmapCells { Square, Rounded }
 
 internal data class HeatmapOptions(
     val calendar: DemoCalendar,
     val orientation: DemoHeatmapOrientation,
-    val palette: DemoHeatmapPalette,
+    val palette: AppThemePalette,
     val cells: DemoHeatmapCells,
     val locale: CalendarLocale? = null,
     val firstDayOfWeek: Int? = null,
@@ -36,6 +35,7 @@ internal fun SampleHeatmapsScreen(
     modifier: Modifier = Modifier,
     renderHeatmap: @Composable (HeatmapOptions, (String) -> Unit) -> Unit,
 ) {
+    val language = locale ?: CalendarLocale.English
     val datasets = listOf(
         DemoCalendar.Gregorian,
         DemoCalendar.Hijri,
@@ -44,7 +44,7 @@ internal fun SampleHeatmapsScreen(
     )
     var calendarName by rememberSaveable { mutableStateOf(DemoCalendar.Gregorian.name) }
     var orientationName by rememberSaveable { mutableStateOf(DemoHeatmapOrientation.WeeksAsColumns.name) }
-    var paletteName by rememberSaveable { mutableStateOf(DemoHeatmapPalette.Green.name) }
+    var paletteName by rememberSaveable { mutableStateOf(AppThemePalette.Green.name) }
     var cellsName by rememberSaveable { mutableStateOf(DemoHeatmapCells.Rounded.name) }
     var firstDayName by rememberSaveable { mutableStateOf(DemoFirstDayOfWeek.CalendarDefault.name) }
     var details by rememberSaveable(calendarName) { mutableStateOf<String?>(null) }
@@ -53,7 +53,7 @@ internal fun SampleHeatmapsScreen(
     val options = HeatmapOptions(
         calendar = DemoCalendar.valueOf(calendarName),
         orientation = DemoHeatmapOrientation.valueOf(orientationName),
-        palette = DemoHeatmapPalette.valueOf(paletteName),
+        palette = AppThemePalette.valueOf(paletteName),
         cells = DemoHeatmapCells.valueOf(cellsName),
         locale = locale,
         firstDayOfWeek = firstDay.iso,
@@ -66,27 +66,53 @@ internal fun SampleHeatmapsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Heatmaps", style = MaterialTheme.typography.headlineSmall)
-        DemoChoices("Dataset", datasets, options.calendar, { it.label }) { calendarName = it.name }
-        DemoChoices("Orientation", DemoHeatmapOrientation.entries, options.orientation, { it.name }) {
+        DemoChoices(
+            title = SampleStrings.dataset(language),
+            items = datasets,
+            selected = options.calendar,
+            label = { SampleStrings.calendarName(it, language) },
+        ) {
+            calendarName = it.name
+        }
+        DemoChoices(
+            title = SampleStrings.orientation(language),
+            items = DemoHeatmapOrientation.entries,
+            selected = options.orientation,
+            label = { SampleStrings.heatmapOrientationName(it, language) },
+        ) {
             orientationName = it.name
         }
-        DemoChoices("Palette", DemoHeatmapPalette.entries, options.palette, { it.name }) {
+        DemoChoices(
+            title = SampleStrings.palette(language),
+            items = AppThemePalette.entries,
+            selected = options.palette,
+            label = { SampleStrings.paletteName(it, language) },
+        ) {
             paletteName = it.name
         }
-        DemoChoices("Cells", DemoHeatmapCells.entries, options.cells, { it.name }) {
+        DemoChoices(
+            title = SampleStrings.cells(language),
+            items = DemoHeatmapCells.entries,
+            selected = options.cells,
+            label = { SampleStrings.heatmapCellName(it, language) },
+        ) {
             cellsName = it.name
         }
-        DemoChoices("First day", DemoFirstDayOfWeek.entries, firstDay, { it.label }) {
+        DemoChoices(
+            title = SampleStrings.firstDay(language),
+            items = DemoFirstDayOfWeek.entries,
+            selected = firstDay,
+            label = { SampleStrings.firstDayName(it, language) },
+        ) {
             firstDayName = it.name
         }
         Text(
-            text = sampleWeekdayOrderPreview(firstDay.iso)
-                ?: "Each calendar uses its own default first day",
+            text = sampleWeekdayOrderPreview(firstDay.iso, locale)
+                ?: SampleStrings.firstDayHint(language),
             style = MaterialTheme.typography.bodySmall,
         )
 
         renderHeatmap(options) { details = it }
-        Text(details ?: "Select a cell to inspect its activity.")
+        Text(details ?: SampleStrings.selectCellHint(language))
     }
 }

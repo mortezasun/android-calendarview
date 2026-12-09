@@ -36,7 +36,8 @@ internal fun SampleTheme(
     }
 }
 
-private fun AppThemePalette.accentColor(): Color = when (this) {
+/** Accent color shared by the theme and the heatmap palette; both offer the same three choices. */
+internal fun AppThemePalette.accentColor(): Color = when (this) {
     AppThemePalette.Blue -> Color(0xFF1F6FEB)
     AppThemePalette.Green -> Color(0xFF2E7D32)
     AppThemePalette.Amber -> Color(0xFFB26A00)

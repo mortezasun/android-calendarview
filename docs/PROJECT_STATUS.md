@@ -1,8 +1,42 @@
 # Project status
 
-Last updated: 2026-12-08 (UTC)
+Last updated: 2026-12-09 (UTC)
 Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
+
+## KMP sample polish (`master`, 2026-12-09)
+
+- **One composition root.** `:kmp-sample` now exposes one `App(todayEpochDay)` in `commonMain`.
+  The Android, desktop and Wasm entry points only supply the platform day and call it, so the
+  render lambdas that were copied into all three entry points live in one place.
+- **Material 3 shell.** The custom header and navigation dialog became a `Scaffold` with a
+  `TopAppBar`. From 840 dp the navigation panel is permanent; narrower windows open a
+  `ModalNavigationDrawer` from the app bar. The scaffold applies the system-bar insets to the
+  page, and the permanent panel pads the safe drawing area.
+- **Localized shell.** Calendar names, view, layout, selection and heatmap option labels, screen
+  hints and the date-detail prefixes now come from `SampleStrings` in English, German, Persian
+  and Arabic; the weekday-order preview reuses the localized Gregorian labels. The parity test
+  covers every key. A visual check of the Wasm build showed the German page and the Arabic
+  right-to-left layout, with the navigation panel on the right.
+- **Playground fixes.** On phone-width or short windows the page scrolls and the month preview
+  keeps a fixed 520 dp height; wide, tall windows keep the split view. The single-month view
+  passes `showHeader = false` to the engine month and no longer shows a second month title under
+  the navigation header.
+- **Less duplication.** The heatmap palette reuses `AppThemePalette` and its accent colors; the
+  duplicate `DemoHeatmapPalette` color map, the unused English enum labels and the duplicated
+  Settings heading are gone. The date inspector now lists the native Solar Hijri entry, like the
+  home page.
+- **Wasm page.** `index.html` adds a viewport meta tag, a full-height light/dark body and moves the
+  loader script after the body, so `ComposeViewport(document.body!!)` gets a sized root.
+- **Verified locally (2026-12-09, Linux, JDK 17.0.21, SDK 37.1):**
+  `:kmp-sample:desktopTest` (10 tests, 0 failures), `:kmp-sample:testAndroidHostTest`
+  (10 tests, 0 failures) and `:kmp-sample:wasmJsBrowserDistribution` (BUILD SUCCESSFUL) pass. The
+  Wasm page rendered in the preview browser at 1600x1200, 1024x1200 and 430x900; the compact
+  Playground scrolls the page and shows a full month grid, the wide Playground keeps the split
+  view with one month title, and the German and Arabic settings pages were inspected (Arabic
+  flips the navigation panel to the right). `python3 scripts/check-docs.py` passes.
+- **Not checked here:** the Android APK on a device or emulator, the iOS/macOS artifacts and the
+  hosted Pages deployment. No new dependency was added.
 
 ## Verification hardening (`master`, 2026-12-08)
 

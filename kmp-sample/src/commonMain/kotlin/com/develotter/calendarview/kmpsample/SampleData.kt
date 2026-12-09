@@ -24,11 +24,26 @@ internal fun sampleTodayLabels(
 internal fun sampleDateDetails(
     epochDay: Long,
     locale: CalendarLocale? = null,
-): List<String> = buildList {
-    add("Gregorian: ${gregorianAccessibilityLabel(epochDay, locale)}")
-    hijriAccessibilityLabel(epochDay, locale = locale)?.let { add("Hijri: $it") }
-    solarHijriAccessibilityLabel(epochDay, locale)?.let { add("Solar Hijri: $it") }
-    chineseAccessibilityLabel(epochDay)?.let { add("Chinese: $it") }
+): List<String> {
+    val language = locale ?: CalendarLocale.English
+    fun prefix(calendar: DemoCalendar): String =
+        "${SampleStrings.calendarName(calendar, language)}: "
+
+    return buildList {
+        add(prefix(DemoCalendar.Gregorian) + gregorianAccessibilityLabel(epochDay, locale))
+        hijriAccessibilityLabel(epochDay, locale = locale)?.let {
+            add(prefix(DemoCalendar.Hijri) + it)
+        }
+        solarHijriAccessibilityLabel(epochDay, locale)?.let {
+            add(prefix(DemoCalendar.SolarHijri) + it)
+        }
+        solarHijriNativeAccessibilityLabel(epochDay, locale)?.let {
+            add(prefix(DemoCalendar.SolarHijriNative) + it)
+        }
+        chineseAccessibilityLabel(epochDay)?.let {
+            add(prefix(DemoCalendar.Chinese) + it)
+        }
+    }
 }
 
 /**
@@ -42,12 +57,20 @@ private fun sampleCalendarLabel(
     calendar: DemoCalendar,
     epochDay: Long,
     locale: CalendarLocale?,
-): String = when (calendar) {
-    DemoCalendar.Gregorian -> gregorianAccessibilityLabel(epochDay, locale)
-    DemoCalendar.Hijri -> hijriAccessibilityLabel(epochDay, locale = locale) ?: "Out of range"
-    DemoCalendar.SolarHijri -> solarHijriAccessibilityLabel(epochDay, locale) ?: "Out of range"
-    DemoCalendar.SolarHijriNative ->
-        solarHijriNativeAccessibilityLabel(epochDay, locale) ?: "Out of range"
+): String {
+    val language = locale ?: CalendarLocale.English
+    return when (calendar) {
+        DemoCalendar.Gregorian -> gregorianAccessibilityLabel(epochDay, locale)
+        DemoCalendar.Hijri ->
+            hijriAccessibilityLabel(epochDay, locale = locale) ?: SampleStrings.outOfRange(language)
 
-    DemoCalendar.Chinese -> chineseAccessibilityLabel(epochDay) ?: "Out of range"
+        DemoCalendar.SolarHijri ->
+            solarHijriAccessibilityLabel(epochDay, locale) ?: SampleStrings.outOfRange(language)
+
+        DemoCalendar.SolarHijriNative ->
+            solarHijriNativeAccessibilityLabel(epochDay, locale) ?: SampleStrings.outOfRange(language)
+
+        DemoCalendar.Chinese ->
+            chineseAccessibilityLabel(epochDay) ?: SampleStrings.outOfRange(language)
+    }
 }
