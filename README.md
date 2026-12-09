@@ -40,6 +40,32 @@ A **Kotlin Multiplatform** Jetpack Compose calendar library built around a share
 
 ---
 
+## 📱 Sample Apps
+
+Both sample apps use the same library. These screenshots come from the current debug builds.
+
+![Android demo app and KMP sample](docs/images/samples/samples-hero.png)
+
+| Android demo app (`:calendarviewsample`) | KMP sample (`:kmp-sample`) |
+|:--:|:--:|
+| <img src="docs/images/samples/android-calendars.png" width="250" alt="Android demo Hijri month with Gregorian labels"/> | <img src="docs/images/samples/kmp-calendars.png" width="250" alt="KMP sample Gregorian month"/> |
+| **Calendars.** Hijri month with Gregorian labels, selection, markers, view modes and containers. | **Calendars.** Engine and view choices with a live month grid. |
+| <img src="docs/images/samples/android-heatmaps.png" width="250" alt="Android demo contribution heatmap"/> | <img src="docs/images/samples/kmp-heatmaps.png" width="250" alt="KMP sample contribution heatmap"/> |
+| **Heatmaps.** Four datasets, weeks as columns or rows, palettes and cell styles. | **Heatmaps.** Year grid with orientation, palette and cell styles. |
+
+- **Five calendar engines:** Gregorian, Hijri (Umm al-Qura and pluggable providers), Solar Hijri,
+  Solar Hijri Native and Chinese lunisolar.
+- **Selection and ranges:** none, single, multiple and range modes with policy limits; the Android
+  demo adds today/week/month presets and a date inspector.
+- **Views and layouts:** month, week and agenda views; vertical/horizontal lists, pagers and
+  adaptive columns. The Android demo adds a day timeline and a month picker.
+- **KMP sample extras:** Playground with markers, RTL, custom style and dialog preview; English,
+  German, Persian and Arabic; light, dark and three accent colors.
+- **Build:** `./gradlew :calendarviewsample:assembleDebug` and
+  `./gradlew :kmp-sample-android:assembleDebug`.
+
+---
+
 ## 🧱 Modules & Platform Targets
 
 | Module | Role | Configured Targets |
