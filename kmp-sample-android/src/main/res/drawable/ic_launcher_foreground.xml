@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Keep the card inside the circular safe zone of the adaptive icon. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.706"
+        android:scaleY="0.706">
+
+        <!-- Binder rings -->
+        <path
+            android:fillColor="#E2E8F0"
+            android:pathData="M36,16 L41,16 A2.5,2.5 0 0 1 43.5,18.5 L43.5,24.5 A2.5,2.5 0 0 1 41,27 L36,27 A2.5,2.5 0 0 1 33.5,24.5 L33.5,18.5 A2.5,2.5 0 0 1 36,16 Z" />
+        <path
+            android:fillColor="#E2E8F0"
+            android:pathData="M67,16 L72,16 A2.5,2.5 0 0 1 74.5,18.5 L74.5,24.5 A2.5,2.5 0 0 1 72,27 L67,27 A2.5,2.5 0 0 1 64.5,24.5 L64.5,18.5 A2.5,2.5 0 0 1 67,16 Z" />
+
+        <!-- Calendar card -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M32,22 L76,22 A12,12 0 0 1 88,34 L88,78 A12,12 0 0 1 76,90 L32,90 A12,12 0 0 1 20,78 L20,34 A12,12 0 0 1 32,22 Z" />
+
+        <!-- Header with the accent gradient -->
+        <path android:pathData="M20,34 A12,12 0 0 1 32,22 L76,22 A12,12 0 0 1 88,34 L88,40 L20,40 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="20"
+                    android:startY="22"
+                    android:endX="88"
+                    android:endY="40"
+                    android:type="linear">
+                    <item android:color="#38BDF8" android:offset="0.0" />
+                    <item android:color="#818CF8" android:offset="0.55" />
+                    <item android:color="#34D399" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Row 1 -->
+        <path android:fillColor="#E8EDF7" android:pathData="M31,46 L35,46 A3,3 0 0 1 38,49 L38,53 A3,3 0 0 1 35,56 L31,56 A3,3 0 0 1 28,53 L28,49 A3,3 0 0 1 31,46 Z" />
+        <path android:fillColor="#E8EDF7" android:pathData="M45,46 L49,46 A3,3 0 0 1 52,49 L52,53 A3,3 0 0 1 49,56 L45,56 A3,3 0 0 1 42,53 L42,49 A3,3 0 0 1 45,46 Z" />
+        <path android:fillColor="#E8EDF7" android:pathData="M59,46 L63,46 A3,3 0 0 1 66,49 L66,53 A3,3 0 0 1 63,56 L59,56 A3,3 0 0 1 56,53 L56,49 A3,3 0 0 1 59,46 Z" />
+        <path android:fillColor="#E8EDF7" android:pathData="M73,46 L77,46 A3,3 0 0 1 80,49 L80,53 A3,3 0 0 1 77,56 L73,56 A3,3 0 0 1 70,53 L70,49 A3,3 0 0 1 73,46 Z" />
+
+        <!-- Row 2: selected range and two free days -->
+        <path android:pathData="M33,60 L47,60 A5,5 0 0 1 52,65 A5,5 0 0 1 47,70 L33,70 A5,5 0 0 1 28,65 A5,5 0 0 1 33,60 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="28"
+                    android:startY="65"
+                    android:endX="52"
+                    android:endY="65"
+                    android:type="linear">
+                    <item android:color="#60A5FA" android:offset="0.0" />
+                    <item android:color="#A78BFA" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#FFFFFF" android:pathData="M33,65 m-1.8,0 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0" />
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.9" android:pathData="M47,65 m-1.8,0 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0" />
+        <path android:fillColor="#E8EDF7" android:pathData="M59,60 L63,60 A3,3 0 0 1 66,63 L66,67 A3,3 0 0 1 63,70 L59,70 A3,3 0 0 1 56,67 L56,63 A3,3 0 0 1 59,60 Z" />
+        <path android:fillColor="#E8EDF7" android:pathData="M73,60 L77,60 A3,3 0 0 1 80,63 L80,67 A3,3 0 0 1 77,70 L73,70 A3,3 0 0 1 70,67 L70,63 A3,3 0 0 1 73,60 Z" />
+
+        <!-- Row 3: free days and one accent day -->
+        <path android:fillColor="#E8EDF7" android:pathData="M31,74 L35,74 A3,3 0 0 1 38,77 L38,81 A3,3 0 0 1 35,84 L31,84 A3,3 0 0 1 28,81 L28,77 A3,3 0 0 1 31,74 Z" />
+        <path android:fillColor="#E8EDF7" android:pathData="M45,74 L49,74 A3,3 0 0 1 52,77 L52,81 A3,3 0 0 1 49,84 L45,84 A3,3 0 0 1 42,81 L42,77 A3,3 0 0 1 45,74 Z" />
+        <path android:fillColor="#E8EDF7" android:pathData="M59,74 L63,74 A3,3 0 0 1 66,77 L66,81 A3,3 0 0 1 63,84 L59,84 A3,3 0 0 1 56,81 L56,77 A3,3 0 0 1 59,74 Z" />
+        <path android:pathData="M73,74 L77,74 A3,3 0 0 1 80,77 L80,81 A3,3 0 0 1 77,84 L73,84 A3,3 0 0 1 70,81 L70,77 A3,3 0 0 1 73,74 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="70"
+                    android:startY="74"
+                    android:endX="80"
+                    android:endY="84"
+                    android:type="linear">
+                    <item android:color="#38BDF8" android:offset="0.0" />
+                    <item android:color="#818CF8" android:offset="0.55" />
+                    <item android:color="#34D399" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#FFFFFF" android:pathData="M75,79 m-1.8,0 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0" />
+    </group>
+</vector>

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The launcher activity, label and theme merge from :kmp-sample's manifest. -->
+    <!-- The launcher activity, label and theme merge from :kmp-sample's manifest. The icon is
+         declared here so both sample apps show the same launcher icon. -->
+    <application
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round" />
 </manifest>
