@@ -57,6 +57,17 @@ The demo app has two activities: `LauncherActivity` (configurable calendar scree
 synchronized calendar inside an `AlertDialog`) and `HeatMapViewActivity` (heatmap screen).
 `LauncherActivity` is the launcher entry point.
 
+The KMP sample has a separate Android host app:
+
+```bash
+./gradlew :kmp-sample-android:assembleDebug
+# KMP sample APK
+# kmp-sample-android/build/outputs/apk/debug/kmp-sample-android-debug.apk
+```
+
+`:kmp-sample-android` is a small application module that wraps the `:kmp-sample` library in an
+installable debug APK. The launcher activity, label and theme come from the library manifest.
+
 Building only the core library:
 
 ```bash

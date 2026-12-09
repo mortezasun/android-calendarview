@@ -35,8 +35,15 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   Playground scrolls the page and shows a full month grid, the wide Playground keeps the split
   view with one month title, and the German and Arabic settings pages were inspected (Arabic
   flips the navigation panel to the right). `python3 scripts/check-docs.py` passes.
-- **Not checked here:** the Android APK on a device or emulator, the iOS/macOS artifacts and the
-  hosted Pages deployment. No new dependency was added.
+- **Android host app.** `:kmp-sample-android` is a small `com.android.application` module that
+  depends on `:kmp-sample`; the launcher activity, label and theme merge from the sample library,
+  so the host module only adds the application id and generates the APK.
+  `:kmp-sample-android:assembleDebug` produced
+  `kmp-sample-android/build/outputs/apk/debug/kmp-sample-android-debug.apk` (13,458,318 bytes,
+  debug certificate). Its merged manifest starts `com.develotter.calendarview.kmpsample.MainActivity`,
+  and `AppKt`, `MainActivity` and `androidx.activity.ComponentActivity` are in the DEX.
+- **Not checked here:** running the debug APK on a device or emulator, the iOS/macOS artifacts and
+  the hosted Pages deployment. No new dependency was added.
 
 ## Verification hardening (`master`, 2026-12-08)
 
