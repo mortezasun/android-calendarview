@@ -1,17 +1,93 @@
-*.iml
-.gradle
-.kotlin/
-.idea/
+# ==============================================================================
+# Gradle & Kotlin Multiplatform Build Artifacts
+# ==============================================================================
+.gradle/
+build/
 kotlin-js-store/
-/local.properties
-.DS_Store
-/build
-/benchmarks/build/
-/tools/consumer-check/.gradle/
-/tools/consumer-check/**/build/
-/captures
-.externalNativeBuild
-.cxx
+node_modules/
+.kotlin/
+.bsp/
+.konan/
+gradle-daemon-jvm.properties
+
+# ==============================================================================
+# Android & Native Development
+# ==============================================================================
+.externalNativeBuild/
+.cxx/
+/captures/
+*.hprof
+
+# Built Binaries (Prevents accidental commits of built artifacts)
+*.apk
+*.aab
+*.aar
+*.klib
+*.keystore
+*.jks
+
+# ==============================================================================
+# Local Environment & Secrets (MUST NEVER BE COMMITTED)
+# ==============================================================================
 local.properties
+*.local.properties
+gradle.properties.user
+.env
+*.env
+google-services.json
+signing.properties
+
+# ==============================================================================
+# IDEs & Editors
+# ==============================================================================
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# VS Code
+.vscode/
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# Temp & Swap files
+*~
+*.swp
+*.swo
+*.bak
+
+# ==============================================================================
+# Operating System Junk
+# ==============================================================================
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# ==============================================================================
+# Python & Tooling / Local Workspace Artifacts
+# ==============================================================================
 __pycache__/
 *.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Local IDE / AI Agent / Workspace Artifacts
+.cloud-attachments/
+.freebuff/
+.artifacts/
