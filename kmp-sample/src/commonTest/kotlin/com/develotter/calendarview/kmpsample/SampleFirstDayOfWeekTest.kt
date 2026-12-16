@@ -116,9 +116,9 @@ class SampleFirstDayOfWeekTest {
 
     @Test
     fun previewListsTheSevenColumnsInOrder() {
-        assertEquals("Mon · Tue · Wed · Thu · Fri · Sat · Sun", sampleWeekdayOrderPreview(1))
-        assertEquals("Sat · Sun · Mon · Tue · Wed · Thu · Fri", sampleWeekdayOrderPreview(6))
-        assertEquals("Sun · Mon · Tue · Wed · Thu · Fri · Sat", sampleWeekdayOrderPreview(7))
+        assertEquals("Mon · Tue · Wed · Thu · Fri · Sat · Sun", sampleWeekdayOrderPreview(1, CalendarLocale.English))
+        assertEquals("Sat · Sun · Mon · Tue · Wed · Thu · Fri", sampleWeekdayOrderPreview(6, CalendarLocale.English))
+        assertEquals("Sun · Mon · Tue · Wed · Thu · Fri · Sat", sampleWeekdayOrderPreview(7, CalendarLocale.English))
         assertEquals(null, sampleWeekdayOrderPreview(null))
         for (invalid in listOf(0, 8)) {
             assertFailsWith<IllegalArgumentException> { sampleWeekdayOrderPreview(invalid) }

@@ -1,8 +1,18 @@
 # Project status
 
-Last updated: 2026-12-09 (UTC)
+Last updated: 2026-12-13 (UTC)
 Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
+
+## Build verification (`master`, 2026-12-13)
+
+- **Full build verified (2026-12-13, Windows, JDK 17, SDK 37.1):**
+  `./gradlew build --max-workers=2` passes (1,415 tasks, 3m 23s), so every host-buildable source
+  set and test suite is green. The Android instrumentation sources also compile via
+  `compileAndroidDeviceTest` and both sample `compileDebugAndroidTestKotlin` tasks. With the 4 GB
+  Gradle heap, a build without `--max-workers=2` can hit `OutOfMemoryError` in the JS/Wasm test
+  executable tasks. Apple native and link tasks are skipped on Windows. The KMP sample weekday-order
+  test now pins `CalendarLocale.English`, so it no longer depends on the host locale.
 
 ## KMP sample polish (`master`, 2026-12-09)
 
