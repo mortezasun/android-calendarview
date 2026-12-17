@@ -22,7 +22,7 @@ you are trying to do; the current verified state is always [PROJECT_STATUS.md](P
 | Document | Content |
 |----------|---------|
 | [Architecture](ARCHITECTURE.md) | Module graph, rendering pipeline, epoch-day state and distribution layout |
-| [Decisions (ADRs)](decisions) | Structural decisions, including the KMP API (0006), locale (0007), month picker (0008) and week start (0009) |
+| [Decisions (ADRs)](decisions) | Structural decisions, including the KMP API (0006), locale (0007), month picker (0008), week start (0009) and Glance widgets (0010) |
 | [Development](DEVELOPMENT.md) | Recurring implementation patterns and guard details |
 | [Setup](SETUP.md) | Local SDK, Node/Chrome and build environment |
 | [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md) | Contribution workflow and private vulnerability reporting |

@@ -26,15 +26,16 @@ The architecture follows standard Compose state and rendering patterns:
 | `:calendar-solarHijri-native` | Dependency-free Solar Hijri engine (`SolarHijriEngine`, immutable `SolarHijriDate`, `SolarHijriLocale`, `SolarHijriNativeCalendarMonth`) using the Borkowski (1996) break-table algorithm (`-61..3177` AP); `android`, `jvm`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `js`, `wasmJs`. |
 | `:calendar-chinese-native` | Self-written Kotlin Multiplatform Chinese lunisolar engine (`ChineseCalendarEngine`, immutable `ChineseMonth`/`ChineseDate`, `ChineseFormat`, versioned month table). Targets `jvm`, `linuxX64`, `linuxArm64`, `mingwX64`, `iosX64`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `js` and `wasmJs`; no Android target, Compose, Java date or third-party calendar dependency. |
 | `:calendar-chinese-compose` | Compose facade (`ChineseCalendarMonth`, `GregorianChineseCalendarMonth`, `ChineseMonthData`, `ChineseWeekData`, `ChineseMonthState`, `chineseYearHeatmap`) depending on `:calendar-chinese-native`, `:calendar-gregorian` and `:library` (`android`, `jvm`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `js`, `wasmJs`). |
-| `:calendar-bom` | `java-platform` constraints for the seven published library artifacts; no runtime classes. |
+| `:calendar-glance` | Android-only Jetpack Glance widget renderers (`GlanceCalendarWidget`, `GlanceCalendarMonthGrid`, `GlanceCalendarHeatmap`, `WidgetBitmapUtils`) depending on `:library` (`android` only). |
+| `:calendar-bom` | `java-platform` constraints for the eight published library artifacts; no runtime classes. |
 | `:benchmarks` | Standalone Kotlin/JVM kotlinx-benchmark module for Gregorian/Hijri month calculations and the shared heatmap adapters. Not published and not part of `check`/`build`. |
 | `:calendarviewsample` | Interactive Material 3 Compose Android demo app (`Home`, `Calendars`, `Playground`, `Heatmaps`) illustrating dynamic secondary calendars, configuration, selection modes, navigation, dialogs, and heatmaps. |
 
 ### Dependency Rules
 
-- The dependency graph is strictly one-way: `calendar-* -> library` (except the standalone engine), `calendar-chinese-compose -> calendar-chinese-native + library`, `calendarviewsample -> all`.
+- The dependency graph is strictly one-way: `calendar-* -> library` (except the standalone engine), `calendar-chinese-compose -> calendar-chinese-native + library`, `calendar-glance -> library`, `calendarviewsample -> all`.
 - `:library` does not depend on any specific calendar engine or third-party calendar library.
-- `:calendar-chinese-native` depends only on the Kotlin standard library; no existing module depends on either Chinese module.
+- `:calendar-chinese-native` depends only on the Kotlin standard library. `:calendar-chinese-compose` is the optional Compose facade that depends on it; no non-Chinese module depends on either Chinese module.
 - `calendar-solarHijri` reuses the dependency-free `:calendar-solarHijri-native` engine through `api`, so it declares no third-party calendar dependency.
 - `:calendar-bom` constrains published versions but is not a dependency of the modules.
 - `:benchmarks` depends on `:library`, `:calendar-gregorian` and `:calendar-hijri`; it is not published and no library module depends on it.
@@ -111,13 +112,22 @@ State is managed declaratively and cleanly separated from UI rendering:
 - **Picker:** `CalendarMonthPicker` is the one month-grid container the library owns. It renders twelve `selectable` cells for a caller-supplied year, exposes grid semantics, keeps no internal state and takes all labels as slots; the host keeps the dialog frame and the year state ([ADR 0008](decisions/0008-calendar-month-picker.md)).
 - **Semantics:** month titles are headings; the week container exposes one `CollectionInfo` and each day or optional week-number cell exposes `CollectionItemInfo`, so screen readers can announce one grid position. `todayDescription` is an optional caller-localized suffix for today's accessibility label; the default keeps the date-only label.
 
+## Glance widget rendering
+
+`:calendar-glance` is an Android-only module for Home Screen widgets. It depends on `:library` for
+`CalendarMonthData`, `CalendarDayCell`, `HeatmapMonthData`, and `HeatmapDayData`, and on Jetpack
+Glance for the widget primitives. `GlanceCalendarWidget` wraps its content in `GlanceTheme`;
+`GlanceCalendarMonthGrid` and `GlanceCalendarHeatmap` are stateless renderers. The module owns no
+selection or visible-month state. The Wear OS sample uses Remote Compose in `:calendarviewsample`;
+the library module does not depend on Wear. See [ADR 0010](decisions/0010-android-glance-widget-module.md).
+
 ---
 
 ## Distribution
 
-- `:calendar-bom` is a `java-platform` publication. Its POM has `dependencyManagement` constraints for `library`, `calendar-gregorian`, `calendar-hijri`, `calendar-solarHijri`, `calendar-solarHijri-native`, `calendar-chinese-native` and `calendar-chinese-compose` at the root version.
+- `:calendar-bom` is a `java-platform` publication. Its POM has `dependencyManagement` constraints for `library`, `calendar-gregorian`, `calendar-hijri`, `calendar-solarHijri`, `calendar-solarHijri-native`, `calendar-chinese-native`, `calendar-chinese-compose` and `calendar-glance` at the root version.
 - Root `build.gradle.kts` owns group, version and the shared POM block (name, description, URL, Apache-2.0 license, developer, SCM). Module POMs inherit it.
-- JitPack and the publishing CI publish the BOM together with all six Compose KMP modules (root metadata plus `-android` AAR, `-jvm` JAR, and `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, `-wasm-js` KLIBs) and the standalone `:calendar-chinese-native` engine (root metadata plus `-jvm` JAR and `-linuxx64`, `-linuxarm64`, `-mingwx64`, `-iosx64`, `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, `-wasm-js` KLIBs) — 60 publication directories in total. Apple and `linuxArm64` binaries are cross-compiled and metadata/archive-verified on Linux without runtime execution; the Windows (`mingwX64`) engine tests run in the separate `Native runtime` workflow on a hosted Windows runner. Maven Central signing, namespace verification and upload are not configured; the metadata is a prerequisite only.
+- JitPack and the publishing CI publish the BOM together with all six Compose KMP modules (root metadata plus `-android` AAR, `-jvm` JAR, and `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, `-wasm-js` KLIBs), the Android-only `:calendar-glance` module (root metadata plus `-android` AAR), and the standalone `:calendar-chinese-native` engine (root metadata plus `-jvm` JAR and `-linuxx64`, `-linuxarm64`, `-mingwx64`, `-iosx64`, `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, `-wasm-js` KLIBs) — 62 publication directories in total. Apple and `linuxArm64` binaries are cross-compiled and metadata/archive-verified on Linux without runtime execution; the Windows (`mingwX64`) engine tests run in the separate `Native runtime` workflow on a hosted Windows runner. Maven Central signing, namespace verification and upload are not configured; the metadata is a prerequisite only.
 - Release `2.1.0` published the four-module BOM on JitPack and a JitPack-only consumer resolved it on 2026-11-11. Release `3.0.0` (`a0c686e`) built on JitPack with all seven modules and the BOM, and JVM plus minified Android consumers resolved it from JitPack on 2026-11-16. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Product views, markers and styling

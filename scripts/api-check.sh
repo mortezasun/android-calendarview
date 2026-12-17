@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Public JVM API guard for the published library artifacts.
+# JVM API guard for the published library artifacts.
 #
-# The release AARs are built first, then every public class is dumped with javap.
-# `./scripts/api-check.sh` fails when the checked-in dumps in api/ differ.
-# `./scripts/api-check.sh --update` regenerates them after an intentional API change.
+# The release AARs are built first, then every public class is dumped with javap together with its
+# protected members. `./scripts/api-check.sh` fails when the checked-in dumps in api/ differ;
+# `--update` regenerates them after an intentional API change.
 #
-# This guard covers public JVM signatures (classes, constructors, methods and fields). Because the
-# shared public API lives in commonMain, these signatures also cover the Kotlin Multiplatform
-# surface; iOS-only public declarations would need a separate guard. It does not encode Kotlin
-# default values, annotations, inline-only API or source compatibility, so review the dump diff
-# together with the KDoc when updating it.
+# This guard covers public and protected JVM signatures (classes, constructors, methods and fields).
+# Because the shared public API lives in commonMain, these signatures also cover the Kotlin
+# Multiplatform surface; iOS-only public declarations would need a separate guard. It does not
+# encode Kotlin default values, annotations, inline-only API or source compatibility, so review the
+# dump diff together with the KDoc when updating it.
 #
 # The five platform adapter objects are Kotlin `internal` but appear as public classes in JVM
 # bytecode. No binary-compatibility-validator plugin is applied (it creates no tasks with AGP 9's
@@ -47,14 +47,14 @@ if [[ ! -x "$JAVAP" || ! -x "$JAR" ]]; then
     exit 1
 fi
 
-MODULES=(library calendar-gregorian calendar-hijri calendar-solarHijri calendar-solarHijri-native calendar-chinese-compose)
+MODULES=(library calendar-gregorian calendar-hijri calendar-solarHijri calendar-solarHijri-native calendar-chinese-compose calendar-glance)
 # The Kotlin Multiplatform engine publishes a JVM jar instead of an Android AAR.
 ENGINE_MODULE=calendar-chinese-native
 INTERNAL_PLATFORM_CLASSES='HeatmapPlatformFormatter|GregorianPlatformFormatter|HijriPlatform|SolarHijriPlatform|ChinesePlatform|CalendarLocalePlatform(_.*)?'
 # Kotlin does not mangle the names of internal top-level functions (only internal members), so
-# they stay public static methods on the file facade class. This one exists for the Gregorian
-# overlay tests in :calendar-chinese-compose and is filtered by its exact name.
-INTERNAL_TOP_LEVEL_FUNCTIONS='gregorianOverlayData'
+# they stay public static methods on the file facade class. These exist for the Gregorian overlay
+# tests in :calendar-chinese-compose and the Glance host tests, and are filtered by exact name.
+INTERNAL_TOP_LEVEL_FUNCTIONS='gregorianOverlayData|buildGlanceMonthRows'
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -65,7 +65,7 @@ for module in "${MODULES[@]}"; do
     aar="$module/build/outputs/aar/${module}.aar"
     if [[ ! -f "$aar" ]]; then
         echo "Missing $aar." >&2
-        echo "Run: ./gradlew :library:publishToMavenLocal :calendar-gregorian:publishToMavenLocal :calendar-hijri:publishToMavenLocal :calendar-solarHijri:publishToMavenLocal :calendar-solarHijri-native:publishToMavenLocal :calendar-chinese-compose:publishToMavenLocal" >&2
+        echo "Run: ./gradlew :library:publishToMavenLocal :calendar-gregorian:publishToMavenLocal :calendar-hijri:publishToMavenLocal :calendar-solarHijri:publishToMavenLocal :calendar-solarHijri-native:publishToMavenLocal :calendar-chinese-compose:publishToMavenLocal :calendar-glance:publishToMavenLocal" >&2
         exit 1
     fi
     classes_jar="$TMP/${module}.jar"
@@ -122,7 +122,7 @@ for module in "${MODULES[@]}" "$ENGINE_MODULE"; do
         if [[ "$class" == *"CalendarSelectionSnapshot"* ]]; then
             continue
         fi
-        output="$("$JAVAP" -public -classpath "$CLASSPATH" "$class" 2>/dev/null || true)"
+        output="$("$JAVAP" -protected -classpath "$CLASSPATH" "$class" 2>/dev/null || true)"
         # Package-private classes (private helpers, generated mappings) are not API.
         if ! grep -qE '^public (final |abstract )?(class|interface|enum|@interface)' <<<"$output"; then
             continue

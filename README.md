@@ -21,7 +21,7 @@ A **Kotlin Multiplatform** Jetpack Compose calendar library built around a share
 
 ## ✨ Features
 
-- **100% Jetpack Compose** – Declarative month grids, scrolling containers, heatmaps, and product views with no XML layouts or reflection.
+- **Jetpack Compose UI** – Declarative month grids, scrolling containers, heatmaps, and product views with no XML layouts or reflection; Android Home Screen widgets use the Android-only `:calendar-glance` module.
 - **Four Calendar Systems (Five Engine Entries)** – Gregorian (`GregorianYearMonth`), Hijri (`HijriDate` with pluggable `HijriDateProvider`, including Umm al-Qura, day offsets and a deterministic tabular provider), Solar Hijri / Jalali (`SolarHijriDate` via a dependency-free Borkowski engine), and Chinese lunisolar (`ChineseCalendarEngine`, pure Kotlin across `1901..2099` with explicit leap months).
 - **Dynamic Alternative Calendar Labels** – Pair any primary calendar with any secondary calendar (`gregorianSecondaryLabel`, `hijriSecondaryLabel`, `solarHijriSecondaryLabel`, `solarHijriNativeSecondaryLabel`, `chineseSecondaryLabel` + matching accessibility & title helpers) in `Month`, `CalendarWeekGrid`, and `CalendarAgenda`.
 - **Universal Epoch-Day Selection** – `None`, `Single`, `Multiple`, and `Range` modes (with optional `CalendarRangePolicy`) keyed by `Long` epoch days and persisted with `rememberSaveable`. `CalendarSelection.presets(firstDayOfWeek, todayEpochDay)` derives today, this week (honoring the configured first weekday), this month and the last seven days on the same epoch-day identity, with no platform date access.
@@ -58,7 +58,8 @@ Both sample apps use the same library. These screenshots come from the current d
 - **Selection and ranges:** none, single, multiple and range modes with policy limits; the Android
   demo adds today/week/month presets and a date inspector.
 - **Views and layouts:** month, week and agenda views; vertical/horizontal lists, pagers and
-  adaptive columns. The Android demo adds a day timeline and a month picker.
+  adaptive columns; Android Home Screen widgets through `:calendar-glance`. The Android demo adds
+  a day timeline and a month picker.
 - **KMP sample extras:** Playground with markers, RTL, custom style and dialog preview; English,
   German, Persian and Arabic; light, dark and three accent colors.
 - **Build:** `./gradlew :calendarviewsample:assembleDebug` and
@@ -77,7 +78,8 @@ Both sample apps use the same library. These screenshots come from the current d
 | `:calendar-solarHijri-native` | Dependency-free Solar Hijri engine & `SolarHijriNativeCalendarMonth` | `android`, `jvm`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `js`, `wasmJs` |
 | `:calendar-chinese-native` | Pure Kotlin lunisolar engine (no Compose/UI dependencies) | `jvm`, `linuxX64`, `linuxArm64`, `mingwX64`, `iosX64`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `js`, `wasmJs` |
 | `:calendar-chinese-compose` | Compose facade (`ChineseCalendarMonth`, `GregorianChineseCalendarMonth`, heatmaps) | `android`, `jvm`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `js`, `wasmJs` |
-| `:calendar-bom` | `java-platform` version constraints for the seven published artifacts | – |
+| `:calendar-glance` | Android-only Jetpack Glance widget renderers (`GlanceCalendarWidget`, `GlanceCalendarMonthGrid`, `GlanceCalendarHeatmap`) | `android` |
+| `:calendar-bom` | `java-platform` version constraints for the eight published artifacts | – |
 | `:benchmarks` | Standalone JVM kotlinx-benchmark smoke suite (unpublished) | `jvm` |
 | `:calendarviewsample` | Interactive Android demo app showcasing all calendars & views (unpublished) | `android` |
 
@@ -131,6 +133,28 @@ Or use the pure Kotlin lunisolar engine without Compose or Android:
 val newYear = ChineseDate.of(2024, monthNumber = 1, isLeapMonth = false, dayOfMonth = 1)
 val leapMonth = ChineseCalendarEngine.leapMonth(2023) // ChineseMonth(2023, 2, leap = true)
 ```
+
+For Android Home Screen widgets, add `calendar-glance` (the snippet also uses `calendar-gregorian` for month data):
+
+```kotlin
+implementation("com.github.mortezasun.android-calendarview:calendar-glance:3.1.1")
+```
+
+```kotlin
+class MonthWidget : GlanceCalendarWidget() {
+    @Composable
+    override fun Content(context: Context, glanceId: GlanceId) {
+        GlanceCalendarMonthGrid(
+            monthData = gregorianMonthData(GregorianYearMonth.now()),
+            fixedSixRows = true,
+            todayDescription = "Today",
+        )
+    }
+}
+```
+
+The base class wraps the content in `GlanceTheme`. The library ships no calendar labels, so pass a
+localized `todayDescription`.
 
 For full examples across Hijri, Solar Hijri, Chinese, week/agenda views, month navigation, adaptive columns, styling, containers, heatmaps, and custom grids, read the **[Usage Guide](docs/USAGE_GUIDE.md)**.
 

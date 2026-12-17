@@ -21,7 +21,7 @@ it. Verification and publishing jobs use read-only repository permissions.
 - **native-engine**: `:calendar-chinese-native:linuxX64Test`, plus cross-compilation of
   `:calendar-chinese-native:linuxArm64MainKlibrary` and
   `:calendar-chinese-native:mingwX64MainKlibrary`.
-- **lint**: `lint` for the six KMP modules and the sample.
+- **lint**: `lint` for the seven Android KMP modules and the sample.
 - **klib-api**: cross-compiles Apple KLIBs (`iosArm64MainKlibrary`,
   `iosSimulatorArm64MainKlibrary`, `macosArm64MainKlibrary`, `:calendar-chinese-native:iosX64MainKlibrary`)
   and runs `bash scripts/klib-api-check.sh` against the checked-in `api/klib/*.abi` snapshots.
@@ -152,7 +152,7 @@ the device-test sources (`compileAndroidDeviceTest`) works without an emulator.
 
 ## Publishing verification
 
-`.github/workflows/android-publishing.yml` publishes the seven modules and the BOM to an isolated
+`.github/workflows/android-publishing.yml` publishes the eight modules and the BOM to an isolated
 local Maven repository, runs `scripts/verify-publication.sh`, then builds the tracked consumers in
 `tools/consumer-check` against that repository only:
 
@@ -165,7 +165,7 @@ local Maven repository, runs `scripts/verify-publication.sh`, then builds the tr
 | `:wasm-consumer:wasmJsNodeTest` | the published Kotlin/Wasm engine artifact resolves and runs on Node.js |
 
 All consumers take `-PcalendarVersion` (default: the root version) and resolve the candidate
-repository from `-PconsumerRepo`. The verifier checks all 60 published artifact directories (root
+repository from `-PconsumerRepo`. The verifier checks all 62 published artifact directories (root
 metadata, `<module>-android` AARs, `<module>-jvm` JARs,
 `-iosarm64`/`-iossimulatorarm64`/`-macosarm64`/`-js`/`-wasm-js` KLIBs, plus the Chinese engine's
 `-linuxx64`/`-linuxarm64`/`-mingwx64`/`-iosx64` KLIBs, POM dependencies, `.module`
@@ -177,9 +177,10 @@ has scheduled macOS, iOS simulator and Linux ARM jobs that are not yet observed 
 
 `.github/workflows/distribution-smoke.yml` runs nightly and on demand. It executes
 `scripts/check-jitpack-release.sh`, which asks the JitPack build-status API for the root version
-and then checks the published build log for every module POM (seven modules plus the BOM). Reading
-the status and log avoids JitPack's transient cold-cache 404s. It needs no SDK or Gradle execution
-and fails when the build failed or a module is missing.
+and then checks the published build log for every module POM of that release (seven modules plus
+the BOM for `3.1.1`). Reading the status and log avoids JitPack's transient cold-cache 404s. It
+needs no SDK or Gradle execution and fails when the build failed or a module is missing. Add new
+modules to `MODULES` in the script when the root version moves to a release that includes them.
 
 ## Release
 

@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-13 (UTC)
+Last updated: 2026-12-17 (UTC)
 Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
 
@@ -13,6 +13,40 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   Gradle heap, a build without `--max-workers=2` can hit `OutOfMemoryError` in the JS/Wasm test
   executable tasks. Apple native and link tasks are skipped on Windows. The KMP sample weekday-order
   test now pins `CalendarLocale.English`, so it no longer depends on the host locale.
+
+## Glance guard follow-up (`master`, 2026-12-17)
+
+- **API guard and release check.** `scripts/api-check.sh` now dumps protected members too, so
+  `GlanceCalendarWidget.compositionErrorMessage` is in `api/calendar-glance.api`; the guard passes
+  with only that line added. `CHANGELOG.md`, the bug report form, and the module and test counts in
+  `AGENTS.md`, `docs/CI.md`, `docs/COMPATIBILITY.md`, `docs/DEVELOPMENT.md` and `docs/SETUP.md`
+  include the eighth module; `scripts/check-docs.py` guards the Glance host test count.
+  `scripts/check-jitpack-release.sh` still checks the seven modules of the published
+  `3.1.1` release; add `calendar-glance` to its list when the version moves to `3.2.0`, because
+  the nightly smoke checks the root version.
+
+## Glance widget module (`master`, 2026-12-12)
+
+- **New Android-only module.** `:calendar-glance` adds `GlanceCalendarWidget`,
+  `GlanceCalendarMonthGrid`, `GlanceCalendarHeatmap`, and `WidgetBitmapUtils`. It depends on
+  `:library` for month/heatmap data and on Jetpack Glance 1.2.0. The module is in the BOM,
+  JitPack/publishing lists, API guard, Dokka set, and docs guard.
+- **Sample widgets.** `:calendarviewsample` registers a Home Screen Glance widget and a Wear OS
+  Glance Wear widget. The Home widget uses a 5x6 cell area with 48dp day slots; the month grid
+  pads to six rows so its height stays stable. The Wear widget uses Remote Compose and switches
+  between a one-week `SMALL` layout and a three-week `LARGE` layout. The preview PNGs are 448x168
+  and 464x288.
+- **Verified locally (2026-12-12, Windows, JDK 17, SDK 37.1):**
+  `:calendar-glance:testAndroidHostTest` (7 tests), `:calendar-glance:lint`,
+  `:calendarviewsample:testDebugUnitTest` (71 tests), `:calendarviewsample:assembleDebug`, and
+  `:calendarviewsample:lint` pass. The API guard passes with the new `api/calendar-glance.api`;
+  the `:calendar-glance` publication contains root metadata plus an `-android` AAR. The Wear widget
+  was installed on a Wear OS Large Round emulator (API 37), added to the carousel, rendered the
+  December 2026 grid, and opened `LauncherActivity` on tap.
+- **Not verified:** the Home Screen widget was not pinned on a phone emulator; its
+  Glance `@Preview` compiles but was not viewed. The latest Wear `EXTRA_EPOCH_DAY` handoff
+  was not re-checked on the emulator, and the Wear widget was not checked on a physical watch. The
+  full publication verification and the docs guard have not run on this Windows host.
 
 ## KMP sample polish (`master`, 2026-12-09)
 

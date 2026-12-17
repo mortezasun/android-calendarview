@@ -88,14 +88,15 @@ Building only the core library:
 
 ```bash
 ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
-./gradlew testAndroidHostTest                     # 267 shared tests on the Android host (+10 in :kmp-sample)
-./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample JVM tests
+./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
+./gradlew :calendarviewsample:testDebugUnitTest   # 71 sample JVM tests
+./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 274)
 ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner in Node & Chrome
 ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm engine tests on Node.js
 ./gradlew wasmJsBrowserTest                       # 283 Wasm tests in Chrome across all 7 modules (+10 in :kmp-sample)
 ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 ./gradlew :calendar-chinese-native:mingwX64Test   # 16 Kotlin/Native Windows tests (Windows host)
-./gradlew lint                                    # Android Lint for the 6 KMP modules and sample
+./gradlew lint                                    # Android Lint for the seven Android KMP modules and sample
 python3 scripts/check-docs.py                     # version, test-count, branch-trigger and relative-link guards
 
 # Isolated consumers of the just-published artifacts (publishToMavenLocal first)
@@ -112,11 +113,11 @@ snapshots, month-cell building, heatmap data and style validation, the Hijri dat
 and engine month/week builders. `jvmTest` runs 290 tests (`commonTest` 283 + 3
 `CalendarLocaleJavaTest` cases in `:library` + 1 `ChineseJvmBenchmarkTest` + 3 exhaustive
 range tests in `:calendar-chinese-native`, `:calendar-solarHijri-native` and `:calendar-hijri`).
-`testAndroidHostTest` runs 267 tests across the six Android KMP modules (plus 10 in `:kmp-sample`).
-All seven modules execute their `commonTest` suites on `jsNodeTest`, `jsBrowserTest`, and
+`testAndroidHostTest` runs 274 tests across the seven Android KMP modules (plus 10 in `:kmp-sample`).
+The seven shared KMP modules execute their `commonTest` suites on `jsNodeTest`, `jsBrowserTest`, and
 `wasmJsBrowserTest` (283 each; `wasmJsBrowserTest` at the root adds 10 `:kmp-sample` tests);
 `:calendar-chinese-native` additionally runs 16 engine fixtures on `wasmJsNodeTest` and `linuxX64Test`.
-The sample keeps 69 JVM tests in `src/test`, including one cross-engine epoch-day sweep. The
+The sample keeps 71 JVM tests in `src/test`, including one cross-engine epoch-day sweep. The
 JVM-only exhaustive sweeps walk each engine's full supported range and do not change the JS or
 Wasm counts.
 
@@ -127,7 +128,7 @@ Dokka and performance checks are available without joining the normal test gate:
 ./gradlew :benchmarks:mainBenchmark # JVM performance smoke run; not part of check/build
 ```
 
-Dokka `2.3.0` documents all seven published modules. The `:benchmarks` module uses
+Dokka `2.3.0` documents all eight published modules. The `:benchmarks` module uses
 kotlinx-benchmark `0.5.0`; see [BENCHMARKS.md](BENCHMARKS.md).
 
 `src/androidTest` holds the 63 instrumentation tests (25 in `:library` covering selection,
@@ -161,7 +162,8 @@ keys.
 
 ## Public API guard
 
-The release AARs have a checked-in public JVM API dump in `api/`. After assembling them, run:
+The release AARs have a checked-in JVM API dump (public and protected members) in `api/`. After
+assembling them, run:
 
 ```bash
 ./gradlew assembleAndroidMain :calendar-chinese-native:jvmJar
@@ -169,8 +171,9 @@ bash scripts/api-check.sh
 ```
 
 `bash scripts/api-check.sh --update` regenerates the dumps after an intentional API change. The
-script needs a JDK (`javap`, `jar`) and `unzip`; CI runs it in the assemble job. It compares public
-JVM signatures only, not Kotlin default values, annotations or source compatibility.
+script needs a JDK (`javap`, `jar`) and `unzip`; CI runs it in the assemble job. It compares
+public and protected JVM signatures only, not Kotlin default values, annotations or source
+compatibility.
 Kotlin/Native ABI is guarded separately by `bash scripts/klib-api-check.sh` against
 `api/klib/*.abi`; `bash scripts/check-commonmain-purity.sh` verifies that `commonMain` stays free
 of platform APIs.
@@ -182,13 +185,14 @@ All six Compose KMP modules apply `maven-publish` under
 `calendar-hijri`, `calendar-solarHijri`, `calendar-solarHijri-native`, `calendar-chinese-compose`)
 and publish root metadata plus `-android` AAR, `-jvm` JAR, and `-iosarm64`, `-iossimulatorarm64`,
 `-macosarm64`, `-js`, and `-wasm-js` KLIB variants (8 artifact directories each, including sources
-jars).
+jars). The Android-only `:calendar-glance` module applies `maven-publish` too and publishes root
+metadata plus an `-android` AAR (2 artifact directories).
 `:calendar-chinese-native` publishes Kotlin Multiplatform metadata plus `-jvm`, `-linuxx64`,
 `-linuxarm64`, `-mingwx64`, `-iosx64`, `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, and
 `-wasm-js` variants under the same group (11 artifact directories; Android consumers use its JVM
 variant). The group and version are defined once in the root `build.gradle.kts`; the artifact id is
-the module name. `:calendar-bom` publishes a `java-platform` POM with constraints for all seven
-modules (`60` published artifact directories in total). `calendarviewsample` is not published.
+the module name. `:calendar-bom` publishes a `java-platform` POM with constraints for all eight
+modules (`62` published artifact directories in total). `calendarviewsample` is not published.
 `jitpack.yml` pins JDK 17 for the JitPack build and publishes the BOM together with the modules.
 
 ```bash
@@ -200,15 +204,16 @@ modules (`60` published artifact directories in total). `calendarviewsample` is 
   :calendar-solarHijri-native:publishToMavenLocal \
   :calendar-chinese-native:publishToMavenLocal \
   :calendar-chinese-compose:publishToMavenLocal \
+  :calendar-glance:publishToMavenLocal \
   :calendar-bom:publishToMavenLocal
 ```
 
-Artifacts land in `~/.m2/repository/com/github/mortezasun/android-calendarview/`. Verify all 60
+Artifacts land in `~/.m2/repository/com/github/mortezasun/android-calendarview/`. Verify all 62
 publication directories, archive contents, and every Gradle Module Metadata reference, then run the
 isolated JVM and minified Android release consumers (pass the same Maven repository used above):
 
 ```bash
-bash scripts/verify-publication.sh /tmp/m2-review 3.1.0-beta
+bash scripts/verify-publication.sh /tmp/m2-review 3.1.1
 ./gradlew -p tools/consumer-check :jvm-consumer:run :android-consumer:assembleRelease \
   -PconsumerRepo=/tmp/m2-review
 ```
@@ -219,7 +224,7 @@ must depend on `...:library` in compile scope (and `calendar-solarHijri` on
 `calendar-solarHijri-native`; `calendar-chinese-compose` on `calendar-chinese-native` and
 `calendar-gregorian`), no calendar module may carry a third-party calendar dependency (the Hijri
 chronology comes from the platform; the Solar Hijri and Chinese engines are self-written), and the
-BOM must list all seven modules in `dependencyManagement` with the root version. The Chinese
+BOM must list all eight modules in `dependencyManagement` with the root version. The Chinese
 engine POM must not reference AndroidX, Compose, Java date libraries or another calendar module.
 The shared POM fields (name, description, URL, license, developer, SCM) come from the root build.
 Maven Central signing and upload are not configured. JitPack built release `2.1.0` and `3.0.0`

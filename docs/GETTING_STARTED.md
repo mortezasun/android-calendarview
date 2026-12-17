@@ -42,6 +42,9 @@ dependencies {
     // Chinese lunisolar pure KMP engine and optional Compose facade:
     implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native:3.1.1")
     implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose:3.1.1")
+
+    // Android-only Glance app widgets:
+    implementation("com.github.mortezasun.android-calendarview:calendar-glance:3.1.1")
 }
 ```
 
@@ -65,7 +68,7 @@ kotlin {
 
 ### Bill of Materials (BOM)
 
-The BOM constrains all seven published modules at the same version (`3.1.1`):
+The BOM constrains all eight published modules at the same version (`3.1.1`):
 
 ```kotlin
 dependencies {
@@ -76,6 +79,7 @@ dependencies {
     implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native")
     implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native")
     implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose")
+    implementation("com.github.mortezasun.android-calendarview:calendar-glance")
 }
 ```
 
@@ -168,7 +172,7 @@ cd android-calendarview
 
 # Multiplatform unit tests
 ./gradlew jvmTest                                 # KMP JVM tests across all 7 modules
-./gradlew testAndroidHostTest                     # Shared commonTest suites on Android host
+./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
 ./gradlew :calendarviewsample:testDebugUnitTest   # Sample JVM unit tests
 ./gradlew jsNodeTest jsBrowserTest                # Kotlin/JS Node.js and headless Chrome suites
 ./gradlew :calendar-chinese-native:linuxX64Test   # Kotlin/Native engine fixtures
@@ -187,11 +191,11 @@ bash scripts/api-check.sh
 ./gradlew :dokkaGenerate                          # Output: build/dokka/html/index.html
 ./gradlew :benchmarks:mainBenchmark               # Standalone JVM benchmark baseline
 
-# Publish all 7 library modules + BOM to ~/.m2
+# Publish all 8 library modules + BOM to ~/.m2
 ./gradlew :library:publishToMavenLocal :calendar-gregorian:publishToMavenLocal \
   :calendar-hijri:publishToMavenLocal :calendar-solarHijri:publishToMavenLocal \
   :calendar-solarHijri-native:publishToMavenLocal :calendar-chinese-native:publishToMavenLocal \
-  :calendar-chinese-compose:publishToMavenLocal \
+  :calendar-chinese-compose:publishToMavenLocal :calendar-glance:publishToMavenLocal \
   :calendar-bom:publishToMavenLocal
 ```
 

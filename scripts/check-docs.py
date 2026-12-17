@@ -526,8 +526,9 @@ check_class_inventory()
 
 # --- Unit-test inventory ---------------------------------------------------------------------
 # The same @Test counting feeds the JVM, Android-host, sample, JS and Wasm counts the docs quote.
-# All seven published modules target jvm, js and wasmJs; all but the pure :calendar-chinese-native
-# engine also target Android, and :calendarviewsample/:kmp-sample are separate sample suites.
+# The seven KMP modules target jvm, js and wasmJs; all but the pure :calendar-chinese-native
+# engine also target Android. The Android-only :calendar-glance module is modeled separately.
+# :calendarviewsample and :kmp-sample are separate sample suites.
 # The count is static: it sees @Test annotations, not Gradle test filters or @Ignore.
 LIBRARY_MODULES = (
     "library",
@@ -538,11 +539,9 @@ LIBRARY_MODULES = (
     "calendar-chinese-native",
     "calendar-chinese-compose",
 )
-ANDROID_MODULES = tuple(
-    module for module in LIBRARY_MODULES if module != "calendar-chinese-native"
-)
 UNIT_TEST_SOURCE_SETS = {
     **{module: {"commonTest", "jvmTest"} for module in LIBRARY_MODULES},
+    "calendar-glance": {"androidHostTest"},
     "calendarviewsample": {"test"},
     "kmp-sample": {"commonTest"},
 }
@@ -562,12 +561,15 @@ def test_inventory() -> tuple[dict[str, int], dict[str, int]]:
     }
     jvm = {module: count_test_directory(f"{module}/src/jvmTest") for module in LIBRARY_MODULES}
     common_total = sum(common.values())
+    glance_host = count_test_directory("calendar-glance/src/androidHostTest")
     counts = {
         "common": common_total,
         "jvm": common_total + sum(jvm.values()),
         "library_jvm": jvm["library"],
         "chinese_compose_jvm": jvm["calendar-chinese-compose"],
-        "android_host": sum(common[module] for module in ANDROID_MODULES),
+        # Shared suites of the six Android KMP modules plus the Android-only Glance host tests.
+        "android_host": common_total - common["calendar-chinese-native"] + glance_host,
+        "glance_host": glance_host,
         "kmp_sample": count_test_directory("kmp-sample/src/commonTest"),
         "sample": count_test_directory("calendarviewsample/src/test"),
         "js": common_total,
@@ -617,11 +619,11 @@ def gradle_block(build: str, header: str) -> str | None:
 
 
 def check_sample_targets() -> None:
-    """The 68 sample tests and the +10 counts depend on the sample module wiring."""
+    """The 71 sample tests and the +10 counts depend on the sample module wiring."""
     sample = read("calendarviewsample/build.gradle.kts")
     if sample and not re.search(r"android\.application", sample):
         fail(
-            "calendarviewsample: no Android application plugin, but the documented 68 "
+            "calendarviewsample: no Android application plugin, but the documented 71 "
             "sample tests need testDebugUnitTest"
         )
     build = read("kmp-sample/build.gradle.kts")
@@ -675,13 +677,19 @@ def check_test_targets() -> None:
             if has_android:
                 fail(
                     "calendar-chinese-native: declares an Android target, but the docs count "
-                    "six Android modules and exclude it"
+                    "seven Android modules and exclude it"
                 )
         elif not has_android:
             fail(
                 f"{module}: no Android target, but the documented Android-host count "
                 "includes it"
             )
+    glance_build = read("calendar-glance/build.gradle.kts")
+    if glance_build:
+        if ANDROID_TARGET.search(glance_build) is None:
+            fail("calendar-glance: no Android target, but its host tests are documented")
+        if not re.search(r"withHostTest", glance_build):
+            fail("calendar-glance: no withHostTest, but its host tests are documented")
     check_sample_targets()
 
 
@@ -695,9 +703,15 @@ TEST_COUNT_CLAIMS = (
     CountClaim(
         "AGENTS.md",
         "Android-host test command",
-        r"# (?P<android_host>\d+) shared tests on the Android host "
+        r"# (?P<android_host>\d+) tests on the Android host "
         r"\(\+(?P<kmp_sample>\d+) in :kmp-sample\)",
         {"android_host": "android_host", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
+        "AGENTS.md",
+        "Glance host test command",
+        r"# (?P<glance_host>\d+) Android host tests",
+        {"glance_host": "glance_host"},
     ),
     CountClaim(
         "AGENTS.md",
@@ -725,6 +739,13 @@ TEST_COUNT_CLAIMS = (
         {"wasm_node": "wasm_node"},
     ),
     CountClaim(
+        "docs/GETTING_STARTED.md",
+        "Android-host test command",
+        r"# (?P<android_host>\d+) tests on the Android host "
+        r"\(\+(?P<kmp_sample>\d+) in :kmp-sample\)",
+        {"android_host": "android_host", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
         "docs/SETUP.md",
         "JVM test command",
         r"# (?P<jvm>\d+) KMP JVM tests across all 7 modules",
@@ -733,9 +754,15 @@ TEST_COUNT_CLAIMS = (
     CountClaim(
         "docs/SETUP.md",
         "Android-host test command",
-        r"# (?P<android_host>\d+) shared tests on the Android host "
+        r"# (?P<android_host>\d+) tests on the Android host "
         r"\(\+(?P<kmp_sample>\d+) in :kmp-sample\)",
         {"android_host": "android_host", "kmp_sample": "kmp_sample"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "Glance host test command",
+        r"# (?P<glance_host>\d+) Android host tests",
+        {"glance_host": "glance_host"},
     ),
     CountClaim(
         "docs/SETUP.md",
@@ -787,7 +814,7 @@ TEST_COUNT_CLAIMS = (
     CountClaim(
         "docs/SETUP.md",
         "Android-host inventory",
-        r"`testAndroidHostTest` runs (?P<android_host>\d+) tests across the six Android KMP "
+        r"`testAndroidHostTest` runs (?P<android_host>\d+) tests across the seven Android KMP "
         r"modules \(plus (?P<kmp_sample>\d+) in `:kmp-sample`\)",
         {"android_host": "android_host", "kmp_sample": "kmp_sample"},
     ),

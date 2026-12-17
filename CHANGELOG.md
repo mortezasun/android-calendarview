@@ -7,6 +7,10 @@ the next release is approved.
 
 ### Added
 
+- Android-only `:calendar-glance` module with `GlanceCalendarWidget`, `GlanceCalendarMonthGrid`,
+  `GlanceCalendarHeatmap` and `WidgetBitmapUtils`, wired into the BOM, publishing, API guard, Dokka
+  and docs; the Android sample adds a Home Screen widget and a Wear OS Remote Compose widget
+  (ADR 0010).
 - `calendarMonthMinWidth(showWeekNumbers, dayWidth, weekNumberColumnWidth)` in `:library` returns the
   336 dp / 376 dp minimum that keeps 48 dp day cells; the sample delegates to it.
 - `GregorianChineseCalendarMonth` now accepts `isDateEnabled` and `dayContent` like the other month

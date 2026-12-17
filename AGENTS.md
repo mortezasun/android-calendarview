@@ -41,21 +41,24 @@ is not part of your task and never reset, stash or overwrite it without explicit
   - Compose/UI modules (`:library`, `:calendar-gregorian`, `:calendar-hijri`, `:calendar-solarHijri`,
     `:calendar-solarHijri-native`, `:calendar-chinese-compose`) target `android`, `jvm`, `iosArm64`,
     `iosSimulatorArm64`, `macosArm64`, `js` (`browser` + `nodejs`), and `wasmJs` (`browser`).
+  - Android-only Glance widget module (`:calendar-glance`) targets `android`; it depends on
+    `:library` and Jetpack Glance.
   - Pure KMP engine (`:calendar-chinese-native`) targets `jvm`, `linuxX64`, `linuxArm64`, `mingwX64`,
     `iosX64`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `js` (`browser` + `nodejs`), and `wasmJs`
     (`browser` + `nodejs`).
-  - `:calendar-bom` constrains all 7 published modules (60 published artifact directories total);
+  - `:calendar-bom` constrains all 8 published modules (62 published artifact directories total);
     `:calendarviewsample` is the Android demo app; `:benchmarks` is a standalone JVM performance
     module outside the published set.
 - Shared code lives in `commonMain`; `jvmMain`/`androidMain` hold platform hooks and conversions,
   `appleMain` holds shared Apple actuals (`iOS`/`macOS`), and `webMain`/`jsMain`/`wasmJsMain` hold
-  JS/Wasm browser/Node formatters.
+  JS/Wasm browser/Node formatters. `:calendar-glance` is Android-only and has no `commonMain` code.
 - Public API lives in `com.develotter.calendarview.*`; calendar-specific types live in
   `com.develotter.calendarview.calendars.*`.
 - Toolchain: Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`,
   Compose BOM `2026.12.00`, `compileSdk 37.1` (`platforms;android-37.1`), `minSdk` 27, Java 17.
-- UI is **100% Jetpack Compose**. There are no XML layouts, no ViewBinding, no custom view
-  measurement, no ViewModel/Flow, no DI framework, no network and no persistence layer.
+- UI is **Jetpack Compose** (the Android-only `:calendar-glance` module uses Jetpack Glance).
+  There are no XML layouts, no ViewBinding, no custom view measurement, no ViewModel/Flow, no DI
+  framework, no network and no persistence layer.
 
 ## Architecture conventions
 
@@ -75,6 +78,10 @@ is not part of your task and never reset, stash or overwrite it without explicit
 - Public composables are **controlled and stateless**. The caller owns selection, navigation and
   the visible month; the library only renders and reports clicks. Do not add internal mutable
   state for values the caller already owns.
+- Glance widgets are an Android-only product surface in `:calendar-glance`. `GlanceCalendarWidget`
+  wraps content in `GlanceTheme`; `GlanceCalendarMonthGrid` and `GlanceCalendarHeatmap` are
+  stateless and take caller-owned month/heatmap data. The Wear sample uses Remote Compose in
+  `:calendarviewsample`, not in the library.
 - Every engine month snapshot implements `CalendarMonthData`; `toHeatmap()` is the shared
   month-to-heatmap adapter. Month arithmetic and saveable visible-month state live in the engine
   modules (`*MonthState.kt`); `CalendarMonthNavigationState` and `CalendarMonthHeader` stay
@@ -105,19 +112,21 @@ These commands pass on Linux with OpenJDK `17.0.21`, Android SDK Platform `37.1`
 ```bash
 bash ./gradlew :calendarviewsample:assembleDebug       # builds library + all calendar modules
 bash ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
-bash ./gradlew testAndroidHostTest                     # 267 shared tests on the Android host (+10 in :kmp-sample)
-bash ./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample unit tests
+bash ./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
+bash ./gradlew :calendarviewsample:testDebugUnitTest   # 71 sample unit tests
+bash ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 274)
+bash ./gradlew :calendar-glance:lint
 bash ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner across all 7 modules
 bash ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm tests on Node.js
 bash ./gradlew wasmJsBrowserTest                       # 283 Wasm tests in headless Chrome across all 7 modules (+10 in :kmp-sample)
 bash ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
-bash ./gradlew lint                                    # Android Lint, all six KMP modules + sample
+bash ./gradlew lint                                    # Android Lint, all seven Android KMP modules + sample
 bash ./gradlew :library:compileAndroidDeviceTest       # 25 instrumented tests (compile only, no emulator)
 bash ./gradlew :calendarviewsample:compileDebugAndroidTestKotlin # 35 sample instrumentation tests (compile only)
 bash ./gradlew :calendarviewsample:assembleRelease     # unsigned release APK
 bash ./gradlew assembleAndroidMain :calendar-chinese-native:jvmJar  # AARs + engine JVM jar
 bash scripts/check-commonmain-purity.sh                # commonMain purity check
-bash scripts/api-check.sh                              # public JVM API diff against api/*.api
+bash scripts/api-check.sh                              # public/protected JVM API diff against api/*.api
 bash ./gradlew iosArm64MainKlibrary iosSimulatorArm64MainKlibrary macosArm64MainKlibrary \
   :calendar-chinese-native:linuxArm64MainKlibrary :calendar-chinese-native:mingwX64MainKlibrary \
   :calendar-chinese-native:iosX64MainKlibrary          # cross-compile all Apple/ARM/Windows KLIBs
@@ -128,6 +137,7 @@ bash ./gradlew :library:publishToMavenLocal :calendar-gregorian:publishToMavenLo
   :calendar-hijri:publishToMavenLocal :calendar-solarHijri:publishToMavenLocal \
   :calendar-solarHijri-native:publishToMavenLocal :calendar-chinese-native:publishToMavenLocal \
   :calendar-chinese-compose:publishToMavenLocal \
+  :calendar-glance:publishToMavenLocal \
   :calendar-bom:publishToMavenLocal -Dmaven.repo.local=/tmp/m2-verify
 bash scripts/verify-publication.sh /tmp/m2-verify 3.1.1
 bash ./gradlew -p tools/consumer-check :jvm-consumer:run :android-consumer:assembleRelease \

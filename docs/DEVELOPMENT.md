@@ -136,9 +136,9 @@ The library is deliberately small:
    ```bash
    ./gradlew :calendarviewsample:assembleDebug
    ```
-4. Run `./gradlew jvmTest` (290 KMP JVM tests), `./gradlew testAndroidHostTest` (267 tests on the
+4. Run `./gradlew jvmTest` (290 KMP JVM tests), `./gradlew testAndroidHostTest` (274 tests on the
    Android host runtime plus 10 in `:kmp-sample`),
-   `./gradlew :calendarviewsample:testDebugUnitTest` (69 sample tests),
+   `./gradlew :calendarviewsample:testDebugUnitTest` (71 sample tests),
    `./gradlew jsNodeTest jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest`
    (Kotlin/JS and Kotlin/Wasm suites in Node.js and headless Chrome), and
    `./gradlew :calendar-chinese-native:linuxX64Test` (16 Kotlin/Native tests). The Compose UI,
@@ -165,13 +165,15 @@ bash scripts/api-check.sh --update # regenerates api/*.api after an intentional 
 ```
 
 CI runs the same check in the `assemble` job. The dump is generated with `javap` from the release
-AARs: it covers public JVM classes, constructors, methods and fields, but not Kotlin default
-values, annotations or source compatibility. Review `git diff api/` together with the public KDoc.
+AARs: it covers public JVM classes and their public and protected constructors, methods and fields,
+but not Kotlin default values, annotations or source compatibility. Review `git diff api/` together
+with the public KDoc.
 
-`gregorianOverlayData` is `internal` for the Gregorian-overlay tests. Kotlin mangles internal
-*members* but not internal *top-level functions*, so it appears as a public static method on the
-file facade class in JVM bytecode. The guard filters that exact name and rejects it if it appears
-again; the KLIB dump does not list it at all.
+`gregorianOverlayData` (for the Gregorian-overlay tests) and `buildGlanceMonthRows` (for the Glance
+host tests) are `internal`. Kotlin mangles internal *members* but not internal *top-level
+functions*, so they appear as public static methods on the file facade class in JVM bytecode. The
+guard filters those exact names and rejects them if they appear again; the KLIB dump does not list
+them at all.
 
 The five platform adapter objects (`HeatmapPlatformFormatter`, `GregorianPlatformFormatter`,
 `HijriPlatform`, `SolarHijriPlatform` and `ChinesePlatform`) are `internal` implementation
@@ -210,7 +212,7 @@ CI runs both guards across the `assemble`, `native-engine`, and `klib-api` jobs.
 
 ## Documentation and benchmarks
 
-Public KDoc is rendered by Dokka `2.3.0` for all seven published modules:
+Public KDoc is rendered by Dokka `2.3.0` for all eight published modules:
 
 ```bash
 ./gradlew :dokkaGenerate
@@ -232,7 +234,7 @@ The wrapper is on Gradle `9.9.3`, and the current tree targets Kotlin `2.5.0` wi
 Multiplatform `1.13.0` against `platforms;android-37.1` (while tagged `3.0.0` used Kotlin `2.4.21`
 and Compose Multiplatform `1.12.2`). After any wrapper or plugin upgrade, rerun the full gate
 stack: JVM/Android-host/JS/Wasm/Linux tests, `lint`, sample release, instrumentation compile
-checks, `api-check.sh`, `klib-api-check.sh`, `check-commonmain-purity.sh`, and 60-module
+checks, `api-check.sh`, `klib-api-check.sh`, `check-commonmain-purity.sh`, and 62-directory
 `verify-publication.sh`. Gradle `9.9.3` still reports an upstream deprecation warning from Dokka
 `2.3.0` (`Configuration.setVisible`); record any new warning and the plugin that owns it rather
 than suppressing it.
@@ -242,14 +244,14 @@ than suppressing it.
 - The published version lives once in the root `build.gradle.kts` (`allprojects` group and version)
   and is shared by every module. The artifact id is the module name: `library`,
   `calendar-gregorian`, `calendar-hijri`, `calendar-solarHijri`, `calendar-solarHijri-native`,
-  `calendar-chinese-native`, `calendar-chinese-compose`.
+  `calendar-chinese-native`, `calendar-chinese-compose`, `calendar-glance`.
 - All six Compose modules publish root metadata plus `-android` AAR, `-jvm` JAR, and `-iosarm64`,
   `-iossimulatorarm64`, `-macosarm64`, `-js`, and `-wasm-js` KLIB variants (with sources);
-  `:calendar-chinese-native` publishes root metadata plus `-jvm`, `-linuxx64`, `-linuxarm64`,
-  `-mingwx64`, `-iosx64`, `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, and `-wasm-js`
-  variants (60 directories total with `:calendar-bom`). Android consumers use `:calendar-chinese-native`'s
-  JVM variant. All share `com.github.mortezasun.android-calendarview`. `:calendarviewsample` is
-  not published.
+  `:calendar-glance` publishes root metadata plus an `-android` AAR; `:calendar-chinese-native`
+  publishes root metadata plus `-jvm`, `-linuxx64`, `-linuxarm64`, `-mingwx64`, `-iosx64`,
+  `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, and `-wasm-js` variants (62 directories
+  total with `:calendar-bom`). Android consumers use `:calendar-chinese-native`'s JVM variant. All
+  share `com.github.mortezasun.android-calendarview`. `:calendarviewsample` is not published.
 - `:calendar-bom` is a `java-platform` publication whose constraints use the same root version.
   Publish it together with the modules and update `jitpack.yml`/CI if the module set changes.
 - The shared POM block in the root build supplies name, description, URL, Apache-2.0 license,

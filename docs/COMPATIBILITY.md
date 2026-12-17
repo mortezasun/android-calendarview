@@ -5,7 +5,7 @@ open platform gates, is tracked in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Versioning
 
-The project follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`) for the seven published artifacts:
+The project follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`) for the eight published artifacts:
 
 - **MAJOR** for a breaking public API or behavior change that requires consumer action;
 - **MINOR** for additive API, new calendar options or new targets;
@@ -37,8 +37,9 @@ migration notes.
 ## Target support
 
 The six Compose modules target Android, JVM, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, JS
-(browser and Node.js) and Wasm (browser). `:calendar-chinese-native` adds `linuxX64`, `linuxArm64`,
-`mingwX64` and `iosX64`, and has no Android target.
+(browser and Node.js) and Wasm (browser). `:calendar-glance` is Android-only.
+`:calendar-chinese-native` adds `linuxX64`, `linuxArm64`, `mingwX64` and `iosX64`, and has no
+Android target.
 
 | Target | Artifact is published | Runtime test evidence |
 |--------|-----------------------|-----------------------|

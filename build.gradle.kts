@@ -89,6 +89,7 @@ val documentedModules = setOf(
     "calendar-solarHijri-native",
     "calendar-chinese-native",
     "calendar-chinese-compose",
+    "calendar-glance",
 )
 subprojects {
     if (name in documentedModules) {

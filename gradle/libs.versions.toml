@@ -10,6 +10,11 @@ espressoCore = "3.7.0"
 activityCompose = "1.13.0"
 composeBom = "2026.12.00"
 window = "1.5.1"
+glance = "1.2.0"
+glancePreview = "1.2.0"
+glanceWear = "1.0.0-alpha24"
+composeRemote = "1.0.0-alpha25"
+wearComposeRemote = "1.0.0-alpha17"
 dokka = "2.3.0"
 kotlinx-benchmark = "0.5.0"
 
@@ -19,6 +24,8 @@ androidx-activity-compose = { group = "androidx.activity", name = "activity-comp
 androidx-window = { group = "androidx.window", name = "window", version.ref = "window" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
@@ -30,6 +37,18 @@ compose-runtime-saveable = { module = "org.jetbrains.compose.runtime:runtime-sav
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }
+androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
+androidx-glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
+androidx-glance-preview = { group = "androidx.glance", name = "glance-preview", version.ref = "glancePreview" }
+androidx-glance-appwidget-preview = { group = "androidx.glance", name = "glance-appwidget-preview", version.ref = "glancePreview" }
+androidx-glance-wear = { group = "androidx.glance.wear", name = "wear", version.ref = "glanceWear" }
+androidx-glance-wear-core = { group = "androidx.glance.wear", name = "wear-core", version.ref = "glanceWear" }
+androidx-glance-wear-tooling-preview = { group = "androidx.glance.wear", name = "wear-tooling-preview", version.ref = "glanceWear" }
+androidx-compose-remote-creation-compose = { group = "androidx.compose.remote", name = "remote-creation-compose", version.ref = "composeRemote" }
+androidx-compose-remote-creation = { group = "androidx.compose.remote", name = "remote-creation", version.ref = "composeRemote" }
+androidx-compose-remote-core = { group = "androidx.compose.remote", name = "remote-core", version.ref = "composeRemote" }
+androidx-compose-remote-tooling-preview = { group = "androidx.compose.remote", name = "remote-tooling-preview", version.ref = "composeRemote" }
+androidx-wear-compose-remote-material3 = { group = "androidx.wear.compose.remote", name = "remote-material3", version.ref = "wearComposeRemote" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

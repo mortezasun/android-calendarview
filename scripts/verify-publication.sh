@@ -6,6 +6,7 @@
 # Kotlin Multiplatform layout:
 # - Compose modules publish root metadata plus -android, -jvm, -iosarm64, -iossimulatorarm64,
 #   -macosarm64, -js, and -wasm-js variants.
+# - :calendar-glance is Android-only and publishes root metadata plus an -android AAR.
 # - :calendar-chinese-native publishes root metadata plus -jvm, -linuxx64, -linuxarm64, -mingwx64,
 #   -iosx64, -iosarm64, -iossimulatorarm64, -macosarm64, -js, and -wasm-js variants.
 # Apple and Windows binaries are cross-compiled metadata/KLIBs; this gate verifies their files
@@ -46,6 +47,7 @@ COMPOSE_MODULES=(
     calendar-chinese-compose
 )
 COMPOSE_KLIB_TARGETS=(iosarm64 iossimulatorarm64 macosarm64 js wasm-js)
+ANDROID_MODULES=(calendar-glance)
 
 for module in "${COMPOSE_MODULES[@]}"; do
     dir="$BASE/$module/$VERSION"
@@ -68,6 +70,18 @@ for module in "${COMPOSE_MODULES[@]}"; do
         for suffix in .klib .pom .module -sources.jar; do
             require_file "$target_dir/${module}-${target}-${VERSION}${suffix}"
         done
+    done
+done
+
+for module in "${ANDROID_MODULES[@]}"; do
+    dir="$BASE/$module/$VERSION"
+    for suffix in .jar .pom .module -sources.jar -kotlin-tooling-metadata.json; do
+        require_file "$dir/${module}-${VERSION}${suffix}"
+    done
+
+    android_dir="$BASE/${module}-android/$VERSION"
+    for suffix in .aar .pom .module -sources.jar; do
+        require_file "$android_dir/${module}-android-${VERSION}${suffix}"
     done
 done
 
@@ -147,6 +161,7 @@ compose_modules = [
     "calendar-solarHijri-native",
     "calendar-chinese-compose",
 ]
+android_modules = ["calendar-glance"]
 compose_klib_targets = [
     "iosarm64",
     "iossimulatorarm64",
@@ -181,6 +196,9 @@ for module in compose_modules:
     module_files.append(base / f"{module}-jvm" / version / f"{module}-jvm-{version}.module")
     for target in compose_klib_targets:
         module_files.append(base / f"{module}-{target}" / version / f"{module}-{target}-{version}.module")
+for module in android_modules:
+    module_files.append(base / module / version / f"{module}-{version}.module")
+    module_files.append(base / f"{module}-android" / version / f"{module}-android-{version}.module")
 
 for module_file in module_files:
     failures.extend(check_module(module_file))
@@ -220,6 +238,18 @@ for module in compose_modules:
         klib = base / f"{module}-{target}" / version / f"{module}-{target}-{version}.klib"
         check_zip(klib, ["default/manifest", "default/linkdata/"], f"{module} {target} klib")
 
+for module in android_modules:
+    check_zip(
+        base / module / version / f"{module}-{version}.jar",
+        ["META-INF/kotlin-project-structure-metadata.json"],
+        f"{module} metadata jar",
+    )
+    check_zip(
+        base / f"{module}-android" / version / f"{module}-android-{version}.aar",
+        ["classes.jar"],
+        f"{module} AAR",
+    )
+
 
 def pom_dependencies(path):
     tree = ET.parse(path)
@@ -254,6 +284,7 @@ for module in (
     "calendar-solarHijri",
     "calendar-solarHijri-native",
     "calendar-chinese-compose",
+    "calendar-glance",
 ):
     module_pom = base / module / version / f"{module}-{version}.pom"
     if module_pom.is_file():
@@ -284,6 +315,7 @@ if bom_pom.is_file():
         "calendar-solarHijri-native",
         "calendar-chinese-native",
         "calendar-chinese-compose",
+        "calendar-glance",
     ]
     for artifact in expected:
         if (group, artifact) not in dependencies:

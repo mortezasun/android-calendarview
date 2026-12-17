@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">calendarviewsample</string>
+    <string name="calendar_widget_description">Monthly Gregorian calendar widget</string>
+    <string name="calendar_widget_today">Today</string>
+    <string name="wear_calendar_widget_label">Calendar</string>
+    <string name="wear_calendar_widget_description">Shows today and the current week or month calendar</string>
 </resources>
