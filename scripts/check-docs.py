@@ -3,7 +3,7 @@
 
 Checks:
   * the root publication version is repeated consistently in the files that describe the current
-    release (README, Getting Started, AGENTS, the sample, the status header and the consumer BOMs);
+    release (README, Getting Started, AGENTS, the samples, the status header and the consumer BOMs);
   * the instrumentation inventory and the JVM, Android-host, sample, JS and Wasm test counts
     quoted in the current-state docs match the `@Test` methods in the test source sets;
   * every workflow branch trigger targets the documented `master` branch;
@@ -65,15 +65,16 @@ if VERSION:
             f"root version is {VERSION}"
         )
 
-    sample = read("calendarviewsample/build.gradle.kts")
-    version_name = re.search(r'versionName\s*=\s*"([^"]+)"', sample)
-    if not version_name:
-        fail("calendarviewsample/build.gradle.kts: missing versionName")
-    elif version_name.group(1) != VERSION:
-        fail(
-            f"calendarviewsample/build.gradle.kts: versionName is {version_name.group(1)}, "
-            f"root version is {VERSION}"
-        )
+    for module in ("calendarviewsample", "calendarwearsample"):
+        sample = read(f"{module}/build.gradle.kts")
+        version_name = re.search(r'versionName\s*=\s*"([^"]+)"', sample)
+        if not version_name:
+            fail(f"{module}/build.gradle.kts: missing versionName")
+        elif version_name.group(1) != VERSION:
+            fail(
+                f"{module}/build.gradle.kts: versionName is {version_name.group(1)}, "
+                f"root version is {VERSION}"
+            )
 
     status = read("docs/PROJECT_STATUS.md")
     status_version = re.search(r"^Version: `([^`]+)`", status, re.MULTILINE)
@@ -528,7 +529,7 @@ check_class_inventory()
 # The same @Test counting feeds the JVM, Android-host, sample, JS and Wasm counts the docs quote.
 # The seven KMP modules target jvm, js and wasmJs; all but the pure :calendar-chinese-native
 # engine also target Android. The Android-only :calendar-glance module is modeled separately.
-# :calendarviewsample and :kmp-sample are separate sample suites.
+# :calendarviewsample, :calendarwearsample and :kmp-sample are separate sample suites.
 # The count is static: it sees @Test annotations, not Gradle test filters or @Ignore.
 LIBRARY_MODULES = (
     "library",
@@ -543,6 +544,7 @@ UNIT_TEST_SOURCE_SETS = {
     **{module: {"commonTest", "jvmTest"} for module in LIBRARY_MODULES},
     "calendar-glance": {"androidHostTest"},
     "calendarviewsample": {"test"},
+    "calendarwearsample": {"test"},
     "kmp-sample": {"commonTest"},
 }
 
@@ -562,6 +564,8 @@ def test_inventory() -> tuple[dict[str, int], dict[str, int]]:
     jvm = {module: count_test_directory(f"{module}/src/jvmTest") for module in LIBRARY_MODULES}
     common_total = sum(common.values())
     glance_host = count_test_directory("calendar-glance/src/androidHostTest")
+    sample = count_test_directory("calendarviewsample/src/test")
+    wear_sample = count_test_directory("calendarwearsample/src/test")
     counts = {
         "common": common_total,
         "jvm": common_total + sum(jvm.values()),
@@ -571,7 +575,9 @@ def test_inventory() -> tuple[dict[str, int], dict[str, int]]:
         "android_host": common_total - common["calendar-chinese-native"] + glance_host,
         "glance_host": glance_host,
         "kmp_sample": count_test_directory("kmp-sample/src/commonTest"),
-        "sample": count_test_directory("calendarviewsample/src/test"),
+        "sample": sample,
+        "wear_sample": wear_sample,
+        "samples_total": sample + wear_sample,
         "js": common_total,
         "wasm_browser": common_total,
         "per_runner": common_total,
@@ -620,12 +626,13 @@ def gradle_block(build: str, header: str) -> str | None:
 
 def check_sample_targets() -> None:
     """The 71 sample tests and the +10 counts depend on the sample module wiring."""
-    sample = read("calendarviewsample/build.gradle.kts")
-    if sample and not re.search(r"android\.application", sample):
-        fail(
-            "calendarviewsample: no Android application plugin, but the documented 71 "
-            "sample tests need testDebugUnitTest"
-        )
+    for module in ("calendarviewsample", "calendarwearsample"):
+        sample = read(f"{module}/build.gradle.kts")
+        if sample and not re.search(r"android\.application", sample):
+            fail(
+                f"{module}: no Android application plugin, but its sample tests "
+                "need testDebugUnitTest"
+            )
     build = read("kmp-sample/build.gradle.kts")
     if not build:
         return
@@ -721,6 +728,12 @@ TEST_COUNT_CLAIMS = (
     ),
     CountClaim(
         "AGENTS.md",
+        "Wear sample test command",
+        r"# (?P<wear_sample>\d+) Wear sample unit tests",
+        {"wear_sample": "wear_sample"},
+    ),
+    CountClaim(
+        "AGENTS.md",
         "JS test command",
         r"# (?P<js>\d+) JS tests per runner across all 7 modules",
         {"js": "js"},
@@ -769,6 +782,12 @@ TEST_COUNT_CLAIMS = (
         "sample test command",
         r"# (?P<sample>\d+) sample JVM tests",
         {"sample": "sample"},
+    ),
+    CountClaim(
+        "docs/SETUP.md",
+        "Wear sample test command",
+        r"# (?P<wear_sample>\d+) Wear sample unit tests",
+        {"wear_sample": "wear_sample"},
     ),
     CountClaim(
         "docs/SETUP.md",
@@ -834,8 +853,13 @@ TEST_COUNT_CLAIMS = (
     CountClaim(
         "docs/SETUP.md",
         "sample inventory",
-        r"The sample keeps (?P<sample>\d+) JVM tests in `src/test`",
-        {"sample": "sample"},
+        r"The Android sample apps keep (?P<samples_total>\d+) JVM tests in `src/test` in total "
+        r"\(`:calendarviewsample` (?P<sample>\d+), `:calendarwearsample` (?P<wear_sample>\d+)\)",
+        {
+            "samples_total": "samples_total",
+            "sample": "sample",
+            "wear_sample": "wear_sample",
+        },
     ),
     CountClaim(
         "docs/DEVELOPMENT.md",
@@ -853,8 +877,8 @@ TEST_COUNT_CLAIMS = (
     CountClaim(
         "docs/DEVELOPMENT.md",
         "sample test step",
-        r"\((?P<sample>\d+) sample tests\)",
-        {"sample": "sample"},
+        r"\((?P<samples_total>\d+) sample tests\)",
+        {"samples_total": "samples_total"},
     ),
 )
 

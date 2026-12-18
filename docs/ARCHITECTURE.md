@@ -30,10 +30,11 @@ The architecture follows standard Compose state and rendering patterns:
 | `:calendar-bom` | `java-platform` constraints for the eight published library artifacts; no runtime classes. |
 | `:benchmarks` | Standalone Kotlin/JVM kotlinx-benchmark module for Gregorian/Hijri month calculations and the shared heatmap adapters. Not published and not part of `check`/`build`. |
 | `:calendarviewsample` | Interactive Material 3 Compose Android demo app (`Home`, `Calendars`, `Playground`, `Heatmaps`) illustrating dynamic secondary calendars, configuration, selection modes, navigation, dialogs, and heatmaps. |
+| `:calendarwearsample` | Wear OS-only sample app with a Remote Compose Glance Wear widget and a scrollable Gregorian month screen. Not published. |
 
 ### Dependency Rules
 
-- The dependency graph is strictly one-way: `calendar-* -> library` (except the standalone engine), `calendar-chinese-compose -> calendar-chinese-native + library`, `calendar-glance -> library`, `calendarviewsample -> all`.
+- The dependency graph is strictly one-way: `calendar-* -> library` (except the standalone engine), `calendar-chinese-compose -> calendar-chinese-native + library`, `calendar-glance -> library`, `calendarviewsample -> all`, `calendarwearsample -> library + calendar-gregorian`.
 - `:library` does not depend on any specific calendar engine or third-party calendar library.
 - `:calendar-chinese-native` depends only on the Kotlin standard library. `:calendar-chinese-compose` is the optional Compose facade that depends on it; no non-Chinese module depends on either Chinese module.
 - `calendar-solarHijri` reuses the dependency-free `:calendar-solarHijri-native` engine through `api`, so it declares no third-party calendar dependency.
@@ -118,8 +119,8 @@ State is managed declaratively and cleanly separated from UI rendering:
 `CalendarMonthData`, `CalendarDayCell`, `HeatmapMonthData`, and `HeatmapDayData`, and on Jetpack
 Glance for the widget primitives. `GlanceCalendarWidget` wraps its content in `GlanceTheme`;
 `GlanceCalendarMonthGrid` and `GlanceCalendarHeatmap` are stateless renderers. The module owns no
-selection or visible-month state. The Wear OS sample uses Remote Compose in `:calendarviewsample`;
-the library module does not depend on Wear. See [ADR 0010](decisions/0010-android-glance-widget-module.md).
+selection or visible-month state. The Wear OS sample app lives in `:calendarwearsample` using
+Remote Compose and Glance Wear; the library module does not depend on Wear. See [ADR 0010](decisions/0010-android-glance-widget-module.md).
 
 ---
 

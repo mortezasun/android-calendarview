@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <!-- Preview tooling is debug-only; its libraries are not on the release classpath. -->
-    <uses-sdk tools:overrideLibrary="androidx.glance.wear.tooling.preview,androidx.compose.remote.tooling.preview,androidx.compose.remote.player.compose,androidx.compose.remote.player.core" />
-
-</manifest>

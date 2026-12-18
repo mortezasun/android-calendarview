@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wear_app_name">Calendar Wear Sample</string>
+    <string name="wear_calendar_widget_label">Calendar</string>
+    <string name="wear_calendar_widget_description">Shows today and the current week or month calendar</string>
+</resources>

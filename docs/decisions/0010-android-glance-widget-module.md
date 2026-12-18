@@ -22,8 +22,8 @@ Add `:calendar-glance` as a separate Android-only Kotlin Multiplatform module.
    accessibility label can append a caller-localized `todayDescription`.
 4. **Distribution.** The module is in the BOM, JitPack/publishing lists, API guard, Dokka set and
    docs guard. It publishes root metadata plus an `-android` AAR.
-5. **Wear.** The Wear OS sample uses Remote Compose in `:calendarviewsample`; the library module
-   does not depend on Wear.
+5. **Wear.** The Wear OS sample app lives in `:calendarwearsample` using Remote Compose; the library
+   module does not depend on Wear.
 
 ## Consequences
 

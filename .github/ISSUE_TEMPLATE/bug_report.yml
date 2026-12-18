@@ -34,6 +34,7 @@ body:
         - calendar-glance
         - calendar-bom
         - calendarviewsample (demo)
+        - calendarwearsample (Wear OS demo)
         - kmp-sample (demo)
     validations:
       required: true

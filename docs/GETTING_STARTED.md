@@ -160,7 +160,8 @@ Requirements:
 
 Toolchain (`3.1.1` multi-target release line): Kotlin `2.5.0`,
 Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`, Compose BOM `2026.12.00`,
-`compileSdk` 37.1, `minSdk` 27. See [SETUP.md](SETUP.md) for detailed environment notes.
+`compileSdk` 37.1, `minSdk` 27 (`:calendarwearsample` 30). See [SETUP.md](SETUP.md) for detailed
+environment notes.
 
 ```bash
 git clone https://github.com/mortezasun/android-calendarview.git
@@ -168,12 +169,14 @@ cd android-calendarview
 
 # Sample APKs
 ./gradlew :calendarviewsample:assembleDebug
+./gradlew :calendarwearsample:assembleDebug
 ./gradlew :calendarviewsample:assembleRelease
 
 # Multiplatform unit tests
 ./gradlew jvmTest                                 # KMP JVM tests across all 7 modules
 ./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
 ./gradlew :calendarviewsample:testDebugUnitTest   # Sample JVM unit tests
+./gradlew :calendarwearsample:testDebugUnitTest   # Wear OS sample unit tests
 ./gradlew jsNodeTest jsBrowserTest                # Kotlin/JS Node.js and headless Chrome suites
 ./gradlew :calendar-chinese-native:linuxX64Test   # Kotlin/Native engine fixtures
 ./gradlew :calendar-chinese-native:wasmJsNodeTest # Pure Kotlin/Wasm engine fixtures

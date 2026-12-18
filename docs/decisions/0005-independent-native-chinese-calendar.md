@@ -21,4 +21,4 @@ Existing Compose APIs remain unchanged. KMP/Kotlin-Native support of the engine 
 
 Benefits: engine usable without UI, clear dependency verification, identical calculation across platforms, additive introduction. Costs: two publications, dataset maintenance, and additional Native CI. A single Android module would be simpler, but would make true UI independence and Native verification harder. A complete KMP migration of all existing modules is a separate architectural task.
 
-Binding execution: [Release plan](../../RELEASE_PLAN_2.4.0.md), [Specification](../CHINESE_CALENDAR_SPEC.md), [Quality](../CHINESE_CALENDAR_QUALITY.md).
+Binding execution: [Release record](../releases/2.4.0.md), [Specification](../CHINESE_CALENDAR_SPEC.md), [Quality](../CHINESE_CALENDAR_QUALITY.md).

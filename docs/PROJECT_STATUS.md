@@ -1,8 +1,33 @@
 # Project status
 
-Last updated: 2026-12-17 (UTC)
+Last updated: 2026-12-18 (UTC)
 Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
+
+## Wear OS sample split (`master`, 2026-12-18)
+
+- **Separate Wear OS module.** `:calendarwearsample` is a Wear OS-only app module (`minSdk` 30).
+  It hosts `CalendarWearActivity` (dark Material 3 theme, scrollable Gregorian month grid) and
+  the Glance Wear widget (`CalendarSampleWearWidget`, one-week `SMALL` / three-week `LARGE`) with
+  its previews, 2 unit tests, manifest entries, resources and icons. `:calendarviewsample` keeps
+  the phone demo and no longer depends on Glance Wear or Remote Compose; the sample total stays
+  71 tests (`:calendarviewsample` 69, `:calendarwearsample` 2). The module is in
+  `settings.gradle.kts`, Android verification and the docs guard.
+- **Verified locally (2026-12-18, Windows, JDK 17, SDK 37.1):**
+  `:calendarwearsample:assembleDebug`, `:calendarwearsample:assembleRelease`,
+  `:calendarwearsample:testDebugUnitTest` (2 tests), `:calendarwearsample:lint`,
+  `:calendarviewsample:assembleDebug`, `:calendarviewsample:testDebugUnitTest` (69 tests),
+  `:calendarviewsample:lint` and `:calendarviewsample:compileDebugAndroidTestKotlin` pass. The
+  debug APK was installed on the Wear OS Large Round emulator (API 37): `CalendarWearActivity`
+  opened without a crash, showed the centered December 2026 title, single-letter weekday row,
+  two-digit day cells and vertical scrolling, selected today (18) and moved the selection to day
+  10 on tap while today kept its border. `EXTRA_EPOCH_DAY` with day 20468 opened January 2026 with
+  day 15 selected on a warm launch with the widget's `NEW_TASK | CLEAR_TOP` flags; a cold start
+  with the same extra launched without a crash. The widget provider service resolves for the
+  `BIND_WIDGET_PROVIDER` action. `python3 scripts/check-docs.py` passes under WSL (no native
+  Python on the Windows host).
+- **Not verified:** the Glance Wear widget added to the carousel and rendered, or any physical
+  watch; the full `./gradlew build`.
 
 ## Build verification (`master`, 2026-12-13)
 
@@ -31,11 +56,11 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   `GlanceCalendarMonthGrid`, `GlanceCalendarHeatmap`, and `WidgetBitmapUtils`. It depends on
   `:library` for month/heatmap data and on Jetpack Glance 1.2.0. The module is in the BOM,
   JitPack/publishing lists, API guard, Dokka set, and docs guard.
-- **Sample widgets.** `:calendarviewsample` registers a Home Screen Glance widget and a Wear OS
-  Glance Wear widget. The Home widget uses a 5x6 cell area with 48dp day slots; the month grid
-  pads to six rows so its height stays stable. The Wear widget uses Remote Compose and switches
-  between a one-week `SMALL` layout and a three-week `LARGE` layout. The preview PNGs are 448x168
-  and 464x288.
+- **Sample widgets.** `:calendarviewsample` registers a Home Screen Glance widget and `:calendarwearsample`
+  registers a Wear OS Glance Wear widget. The Home widget uses a 5x6 cell area with 48dp day slots;
+  the month grid pads to six rows so its height stays stable. The Wear widget in `:calendarwearsample`
+  uses Remote Compose and switches between a one-week `SMALL` layout and a three-week `LARGE` layout.
+  The preview PNGs are 448x168 and 464x288.
 - **Verified locally (2026-12-12, Windows, JDK 17, SDK 37.1):**
   `:calendar-glance:testAndroidHostTest` (7 tests), `:calendar-glance:lint`,
   `:calendarviewsample:testDebugUnitTest` (71 tests), `:calendarviewsample:assembleDebug`, and
@@ -140,7 +165,7 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   45 s delay, because that build stopped before any test on two recent runs. `Android tablet
   verification` on `2a9c8a6` passed with 60 tests (25 library, 35 sample) and 0 failures while
   restarting the framework with the 512m limit. See
-  [ADAPTIVE_TABLET_CI.md](ADAPTIVE_TABLET_CI.md).
+  [CI.md](CI.md#android-instrumentation-and-tablet).
 - **Not run here:** the new macOS, iOS simulator and Linux ARM jobs, the distribution workflow and
   the Pages deployment. `actionlint 1.7.12`, the targeted tests and
   `python3 scripts/check-docs.py` pass locally.

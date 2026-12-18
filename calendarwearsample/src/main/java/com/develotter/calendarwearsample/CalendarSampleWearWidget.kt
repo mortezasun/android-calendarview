@@ -1,4 +1,4 @@
-package com.develotter.calendarviewsample
+package com.develotter.calendarwearsample
 
 import android.app.PendingIntent
 import android.content.Context
@@ -39,13 +39,6 @@ import com.develotter.calendarview.compose.CalendarDayCell
 import com.develotter.calendarview.compose.CalendarMonthData
 import java.time.LocalDate
 
-private val WearSurfaceColor = Color(0xFF1C1B1F)
-private val WearTitleColor = Color(0xFFE6E1E5)
-private val WearWeekdayColor = Color(0xFFCAC4D0)
-private val WearDayColor = Color(0xFFE6E1E5)
-private val WearTodayContainerColor = Color(0xFFD0BCFF)
-private val WearTodayContentColor = Color(0xFF381E72)
-
 /**
  * Wear OS Glance Widget Service for [CalendarSampleWearWidget].
  */
@@ -76,12 +69,12 @@ class CalendarSampleWearWidget : GlanceWearWidget() {
         val isLarge = params.containerType == ContainerInfo.CONTAINER_TYPE_LARGE
 
         return WearWidgetDocument(
-            background = WearWidgetBrush.color(WearSurfaceColor.rc),
+            background = WearWidgetBrush.color(WearSamplePalette.background.rc),
         ) {
             val openAppAction = rememberPendingIntentAction { ctx ->
-                val intent = Intent(ctx, LauncherActivity::class.java).apply {
+                val intent = Intent(ctx, CalendarWearActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra(LauncherActivity.EXTRA_EPOCH_DAY, todayEpochDay)
+                    putExtra(CalendarWearActivity.EXTRA_EPOCH_DAY, todayEpochDay)
                 }
                 PendingIntent.getActivity(
                     ctx,
@@ -124,7 +117,7 @@ internal fun WearCalendarWidgetContent(
     ) {
         RemoteText(
             text = monthData.title.rs,
-            color = WearTitleColor.rc,
+            color = WearSamplePalette.content.rc,
             modifier = RemoteModifier.padding(bottom = if (isLarge) 6.rdp else 4.rdp),
         )
 
@@ -142,7 +135,7 @@ internal fun WearCalendarWidgetContent(
                 ) {
                     RemoteText(
                         text = label.take(1).rs,
-                        color = WearWeekdayColor.rc,
+                        color = WearSamplePalette.weekday.rc,
                     )
                 }
             }
@@ -157,8 +150,12 @@ internal fun WearCalendarWidgetContent(
                 verticalAlignment = RemoteAlignment.CenterVertically,
             ) {
                 for (day in week) {
-                    val cellBg = if (day?.isToday == true) WearTodayContainerColor else Color.Transparent
-                    val textColor = if (day?.isToday == true) WearTodayContentColor else WearDayColor
+                    val cellBg = if (day?.isToday == true) WearSamplePalette.accent else Color.Transparent
+                    val textColor = if (day?.isToday == true) {
+                        WearSamplePalette.onAccent
+                    } else {
+                        WearSamplePalette.content
+                    }
                     RemoteBox(
                         modifier = RemoteModifier
                             .size(width = 24.rdp, height = if (isLarge) 22.rdp else 20.rdp)

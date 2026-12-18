@@ -42,7 +42,7 @@ A **Kotlin Multiplatform** Jetpack Compose calendar library built around a share
 
 ## 📱 Sample Apps
 
-Both sample apps use the same library. These screenshots come from the current debug builds.
+The sample apps use the same library. These screenshots come from the current debug builds.
 
 ![Android demo app and KMP sample](docs/images/samples/samples-hero.png)
 
@@ -62,8 +62,8 @@ Both sample apps use the same library. These screenshots come from the current d
   a day timeline and a month picker.
 - **KMP sample extras:** Playground with markers, RTL, custom style and dialog preview; English,
   German, Persian and Arabic; light, dark and three accent colors.
-- **Build:** `./gradlew :calendarviewsample:assembleDebug` and
-  `./gradlew :kmp-sample-android:assembleDebug`.
+- **Build:** `./gradlew :calendarviewsample:assembleDebug`,
+  `./gradlew :calendarwearsample:assembleDebug` and `./gradlew :kmp-sample-android:assembleDebug`.
 
 ---
 
@@ -82,6 +82,7 @@ Both sample apps use the same library. These screenshots come from the current d
 | `:calendar-bom` | `java-platform` version constraints for the eight published artifacts | – |
 | `:benchmarks` | Standalone JVM kotlinx-benchmark smoke suite (unpublished) | `jvm` |
 | `:calendarviewsample` | Interactive Android demo app showcasing all calendars & views (unpublished) | `android` |
+| `:calendarwearsample` | Wear OS-only sample app with the Glance Wear widget and Gregorian month screen (unpublished) | `android` |
 
 ### Runtime verification
 
@@ -168,7 +169,6 @@ For full examples across Hijri, Solar Hijri, Chinese, week/agenda views, month n
 | [Usage Guide](docs/USAGE_GUIDE.md) | Complete examples for all 5 calendar engines, selection modes, navigation, week/agenda, markers, adaptive columns, styling, heatmaps, and `CalendarMonthGrid` |
 | [Architecture](docs/ARCHITECTURE.md) | Module graph, rendering pipeline, epoch-day state, product views, and distribution layout |
 | [Project Status](docs/PROJECT_STATUS.md) | Verified checks, CI/JitPack history, and open platform/hardware gates |
-| [Kotlin 2.5 Upgrade](docs/KOTLIN_2_5_UPGRADE.md) | Kotlin `2.5.0` / Compose Multiplatform `1.13.0` upgrade notes and checklist |
 | [Platform Guides](docs/PLATFORM_GUIDES.md) · [Headless Engines](docs/HEADLESS_ENGINES.md) · [Hijri Conventions](docs/HIJRI_CONVENTIONS.md) | Per-target integration, Compose-free engine usage and the Hijri method choices |
 | [Compatibility](docs/COMPATIBILITY.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | SemVer/support policy, contribution workflow and private vulnerability reporting |
 | [Setup](docs/SETUP.md) · [Development](docs/DEVELOPMENT.md) | Local SDK toolchain, API/KLIB/purity guards, and contribution conventions |

@@ -1,4 +1,4 @@
-package com.develotter.calendarviewsample
+package com.develotter.calendarwearsample
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview

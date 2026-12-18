@@ -11,17 +11,18 @@ it. Verification and publishing jobs use read-only repository permissions.
 
 `.github/workflows/android-verification.yml` runs five independent jobs:
 
-- **assemble**: `:calendarviewsample:assembleDebug assembleAndroidMain
-  :calendar-chinese-native:jvmJar :calendar-bom:generatePomFileForCalendarBomPublication`
+- **assemble**: `:calendarviewsample:assembleDebug :calendarwearsample:assembleDebug
+  assembleAndroidMain :calendar-chinese-native:jvmJar
+  :calendar-bom:generatePomFileForCalendarBomPublication`
   followed by `bash scripts/check-commonmain-purity.sh` and `bash scripts/api-check.sh`.
 - **unit-tests**: `jvmTest :kmp-sample:desktopTest testAndroidHostTest
-  :calendarviewsample:testDebugUnitTest jsNodeTest jsBrowserTest
-  :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest` plus the Python suites in `scripts/`
-  and `tools/chinese-calendar/`.
+  :calendarviewsample:testDebugUnitTest :calendarwearsample:testDebugUnitTest jsNodeTest
+  jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest` plus the Python suites
+  in `scripts/` and `tools/chinese-calendar/`.
 - **native-engine**: `:calendar-chinese-native:linuxX64Test`, plus cross-compilation of
   `:calendar-chinese-native:linuxArm64MainKlibrary` and
   `:calendar-chinese-native:mingwX64MainKlibrary`.
-- **lint**: `lint` for the seven Android KMP modules and the sample.
+- **lint**: `lint` for the seven Android KMP modules and both sample apps.
 - **klib-api**: cross-compiles Apple KLIBs (`iosArm64MainKlibrary`,
   `iosSimulatorArm64MainKlibrary`, `macosArm64MainKlibrary`, `:calendar-chinese-native:iosX64MainKlibrary`)
   and runs `bash scripts/klib-api-check.sh` against the checked-in `api/klib/*.abi` snapshots.
@@ -36,7 +37,7 @@ The KMP library plugin creates no Android test or lint tasks, so the modules app
 request to `master`, and on demand. It has no Java or Android dependency and fails fast on:
 
 - a current-version mismatch between the root `build.gradle.kts`, `AGENTS.md`'s current-work
-  heading, the Getting Started toolchain line, the sample `versionName`, the status header, the
+  heading, the Getting Started toolchain line, the sample `versionName` lines, the status header, the
   README release line, the dependency snippets, or the consumer version fallbacks;
 - an instrumentation inventory mismatch between the `@Test` methods under the `androidTest`
   source sets and the counts quoted in `docs/COMPOSE_TESTS.md` (module totals and per-class

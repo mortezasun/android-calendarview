@@ -73,8 +73,9 @@ implementation classes. The project keeps the public surface reviewable with tho
 
 ## Platform and sample scope
 
-The Android demo (`:calendarviewsample`) and the KMP sample (`:kmp-sample`) are demonstration
-projects, not published API. Their screens, state and build files can change between releases.
+The Android demo (`:calendarviewsample`), the Wear OS sample (`:calendarwearsample`) and the KMP
+sample (`:kmp-sample`) are demonstration projects, not published API. Their screens, state and
+build files can change between releases.
 Physical-device, foldable and TalkBack acceptance remain manual and are not implied by CI.
 
 For the exact commands used to verify a change, see [CI.md](CI.md) and the "Verified commands"

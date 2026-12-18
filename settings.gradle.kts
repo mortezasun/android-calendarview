@@ -69,6 +69,7 @@ include(":library")
 include(":calendar-bom")
 
 include(":calendarviewsample")
+include(":calendarwearsample")
 include(":calendar-gregorian")
 include(":calendar-solarHijri")
 include(":calendar-hijri")

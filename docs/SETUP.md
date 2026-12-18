@@ -17,7 +17,8 @@ post-release checks are recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 | Android SDK Platform-Tools | current | Only needed to install/run the APK on a device. |
 | Node.js / Yarn / Chrome | managed + system Chrome | Gradle fetches Node/Yarn/Binaryen via central Ivy repos; headless Chrome is needed for `jsBrowserTest` and `wasmJsBrowserTest`. |
 
-`targetSdk` is 37 and `minSdk` is 27. Java/Kotlin target is JVM 17. Kotlin compilation goes through
+`targetSdk` is 37; `minSdk` is 27 on the library modules and `:calendarviewsample`, and 30 on
+`:calendarwearsample`. Java/Kotlin target is JVM 17. Kotlin compilation goes through
 AGP 9's built-in Kotlin support; the `kotlin-android` plugin is intentionally not applied in the
 modules, and the Kotlin version in the catalog matches Kotlin Multiplatform (`2.5.0`).
 
@@ -57,6 +58,15 @@ The demo app has two activities: `LauncherActivity` (configurable calendar scree
 synchronized calendar inside an `AlertDialog`) and `HeatMapViewActivity` (heatmap screen).
 `LauncherActivity` is the launcher entry point.
 
+The Wear OS sample app is a separate module (`:calendarwearsample`, `minSdk` 30) with
+`CalendarWearActivity` as its launcher and a Glance Wear widget service:
+
+```bash
+./gradlew :calendarwearsample:assembleDebug
+# calendarwearsample/build/outputs/apk/debug/calendarwearsample-debug.apk
+adb install -r calendarwearsample/build/outputs/apk/debug/calendarwearsample-debug.apk
+```
+
 The KMP sample has a separate Android host app:
 
 ```bash
@@ -89,14 +99,15 @@ Building only the core library:
 ```bash
 ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
 ./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
-./gradlew :calendarviewsample:testDebugUnitTest   # 71 sample JVM tests
+./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample JVM tests
+./gradlew :calendarwearsample:testDebugUnitTest   # 2 Wear sample unit tests
 ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 274)
 ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner in Node & Chrome
 ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm engine tests on Node.js
 ./gradlew wasmJsBrowserTest                       # 283 Wasm tests in Chrome across all 7 modules (+10 in :kmp-sample)
 ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 ./gradlew :calendar-chinese-native:mingwX64Test   # 16 Kotlin/Native Windows tests (Windows host)
-./gradlew lint                                    # Android Lint for the seven Android KMP modules and sample
+./gradlew lint                                    # Android Lint for the seven Android KMP modules and both sample apps
 python3 scripts/check-docs.py                     # version, test-count, branch-trigger and relative-link guards
 
 # Isolated consumers of the just-published artifacts (publishToMavenLocal first)
@@ -117,7 +128,8 @@ range tests in `:calendar-chinese-native`, `:calendar-solarHijri-native` and `:c
 The seven shared KMP modules execute their `commonTest` suites on `jsNodeTest`, `jsBrowserTest`, and
 `wasmJsBrowserTest` (283 each; `wasmJsBrowserTest` at the root adds 10 `:kmp-sample` tests);
 `:calendar-chinese-native` additionally runs 16 engine fixtures on `wasmJsNodeTest` and `linuxX64Test`.
-The sample keeps 71 JVM tests in `src/test`, including one cross-engine epoch-day sweep. The
+The Android sample apps keep 71 JVM tests in `src/test` in total (`:calendarviewsample` 69,
+`:calendarwearsample` 2), including one cross-engine epoch-day sweep. The
 JVM-only exhaustive sweeps walk each engine's full supported range and do not change the JS or
 Wasm counts.
 
@@ -192,7 +204,8 @@ metadata plus an `-android` AAR (2 artifact directories).
 `-wasm-js` variants under the same group (11 artifact directories; Android consumers use its JVM
 variant). The group and version are defined once in the root `build.gradle.kts`; the artifact id is
 the module name. `:calendar-bom` publishes a `java-platform` POM with constraints for all eight
-modules (`62` published artifact directories in total). `calendarviewsample` is not published.
+modules (`62` published artifact directories in total). `calendarviewsample` and
+`calendarwearsample` are not published.
 `jitpack.yml` pins JDK 17 for the JitPack build and publishes the BOM together with the modules.
 
 ```bash

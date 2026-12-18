@@ -420,7 +420,7 @@ While tagged `3.0.0` used Kotlin `2.4.21` and Compose Multiplatform `1.12.2`, th
 working tree actively tests Kotlin `2.5.0-RC` and Compose Multiplatform `1.13.0-beta02` against
 Android SDK Platform `37.1`, Gradle `9.9.1`, and AGP `9.5.1` (keeping the experimental `.kar`
 `KOTLIN_ARCHIVE` publication format disabled). The checklist, tested scope, and remaining stable-release
-promotion questions are tracked in [KOTLIN_2_5_UPGRADE.md](../KOTLIN_2_5_UPGRADE.md).
+promotion questions were tracked in `KOTLIN_2_5_UPGRADE.md` (later removed as obsolete).
 
 ## Kotlin Multiplatform release 3.0.0
 

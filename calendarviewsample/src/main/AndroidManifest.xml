@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <!-- The Wear widget stack needs a newer minSdk. The service is only bound on Wear OS 5+;
-         the phone app keeps minSdk 27. -->
-    <uses-sdk tools:overrideLibrary="androidx.glance.wear,androidx.glance.wear.core,androidx.wear.compose.remote.material3,androidx.compose.remote.creation.compose,androidx.compose.remote.creation,androidx.compose.remote.core,androidx.compose.remote.foundation" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
         android:allowBackup="true"
@@ -33,17 +28,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/calendar_widget_info" />
         </receiver>
-        <service
-            android:name=".CalendarSampleWearWidgetService"
-            android:exported="true"
-            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
-            <intent-filter>
-                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
-            </intent-filter>
-            <meta-data
-                android:name="androidx.glance.wear.widget.provider"
-                android:resource="@xml/wear_calendar_widget_info" />
-        </service>
     </application>
 
 </manifest>

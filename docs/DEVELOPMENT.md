@@ -21,6 +21,7 @@
 | Change range validation | `:library` `selection/CalendarRangePolicy.kt` and `compose/CalendarSelectionState.kt` |
 | Change optional cell colors | `:library` `compose/CalendarStyle.kt` and the grid/agenda fallbacks |
 | Change sample screen wiring | `calendarviewsample/.../CalendarSampleWindow.kt`, `CalendarSampleNavigation.kt`, `CalendarSampleViewport.kt`; entry points `LauncherActivity.kt` and `HeatMapViewActivity.kt` |
+| Change Wear OS sample wiring | `calendarwearsample/.../CalendarWearActivity.kt` and `CalendarSampleWearWidget.kt` |
 
 Keep the dependency direction intact: `:library` must not import classes from the calendar modules
 or from the sample. Calendar-specific code stays in its module.
@@ -138,7 +139,8 @@ The library is deliberately small:
    ```
 4. Run `./gradlew jvmTest` (290 KMP JVM tests), `./gradlew testAndroidHostTest` (274 tests on the
    Android host runtime plus 10 in `:kmp-sample`),
-   `./gradlew :calendarviewsample:testDebugUnitTest` (71 sample tests),
+   `./gradlew :calendarviewsample:testDebugUnitTest :calendarwearsample:testDebugUnitTest`
+   (71 sample tests),
    `./gradlew jsNodeTest jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest`
    (Kotlin/JS and Kotlin/Wasm suites in Node.js and headless Chrome), and
    `./gradlew :calendar-chinese-native:linuxX64Test` (16 Kotlin/Native tests). The Compose UI,
@@ -251,7 +253,8 @@ than suppressing it.
   publishes root metadata plus `-jvm`, `-linuxx64`, `-linuxarm64`, `-mingwx64`, `-iosx64`,
   `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, and `-wasm-js` variants (62 directories
   total with `:calendar-bom`). Android consumers use `:calendar-chinese-native`'s JVM variant. All
-  share `com.github.mortezasun.android-calendarview`. `:calendarviewsample` is not published.
+  share `com.github.mortezasun.android-calendarview`. `:calendarviewsample` and
+  `:calendarwearsample` are not published.
 - `:calendar-bom` is a `java-platform` publication whose constraints use the same root version.
   Publish it together with the modules and update `jitpack.yml`/CI if the module set changes.
 - The shared POM block in the root build supplies name, description, URL, Apache-2.0 license,
@@ -260,7 +263,8 @@ than suppressing it.
 - JitPack builds from Git tags and commit hashes; `jitpack.yml` pins the JDK because AGP 9.5 and
   Kotlin `2.5.0` need JDK 17. Verify with `./gradlew publishToMavenLocal` and
   `bash scripts/verify-publication.sh` before tagging.
-- The sample declares its own `versionCode`/`versionName` in `calendarviewsample/build.gradle.kts`.
+- The two Android samples declare their own `versionCode`/`versionName` in their
+  `build.gradle.kts` files.
 - Do not bump versions or update dependencies as part of an unrelated change.
 
 ### New heatmap option

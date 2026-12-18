@@ -47,15 +47,16 @@ is not part of your task and never reset, stash or overwrite it without explicit
     `iosX64`, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, `js` (`browser` + `nodejs`), and `wasmJs`
     (`browser` + `nodejs`).
   - `:calendar-bom` constrains all 8 published modules (62 published artifact directories total);
-    `:calendarviewsample` is the Android demo app; `:benchmarks` is a standalone JVM performance
-    module outside the published set.
+    `:calendarviewsample` is the Android demo app, `:calendarwearsample` is the Wear OS sample
+    app, and `:benchmarks` is a standalone JVM performance module outside the published set.
 - Shared code lives in `commonMain`; `jvmMain`/`androidMain` hold platform hooks and conversions,
   `appleMain` holds shared Apple actuals (`iOS`/`macOS`), and `webMain`/`jsMain`/`wasmJsMain` hold
   JS/Wasm browser/Node formatters. `:calendar-glance` is Android-only and has no `commonMain` code.
 - Public API lives in `com.develotter.calendarview.*`; calendar-specific types live in
   `com.develotter.calendarview.calendars.*`.
 - Toolchain: Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`,
-  Compose BOM `2026.12.00`, `compileSdk 37.1` (`platforms;android-37.1`), `minSdk` 27, Java 17.
+  Compose BOM `2026.12.00`, `compileSdk 37.1` (`platforms;android-37.1`), `minSdk` 27 (`30` for
+  `:calendarwearsample`), Java 17.
 - UI is **Jetpack Compose** (the Android-only `:calendar-glance` module uses Jetpack Glance).
   There are no XML layouts, no ViewBinding, no custom view measurement, no ViewModel/Flow, no DI
   framework, no network and no persistence layer.
@@ -80,8 +81,8 @@ is not part of your task and never reset, stash or overwrite it without explicit
   state for values the caller already owns.
 - Glance widgets are an Android-only product surface in `:calendar-glance`. `GlanceCalendarWidget`
   wraps content in `GlanceTheme`; `GlanceCalendarMonthGrid` and `GlanceCalendarHeatmap` are
-  stateless and take caller-owned month/heatmap data. The Wear sample uses Remote Compose in
-  `:calendarviewsample`, not in the library.
+  stateless and take caller-owned month/heatmap data. The Wear OS sample app lives in
+  `:calendarwearsample` using Remote Compose and Glance Wear, separate from `:calendar-glance`.
 - Every engine month snapshot implements `CalendarMonthData`; `toHeatmap()` is the shared
   month-to-heatmap adapter. Month arithmetic and saveable visible-month state live in the engine
   modules (`*MonthState.kt`); `CalendarMonthNavigationState` and `CalendarMonthHeader` stay
@@ -111,16 +112,18 @@ These commands pass on Linux with OpenJDK `17.0.21`, Android SDK Platform `37.1`
 
 ```bash
 bash ./gradlew :calendarviewsample:assembleDebug       # builds library + all calendar modules
+bash ./gradlew :calendarwearsample:assembleDebug       # builds the Wear OS sample app
 bash ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
 bash ./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
-bash ./gradlew :calendarviewsample:testDebugUnitTest   # 71 sample unit tests
+bash ./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample unit tests
+bash ./gradlew :calendarwearsample:testDebugUnitTest   # 2 Wear sample unit tests
 bash ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 274)
 bash ./gradlew :calendar-glance:lint
 bash ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner across all 7 modules
 bash ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm tests on Node.js
 bash ./gradlew wasmJsBrowserTest                       # 283 Wasm tests in headless Chrome across all 7 modules (+10 in :kmp-sample)
 bash ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
-bash ./gradlew lint                                    # Android Lint, all seven Android KMP modules + sample
+bash ./gradlew lint                                    # Android Lint, all seven Android KMP modules + both samples
 bash ./gradlew :library:compileAndroidDeviceTest       # 25 instrumented tests (compile only, no emulator)
 bash ./gradlew :calendarviewsample:compileDebugAndroidTestKotlin # 35 sample instrumentation tests (compile only)
 bash ./gradlew :calendarviewsample:assembleRelease     # unsigned release APK

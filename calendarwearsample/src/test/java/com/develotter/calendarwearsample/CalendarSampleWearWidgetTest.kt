@@ -1,4 +1,4 @@
-package com.develotter.calendarviewsample
+package com.develotter.calendarwearsample
 
 import com.develotter.calendarview.calendars.gregorian.GregorianYearMonth
 import com.develotter.calendarview.calendars.gregorian.compose.gregorianMonthData

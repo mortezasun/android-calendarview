@@ -24,9 +24,9 @@ jobs:
       matrix:
         include:
           - check: assemble
-            tasks: ':calendarviewsample:assembleDebug :kmp-sample-android:assembleDebug assembleAndroidMain :calendar-chinese-native:jvmJar :calendar-bom:generatePomFileForCalendarBomPublication'
+            tasks: ':calendarviewsample:assembleDebug :calendarwearsample:assembleDebug :kmp-sample-android:assembleDebug assembleAndroidMain :calendar-chinese-native:jvmJar :calendar-bom:generatePomFileForCalendarBomPublication'
           - check: unit-tests
-            tasks: 'jvmTest :kmp-sample:desktopTest testAndroidHostTest :calendarviewsample:testDebugUnitTest jsNodeTest jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest'
+            tasks: 'jvmTest :kmp-sample:desktopTest testAndroidHostTest :calendarviewsample:testDebugUnitTest :calendarwearsample:testDebugUnitTest jsNodeTest jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest'
           - check: native-engine
             tasks: ':calendar-chinese-native:linuxX64Test :calendar-chinese-native:linuxArm64MainKlibrary :calendar-chinese-native:mingwX64MainKlibrary'
           - check: lint
@@ -90,6 +90,7 @@ jobs:
             **/build/reports/**
             **/build/test-results/**
             calendarviewsample/build/outputs/apk/debug/*.apk
+            calendarwearsample/build/outputs/apk/debug/*.apk
             kmp-sample-android/build/outputs/apk/debug/*.apk
             **/build/outputs/aar/*.aar
 

@@ -35,7 +35,6 @@ you are trying to do; the current verified state is always [PROJECT_STATUS.md](P
 |----------|---------|
 | [Chinese Calendar Spec](CHINESE_CALENDAR_SPEC.md) | Data provenance, range, API contract and reference policy |
 | [Chinese Calendar Quality](CHINESE_CALENDAR_QUALITY.md) | Verification matrix and known risks |
-| [Kotlin 2.5 Upgrade](KOTLIN_2_5_UPGRADE.md) | Toolchain migration notes |
 | [Compose Tests](COMPOSE_TESTS.md) · [Sample UI Tests](SAMPLE_UI_TESTS.md) · [Instrumentation Results](INSTRUMENTATION_RESULTS.md) | Test coverage and emulator results |
 
 ## Releases and history
