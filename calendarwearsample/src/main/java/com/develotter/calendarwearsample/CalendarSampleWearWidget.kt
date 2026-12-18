@@ -49,7 +49,8 @@ class CalendarSampleWearWidgetService : GlanceWearWidgetService() {
 
 /**
  * Wear OS Glance Widget showing the current Gregorian calendar week (`SMALL`)
- * or multi-week calendar grid (`LARGE`) rendered via Remote Compose.
+ * or multi-week calendar grid (`LARGE`, also used for full-screen tile compatibility)
+ * rendered via Remote Compose.
  *
  * The Wear host refreshes the widget when it is shown; the date is computed from
  * [LocalDate.now] on each request.
@@ -66,7 +67,16 @@ class CalendarSampleWearWidget : GlanceWearWidget() {
             month = currentMonth,
             todayEpochDay = todayEpochDay,
         )
-        val isLarge = params.containerType == ContainerInfo.CONTAINER_TYPE_LARGE
+        val isTileCompat = params.containerType == ContainerInfo.CONTAINER_TYPE_TILE_COMPAT
+        val isLarge = params.containerType != ContainerInfo.CONTAINER_TYPE_SMALL
+        val horizontalPaddingDp = if (isTileCompat) 4f else 8f
+        val dayCellWidthDp = ((params.widthDp - 2f * horizontalPaddingDp - 8f) / 7f)
+            .coerceIn(16f, 24f)
+        val dayCellHeightDp = if (isLarge) {
+            ((params.heightDp - 48f) / 3f).coerceIn(14f, 18f)
+        } else {
+            (params.heightDp - 46f).coerceIn(14f, 20f)
+        }
 
         return WearWidgetDocument(
             background = WearWidgetBrush.color(WearSamplePalette.background.rc),
@@ -87,6 +97,9 @@ class CalendarSampleWearWidget : GlanceWearWidget() {
                 monthData = monthData,
                 todayEpochDay = todayEpochDay,
                 isLarge = isLarge,
+                horizontalPaddingDp = horizontalPaddingDp,
+                dayCellWidthDp = dayCellWidthDp,
+                dayCellHeightDp = dayCellHeightDp,
                 onOpenApp = openAppAction,
             )
         }
@@ -99,6 +112,9 @@ internal fun WearCalendarWidgetContent(
     monthData: CalendarMonthData,
     todayEpochDay: Long,
     isLarge: Boolean,
+    horizontalPaddingDp: Float,
+    dayCellWidthDp: Float,
+    dayCellHeightDp: Float,
     onOpenApp: RemoteAction,
 ) {
     val visibleWeeks = selectVisibleWearWeeks(
@@ -111,26 +127,26 @@ internal fun WearCalendarWidgetContent(
         modifier = RemoteModifier
             .fillMaxSize()
             .clickable(onOpenApp)
-            .padding(horizontal = if (isLarge) 10.rdp else 8.rdp, vertical = if (isLarge) 8.rdp else 4.rdp),
+            .padding(horizontal = horizontalPaddingDp.rdp, vertical = 4.rdp),
         verticalArrangement = RemoteArrangement.Center,
         horizontalAlignment = RemoteAlignment.CenterHorizontally,
     ) {
         RemoteText(
             text = monthData.title.rs,
             color = WearSamplePalette.content.rc,
-            modifier = RemoteModifier.padding(bottom = if (isLarge) 6.rdp else 4.rdp),
+            modifier = RemoteModifier.padding(bottom = if (isLarge) 3.rdp else 4.rdp),
         )
 
         RemoteRow(
             modifier = RemoteModifier
                 .fillMaxWidth()
-                .padding(bottom = 2.rdp),
+                .padding(bottom = if (isLarge) 1.rdp else 2.rdp),
             horizontalArrangement = RemoteArrangement.SpaceEvenly,
             verticalAlignment = RemoteAlignment.CenterVertically,
         ) {
             for (label in monthData.weekdayLabels) {
                 RemoteBox(
-                    modifier = RemoteModifier.size(width = 24.rdp, height = 16.rdp),
+                    modifier = RemoteModifier.size(width = dayCellWidthDp.rdp, height = 16.rdp),
                     contentAlignment = RemoteAlignment.Center,
                 ) {
                     RemoteText(
@@ -158,7 +174,7 @@ internal fun WearCalendarWidgetContent(
                     }
                     RemoteBox(
                         modifier = RemoteModifier
-                            .size(width = 24.rdp, height = if (isLarge) 22.rdp else 20.rdp)
+                            .size(width = dayCellWidthDp.rdp, height = dayCellHeightDp.rdp)
                             .background(cellBg.rc),
                         contentAlignment = RemoteAlignment.Center,
                     ) {

@@ -625,7 +625,7 @@ def gradle_block(build: str, header: str) -> str | None:
 
 
 def check_sample_targets() -> None:
-    """The 71 sample tests and the +10 counts depend on the sample module wiring."""
+    """The 79 sample tests and the +10 counts depend on the sample module wiring."""
     for module in ("calendarviewsample", "calendarwearsample"):
         sample = read(f"{module}/build.gradle.kts")
         if sample and not re.search(r"android\.application", sample):

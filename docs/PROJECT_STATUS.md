@@ -4,7 +4,51 @@ Last updated: 2026-12-18 (UTC)
 Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
 
-## Wear OS sample split (`master`, 2026-12-18)
+## Wear epoch-day validation follow-up (`master`, 2026-12-18)
+
+- **Shared date validation.** `CalendarWearActivity` normalizes `EXTRA_EPOCH_DAY` through one
+  `normalizeWearEpochDay(rawExtra, todayEpochDay)` helper in `WearEpochDay.kt` for both
+  `onCreate` and `onNewIntent`. Missing extras, wrong types and values outside
+  `-365243219162..365241780471` fall back to today's local epoch day; epoch day `0` and valid
+  negative days are preserved. Eight deterministic tests fix today to 2026-12-18 and cover
+  missing, wrong-type, explicit, epoch 0, negative, Long extremes and range-boundary cases. The
+  Wear sample now has 10 unit tests and the samples total is 79.
+- **Widget compatibility.** The widget service now declares both
+  `androidx.glance.wear.action.BIND_WIDGET_PROVIDER` and
+  `androidx.wear.tiles.action.BIND_TILE_PROVIDER`, plus the tile preview and schema metadata,
+  so the system widget picker lists it on the tile-compatibility host; the tile preview is a
+  512x512 square drawable rendered from the compatibility card and satisfies the lint format
+  rules. The grid sizes cells from the host-provided `WearWidgetParams` width and height, and
+  the full-screen compatibility container uses the multi-week layout with tighter horizontal
+  padding.
+- **Checks (final tree, 2026-12-18, Windows, Android Studio JBR, SDK 37.1):**
+  `./gradlew :calendarwearsample:assembleDebug :calendarwearsample:assembleRelease`,
+  `./gradlew :calendarwearsample:testDebugUnitTest :calendarwearsample:lint`,
+  `./gradlew :calendarviewsample:assembleDebug :calendarviewsample:testDebugUnitTest`, and
+  `python3 scripts/check-docs.py` (run through WSL) all pass. Test results: Wear sample 10 tests
+  (0 failures), `:calendarviewsample` 69 tests; the docs guard reports version 3.1.1.
+- **Verified on the Wear OS Large Round emulator (API 37, Wear OS 7.1):** the debug APK was
+  added through the system widget picker as visible tile container type 0 (tile compatibility)
+  and rendered December 2026 with day 18 highlighted. Tapping the widget with the app process
+  killed (`am kill`, PID absent) cold-launched `CalendarWearActivity` (new PID, December 2026,
+  selected 18). With the activity already open on January 2026 (explicit epoch day 20468,
+  selected 15), tapping the widget brought the warm activity back to December 2026 with 18
+  selected (same PID). Cold `onCreate` checks after `am kill` (PID absent, new PID each time):
+  epoch 0 opened January 1970 with day 1 selected; -1 opened December 1969 with day 31 selected;
+  a string extra, `Long.MIN_VALUE`, `Long.MAX_VALUE` and a missing extra opened today
+  (December 18, 2026; December 2026 with day 18 selected).
+- **Container sizes.** This emulator host advertises only supported container type 0 in its
+  widget picker, so `SMALL` and `LARGE` are not exposed through the system widget UI. Through
+  the documented debug surface (`add-tile --ei type 1` and `2`, then `show-tile`), `LARGE`
+  rendered December 6-26 and `SMALL` rendered December 13-19, both with day 18 selected.
+- **Not verified:** a physical watch, a host whose system widget picker exposes partial-height
+  `SMALL`/`LARGE` containers, and the release APK on a device. The split entry below records
+  its own earlier verification and is superseded by this follow-up for widget coverage.
+
+## Wear OS sample split (`master`, 2026-12-18; historical commit `70ae361`)
+
+*Historical snapshot for commit `70ae361`; the follow-up above supersedes its counts and widget
+coverage.*
 
 - **Separate Wear OS module.** `:calendarwearsample` is a Wear OS-only app module (`minSdk` 30).
   It hosts `CalendarWearActivity` (dark Material 3 theme, scrollable Gregorian month grid) and

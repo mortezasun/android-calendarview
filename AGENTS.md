@@ -116,7 +116,7 @@ bash ./gradlew :calendarwearsample:assembleDebug       # builds the Wear OS samp
 bash ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
 bash ./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
 bash ./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample unit tests
-bash ./gradlew :calendarwearsample:testDebugUnitTest   # 2 Wear sample unit tests
+bash ./gradlew :calendarwearsample:testDebugUnitTest   # 10 Wear sample unit tests
 bash ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 274)
 bash ./gradlew :calendar-glance:lint
 bash ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner across all 7 modules

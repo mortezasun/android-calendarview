@@ -48,7 +48,7 @@ class CalendarWearActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        epochDayState.longValue = intent.epochDayOrToday()
+        epochDayState.longValue = intent.normalizedEpochDay()
         setContent {
             CalendarWearApp(epochDay = epochDayState.longValue)
         }
@@ -57,11 +57,14 @@ class CalendarWearActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        epochDayState.longValue = intent.epochDayOrToday()
+        epochDayState.longValue = intent.normalizedEpochDay()
     }
 
-    private fun Intent.epochDayOrToday(): Long =
-        getLongExtra(EXTRA_EPOCH_DAY, LocalDate.now().toEpochDay())
+    private fun Intent.normalizedEpochDay(): Long {
+        val todayEpochDay = LocalDate.now().toEpochDay()
+        val rawExtra = extras?.getLong(EXTRA_EPOCH_DAY, todayEpochDay)
+        return normalizeWearEpochDay(rawExtra, todayEpochDay)
+    }
 
     companion object {
         const val EXTRA_EPOCH_DAY = "com.develotter.calendarwearsample.EXTRA_EPOCH_DAY"

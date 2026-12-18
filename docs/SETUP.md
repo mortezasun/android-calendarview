@@ -100,7 +100,7 @@ Building only the core library:
 ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
 ./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
 ./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample JVM tests
-./gradlew :calendarwearsample:testDebugUnitTest   # 2 Wear sample unit tests
+./gradlew :calendarwearsample:testDebugUnitTest   # 10 Wear sample unit tests
 ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 274)
 ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner in Node & Chrome
 ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm engine tests on Node.js
@@ -128,8 +128,8 @@ range tests in `:calendar-chinese-native`, `:calendar-solarHijri-native` and `:c
 The seven shared KMP modules execute their `commonTest` suites on `jsNodeTest`, `jsBrowserTest`, and
 `wasmJsBrowserTest` (283 each; `wasmJsBrowserTest` at the root adds 10 `:kmp-sample` tests);
 `:calendar-chinese-native` additionally runs 16 engine fixtures on `wasmJsNodeTest` and `linuxX64Test`.
-The Android sample apps keep 71 JVM tests in `src/test` in total (`:calendarviewsample` 69,
-`:calendarwearsample` 2), including one cross-engine epoch-day sweep. The
+The Android sample apps keep 79 JVM tests in `src/test` in total (`:calendarviewsample` 69,
+`:calendarwearsample` 10), including one cross-engine epoch-day sweep. The
 JVM-only exhaustive sweeps walk each engine's full supported range and do not change the JS or
 Wasm counts.
 
