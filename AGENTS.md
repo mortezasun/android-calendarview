@@ -115,7 +115,7 @@ bash ./gradlew :calendarviewsample:assembleDebug       # builds library + all ca
 bash ./gradlew :calendarwearsample:assembleDebug       # builds the Wear OS sample app
 bash ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
 bash ./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
-bash ./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample unit tests
+bash ./gradlew :calendarviewsample:testDebugUnitTest   # 81 sample unit tests
 bash ./gradlew :calendarwearsample:testDebugUnitTest   # 10 Wear sample unit tests
 bash ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 274)
 bash ./gradlew :calendar-glance:lint
@@ -124,8 +124,8 @@ bash ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm tests on Node.j
 bash ./gradlew wasmJsBrowserTest                       # 283 Wasm tests in headless Chrome across all 7 modules (+10 in :kmp-sample)
 bash ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 bash ./gradlew lint                                    # Android Lint, all seven Android KMP modules + both samples
-bash ./gradlew :library:compileAndroidDeviceTest       # 25 instrumented tests (compile only, no emulator)
-bash ./gradlew :calendarviewsample:compileDebugAndroidTestKotlin # 35 sample instrumentation tests (compile only)
+bash ./gradlew :library:compileAndroidDeviceTest       # 30 instrumented tests (compile only, no emulator)
+bash ./gradlew :calendarviewsample:compileDebugAndroidTestKotlin # 40 sample instrumentation tests (compile only)
 bash ./gradlew :calendarviewsample:assembleRelease     # unsigned release APK
 bash ./gradlew assembleAndroidMain :calendar-chinese-native:jvmJar  # AARs + engine JVM jar
 bash scripts/check-commonmain-purity.sh                # commonMain purity check

@@ -44,13 +44,14 @@ bash ./gradlew :calendarviewsample:connectedDebugAndroidTest
 ```
 
 Status: on the current `master` tree (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, Platform
-`37.1`), the sample contributes **35 of the 63** checked-in instrumentation tests (25 in `:library`,
-35 in `:calendarviewsample`, plus one generated template test in each of `:calendar-gregorian`,
-`:calendar-hijri` and `:calendar-solarHijri`). Those 63 tests are compile-verified locally on Linux
-(`compileAndroidDeviceTest` / `compileDebugAndroidTestKotlin`); the expanded suite (25 library and
-35 sample tests) has not run in CI since the `3.0.0` execution, and the three engine templates are
-compile-checked only. For the tagged `3.0.0` release commit `a0c686e`, all 26 sample tests then in
-the suite passed in both emulator workflows alongside the 18 library tests
+`37.1`), the sample contributes **40 of the 73** checked-in instrumentation tests (30 in `:library`,
+40 in `:calendarviewsample`, plus one generated template test in each of `:calendar-gregorian`,
+`:calendar-hijri` and `:calendar-solarHijri`). Those 73 tests are compile-verified locally on Linux
+(`compileAndroidDeviceTest` / `compileDebugAndroidTestKotlin`); the expanded suite (30 library and
+40 sample tests) has not run in CI since the `3.0.0` execution, and the three engine templates are
+compile-checked only. The expanded 30-library/40-sample suite passed locally on the `Pixel_10a`
+AVD (API 37 / Android 17) on 2026-12-18. For the tagged `3.0.0` release commit `a0c686e`, all 26
+sample tests then in the suite passed in both emulator workflows alongside the 18 library tests
 ([tablet](https://github.com/mortezasun/android-calendarview/actions/runs/43854430879),
 [phone](https://github.com/mortezasun/android-calendarview/actions/runs/43854430766)). For
 `1a24725` all 26 sample tests passed alongside the then-16 library tests. An earlier tablet run
@@ -62,8 +63,10 @@ If a test fails, inspect its assertion/report rather than weakening the intended
 
 The CI workflows now target the KMP/JS/Wasm/Apple/Native tasks, and the local build/test/lint/KLIB/
 publication matrix passes on Linux. The instrumentation suite ran on API 29 phone and tablet emulators
-for the tagged `3.0.0` release (44/44); live emulator execution of the expanded 60-test
-library/sample suite and native runtime verification on Apple (`ios*`, `macosArm64`), `linuxArm64`,
-and `mingwX64` hardware remain open. The legacy feature inventory, obsolete
+for the tagged `3.0.0` release (44/44). Local emulator execution of the expanded 70-test
+library/sample suite passed on the `Pixel_10a` AVD (API 37 / Android 17) on 2026-12-18 (30
+library, 40 sample); CI execution of the expanded 70-test library/sample suite and native runtime
+verification on Apple (`ios*`, `macosArm64`), `linuxArm64`, and `mingwX64` hardware remain open.
+The legacy feature inventory, obsolete
 view/XML removal, dependency isolation, catalog consolidation, sample localization and the main
 documentation/agent-rule migration are complete as of [docs/PROJECT_STATUS.md](PROJECT_STATUS.md).

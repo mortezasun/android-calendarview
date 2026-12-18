@@ -304,7 +304,9 @@ fun CalendarMonthGrid(
             val monthStep = if (dayDelta > 0) 1 else -1
             return onMonthStep?.let { step -> step(monthStep); true } ?: false
         }
-        if (!target.enabled) return false
+        // Keep focus on the current day: an unconsumed arrow key would let the system
+        // move focus elsewhere when the neighbouring day is disabled.
+        if (!target.enabled) return true
         focusedEpochDay = targetEpochDay
         onDayClick(targetEpochDay)
         return true

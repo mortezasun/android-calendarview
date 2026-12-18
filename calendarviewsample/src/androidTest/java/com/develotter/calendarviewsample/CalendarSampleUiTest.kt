@@ -1,6 +1,6 @@
 package com.develotter.calendarviewsample
 
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
@@ -22,8 +22,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.develotter.calendarview.calendars.chineseCompose.chineseAccessibilityLabel
@@ -110,14 +110,19 @@ class CalendarSampleUiTest {
         val page = compose.onNode(
             hasScrollAction() and hasAnyDescendant(hasText("Window month ", substring = true)),
         )
-        page.performTouchInput {
-            swipe(
-                start = Offset(center.x, 300f),
-                end = Offset(center.x, 0f),
-                durationMillis = 300,
-            )
+        // Position the outer page so the month label sits at its top and the calendar viewport
+        // below it is on screen. A short fixed swipe leaves lower day rows clipped, while a full
+        // screen swipe can push the caption above the viewport.
+        val label = compose.onNode(hasText("Window month ", substring = true))
+        val pageTop = page.fetchSemanticsNode().boundsInRoot.top
+        val labelBounds = label.fetchSemanticsNode().boundsInRoot
+        val delta = labelBounds.top - pageTop - labelBounds.height
+        if (delta > 0f) {
+            page.performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+                scrollBy.invoke(0f, delta)
+            }
+            compose.waitForIdle()
         }
-        compose.waitForIdle()
     }
 
     private fun assertDisplayed(node: SemanticsNodeInteraction, label: String) {

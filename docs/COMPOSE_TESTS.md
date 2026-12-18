@@ -2,11 +2,13 @@
 
 Last CI emulator execution: 2026-11-16 (`3.0.0` release commit `a0c686e`: 44/44 tests passed in both
 emulator workflows; the earlier `1a24725` run passed 42/42 before the accessibility tests were
-added). Current `master` inventory: **63 test methods** (25 library, 35 sample, plus one engine
+added). Current `master` inventory: **73 test methods** (30 library, 40 sample, plus one engine
 template test each in `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`),
 compile-verified on Linux with Kotlin `2.5.0` / Compose Multiplatform `1.13.0` / Platform `37.1`.
-The expanded 60-test library/sample suite has not run in CI since the `3.0.0` execution; the three
-engine templates are compile-checked only.
+The expanded 70-test library/sample suite has not run in CI since the `3.0.0` execution; the three
+engine templates are compile-checked only. Locally, the same expanded suite passed on a headless
+`Pixel_10a` AVD (API 37 / Android 17) on 2026-12-18: **30 library and 40 sample tests** (70/70),
+including the Phase 1 keyboard/focus and boundary-catalog tests.
 
 Historical post-migration execution for `1a24725`: 42/42 tests passed in both the tablet and
 phone workflows with the `junit4.v2` rules.
@@ -16,8 +18,8 @@ Historical: the 2.1.0 release-tree runs passed the then 26 tests on API 29 on 20
 
 ## Test inventory
 
-The checked-in Android instrumentation suite contains **63 test methods** across five modules:
-**25 in `:library`**, **35 in `:calendarviewsample`**, and **one `ExampleInstrumentedTest` in each
+The checked-in Android instrumentation suite contains **73 test methods** across five modules:
+**30 in `:library`**, **40 in `:calendarviewsample`**, and **one `ExampleInstrumentedTest` in each
 of `:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`**. The Compose tests use the
 rules from `androidx.compose.ui.test.junit4.v2` and therefore use the standard test dispatcher. The
 five generated `ExampleInstrumentedTest` files (`:library`, `:calendarviewsample` and the three
@@ -42,6 +44,9 @@ engine modules) are plain `AndroidJUnit4` tests. The source inventory is:
   clipping outside `firstHour`/`lastHour` and event-click dispatch.
 - `CalendarMonthPickerAndLegendComposeTest` (2 tests): `CalendarMonthPicker` year stepping with
   month-selection reporting, and `HeatmapLegend` bucket labels and descriptions.
+- `CalendarKeyboardNavigationComposeTest` (5 tests): opt-in arrow/Enter/Space reporting without
+grid-owned selection, ordinary recomposition focus stability, disabled-day touch/arrow rejection,
+edge/page month-step delegation, and RTL horizontal direction.
 - `ExampleInstrumentedTest` (1 test): generated package check.
 
 ### `:calendarviewsample`
@@ -60,6 +65,9 @@ engine modules) are plain `AndroidJUnit4` tests. The source inventory is:
 - `CalendarSampleAdaptiveLayoutTest` (4 tests) and `CalendarSampleStateRestorationTest`
   (5 tests): adaptive geometry/fold probes, and saved-state restoration of the sample
   configuration, range selection, display mode, heatmap configuration and first day of week.
+- `CalendarPhase1BoundaryCatalogTest` (5 tests): Month/Week/Agenda/Month anchor-range context
+  and ordinary recomposition, primary-calendar switch and secondary-label independence, Chinese
+  leap month, distinct Hijri providers on one epoch day, and first-day-of-week range preservation.
 - `ExampleInstrumentedTest` (1 test): generated package check.
 
 ### Engine modules
@@ -95,10 +103,13 @@ dialog and do not set selection state directly.
 The day was below the small API-29 screen. The main viewport is a 480 dp `Column` inside
 the sample's page; `performScrollTo()` on the day scrolls that inner `Column`, not the
 outer page. The page therefore still clipped the day. The helper now finds the outer
-scroll node by requiring a descendant with the `Window month` label and swipes that page
-before the day assertions. This was a test-setup bug, not a production selection bug:
-after the outer page scroll, both the semantics click and the touch click update the day
-and the summary successfully.
+scroll node by requiring a descendant with the `Window month` label and scrolls that page
+with its `ScrollBy` semantics action so the label sits at the top before the day assertions.
+A fixed 300 px swipe left lower day rows clipped on the 1080x2424 `Pixel_10a` screen (which
+caused the dynamic secondary-label test to fail during Phase 1 runtime verification); the
+deterministic delta keeps the 480 dp viewport on screen without pushing captions above it.
+This was a test-setup bug, not a production selection bug: after the outer page scroll, both
+the semantics click and the touch click update the day and the summary successfully.
 
 ## Dialog restoration remains a separate contract
 
@@ -149,10 +160,12 @@ For the `3.0.0` release commit `a0c686e` both emulator workflows passed all 44 t
 suite ([tablet](https://github.com/mortezasun/android-calendarview/actions/runs/43854430879),
 [phone](https://github.com/mortezasun/android-calendarview/actions/runs/43854430766)). The current
 `master` tree on Kotlin `2.5.0` / Compose Multiplatform `1.13.0` / Platform `37.1` has grown to
-**25 library and 35 sample tests** (60 total); counting the three engine `ExampleInstrumentedTest`
-templates that the earlier 44 figure left out gives the current inventory of **63 tests**. All 63
-compile locally on Linux, but none of the additions have executed on an emulator: the CI workflow
-builds and runs only `:library` and `:calendarviewsample` (60 tests).
+**30 library and 40 sample tests** (70 total); counting the three engine `ExampleInstrumentedTest`
+templates that the earlier 44 figure left out gives the current inventory of **73 tests**. All 73
+compile locally on Linux; the expanded 30-library/40-sample suite passed locally on the
+`Pixel_10a` AVD (API 37 / Android 17) on 2026-12-18, and the three engine templates remain
+compile-checked only. The CI workflow builds and runs only `:library` and `:calendarviewsample`
+(70 tests), and has not rerun the expanded suite since `3.0.0`.
 The earlier `1a24725` runs passed the then-42 tests
 ([tablet](https://github.com/mortezasun/android-calendarview/actions/runs/43836063797),
 [phone](https://github.com/mortezasun/android-calendarview/actions/runs/43836063805)); the

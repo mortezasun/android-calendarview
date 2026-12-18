@@ -4,6 +4,35 @@ Last updated: 2026-12-18 (UTC)
 Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
 
+## Calendar roadmap Phase 1 (`master`, 2026-12-18)
+
+- **WP03–WP07 targeted coverage.** Added 12 deterministic sample JVM tests and 10 Compose device
+  tests (5 library keyboard/focus tests and 5 sample boundary-catalog tests). Existing selection,
+  date-window, range-policy, Chinese, Hijri and first-day-of-week tests were reused rather than
+  duplicated. Runtime verification on the `Pixel_10a` emulator found and fixed one grid focus
+  defect: an arrow key toward a disabled day now consumes the key instead of letting the system
+  move focus away (`CalendarMonthGrid.moveFocus`). Test-harness fixes: the keyboard suite runs
+  with `InputMode.Keyboard` (Compose 1.13 `selectable` cells are not focusable in the default
+  Touch test mode), and `CalendarSampleUiTest` scrolls the outer page deterministically with
+  `ScrollBy` so lower day rows are not clipped. No public API, ABI, Wear or Apple changes.
+  Test inventories: sample JVM tests 69 → 81 (samples total 79 → 91); instrumentation 63 → 73
+  (30 library, 40 sample, 3 engine templates).
+- **Checks (final tree, 2026-12-18, Windows, Android Studio JBR, SDK 37.1):**
+  `./gradlew :library:connectedAndroidDeviceTest :calendarviewsample:connectedDebugAndroidTest`
+  passed on the headless `Pixel_10a` AVD (API 37 / Android 17, `emulator-5554`): 30 library tests
+  and 40 sample tests, 0 failures/errors/skipped (70/70), including all 5 new keyboard tests and
+  all 5 new boundary-catalog tests. `./gradlew :library:jvmTest :calendarviewsample:testDebugUnitTest`
+  passed with 118 library JVM tests and 81 sample JVM tests, all with 0 failures/errors/skipped
+  (all 12 new tests passed). `python3 scripts/check-docs.py` (WSL) passed with version 3.1.1.
+  The three engine template instrumentation tests remain compile-checked only. Details, the four
+  date concepts, availability rules, boundary catalog and gate gaps are in
+  [WP03_WP07_PHASE1.md](WP03_WP07_PHASE1.md).
+
+## Calendar roadmap WP01 baseline (`master`, 2026-12-18)
+
+- **Baseline recorded.** All five WP01 checks passed locally at `07d8143` on a clean tree (Windows 11, Android Studio JBR 25.0.4.1, Android SDK 37.1, Chrome 159, WSL Python 3.14.4): shared JVM tests, Android sample build and unit tests, docs guard, desktop tests and library Wasm browser tests. Environment, test counts and up-to-date caveats are recorded in [WP01_WP02_BASELINE_AND_ACCEPTANCE.md](WP01_WP02_BASELINE_AND_ACCEPTANCE.md); WP02 remains the agreed acceptance specification for WP08, and no production code changed.
+- **Drift observed.** The wrapper resolves Gradle `9.9.4` and the catalog pins Dokka `2.3.1`, while current-state docs (including this file's header) still cite Gradle `9.9.3` / Dokka `2.3.0`; recorded in WP01, not changed.
+
 ## Wear epoch-day validation follow-up (`master`, 2026-12-18)
 
 - **Shared date validation.** `CalendarWearActivity` normalizes `EXTRA_EPOCH_DAY` through one

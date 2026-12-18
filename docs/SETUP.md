@@ -99,7 +99,7 @@ Building only the core library:
 ```bash
 ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
 ./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
-./gradlew :calendarviewsample:testDebugUnitTest   # 69 sample JVM tests
+./gradlew :calendarviewsample:testDebugUnitTest   # 81 sample JVM tests
 ./gradlew :calendarwearsample:testDebugUnitTest   # 10 Wear sample unit tests
 ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 274)
 ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner in Node & Chrome
@@ -128,7 +128,7 @@ range tests in `:calendar-chinese-native`, `:calendar-solarHijri-native` and `:c
 The seven shared KMP modules execute their `commonTest` suites on `jsNodeTest`, `jsBrowserTest`, and
 `wasmJsBrowserTest` (283 each; `wasmJsBrowserTest` at the root adds 10 `:kmp-sample` tests);
 `:calendar-chinese-native` additionally runs 16 engine fixtures on `wasmJsNodeTest` and `linuxX64Test`.
-The Android sample apps keep 79 JVM tests in `src/test` in total (`:calendarviewsample` 69,
+The Android sample apps keep 91 JVM tests in `src/test` in total (`:calendarviewsample` 81,
 `:calendarwearsample` 10), including one cross-engine epoch-day sweep. The
 JVM-only exhaustive sweeps walk each engine's full supported range and do not change the JS or
 Wasm counts.
@@ -143,11 +143,11 @@ Dokka and performance checks are available without joining the normal test gate:
 Dokka `2.3.0` documents all eight published modules. The `:benchmarks` module uses
 kotlinx-benchmark `0.5.0`; see [BENCHMARKS.md](BENCHMARKS.md).
 
-`src/androidTest` holds the 63 instrumentation tests (25 in `:library` covering selection,
-heatmaps, month header, week/agenda views, accessibility and template check, 35 in
-`:calendarviewsample` covering sample acceptance, Chinese/Solar Hijri regression tests, adaptive
-layout and state restoration, plus one template check in each of `:calendar-gregorian`,
-`:calendar-hijri` and `:calendar-solarHijri`). The KMP modules map that directory into
+`src/androidTest` holds the 73 instrumentation tests (30 in `:library` covering selection,
+heatmaps, month header, week/agenda views, keyboard/focus, accessibility and template check, 40 in
+`:calendarviewsample` covering sample acceptance, the Phase 1 boundary catalog, Chinese/Solar
+Hijri regression tests, adaptive layout and state restoration, plus one template check in each of
+`:calendar-gregorian`, `:calendar-hijri` and `:calendar-solarHijri`). The KMP modules map that directory into
 `androidDeviceTest`, so
 `compileAndroidDeviceTest` and `compileDebugAndroidTestKotlin` prove they compile without an
 emulator; executing them requires a device or emulator.
