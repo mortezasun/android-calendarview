@@ -69,15 +69,19 @@ five calendars, week/agenda views, heatmaps, markers, locale switching and adapt
 
 ## JVM and Desktop
 
-The same Compose artifacts resolve for the JVM target. A Compose Desktop application adds
-`compose.desktop.currentOs` in its desktop source set and the calendar dependency in `commonMain` or
-`jvmMain`:
+The same Compose artifacts resolve for the JVM target. With Compose Multiplatform `1.13.0`,
+`org.jetbrains.compose.ui:ui` already brings in the multi-OS desktop Skiko runtime (non-target OS
+binaries are stripped during packaging), so a Compose Desktop application does not need the
+deprecated `compose.desktop.currentOs` accessor—declare explicit Compose coordinates and the
+calendar dependency in `commonMain` or `jvmMain`:
 
 ```kotlin
 kotlin {
     sourceSets {
         jvmMain.dependencies {
-            implementation(compose.desktop.currentOs)
+            implementation("org.jetbrains.compose.ui:ui:1.13.0")
+            implementation("org.jetbrains.compose.foundation:foundation:1.13.0")
+            implementation("org.jetbrains.compose.material3:material3:1.13.0")
             implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
         }
     }

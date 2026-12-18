@@ -1,5 +1,4 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -30,7 +29,6 @@ kotlin {
         }
     }
 
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser {
             testTask {
@@ -53,15 +51,12 @@ kotlin {
             implementation(project(":calendar-hijri"))
             implementation(project(":calendar-solarHijri"))
             implementation(project(":calendar-solarHijri-native"))
+            implementation(project(":calendar-chinese-native"))
             implementation(project(":calendar-chinese-compose"))
         }
 
         commonTest.dependencies {
             implementation(kotlin("test"))
-        }
-
-        getByName("desktopMain").dependencies {
-            implementation(compose.desktop.currentOs)
         }
 
         androidMain.dependencies {
@@ -74,7 +69,7 @@ compose.desktop {
     application {
         mainClass = "com.develotter.calendarview.kmpsample.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Deb, TargetFormat.AppImage)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.AppImage)
             packageName = "CalendarViewKmpSample"
             packageVersion = "1.0.0"
         }
