@@ -99,7 +99,14 @@ is not part of your task and never reset, stash or overwrite it without explicit
   arithmetic, not moon sighting or Umm al-Qura (see `docs/HIJRI_CONVENTIONS.md`).
 - Public composable signatures are API. Add options as defaulted parameters before the trailing
   `dayContent` (and, for heatmaps, `colorForIntensity`) lambda so existing calls keep compiling.
-  Do not rename or remove parameters as a side effect of another change.
+  Do not rename or remove parameters as a side effect of another change. Keep the hidden
+  `CalendarMonthGrid(data = ...)` binary-compatibility overload for `3.1.1` callers until the next
+  major release.
+- `CalendarScaffold` stays controlled: selection, anchor, calendar choice, data and prefetch policy
+  belong to the host; the agenda is a caller slot. `onVisibleWindowChange` reports the inclusive
+  rendered `CalendarVisibleDateWindow` once per change and must never write navigation or scroll
+  state. The `calendarVisibleDateWindow` helpers must match the grid's adjacent-day and
+  `fixedSixRows` cell rules; paged callers pass only settled pages.
 - Heatmap cells keep a touch target of at least `LocalMinimumInteractiveComponentSize` even when
   `HeatmapStyle.cellSize` is smaller: both edges in `WeeksAsColumns`, the height in `WeeksAsRows`,
   which shares the row width between seven columns. Do not move click handling onto the shrunken
@@ -113,19 +120,19 @@ These commands pass on Linux with OpenJDK `17.0.21`, Android SDK Platform `37.1`
 ```bash
 bash ./gradlew :calendarviewsample:assembleDebug       # builds library + all calendar modules
 bash ./gradlew :calendarwearsample:assembleDebug       # builds the Wear OS sample app
-bash ./gradlew jvmTest                                 # 290 KMP JVM tests across all 7 modules
-bash ./gradlew testAndroidHostTest                     # 274 tests on the Android host (+10 in :kmp-sample)
-bash ./gradlew :calendarviewsample:testDebugUnitTest   # 81 sample unit tests
+bash ./gradlew jvmTest                                 # 294 KMP JVM tests across all 7 modules
+bash ./gradlew testAndroidHostTest                     # 278 tests on the Android host (+16 in :kmp-sample)
+bash ./gradlew :calendarviewsample:testDebugUnitTest   # 89 sample unit tests
 bash ./gradlew :calendarwearsample:testDebugUnitTest   # 10 Wear sample unit tests
-bash ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 274)
+bash ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 278)
 bash ./gradlew :calendar-glance:lint
-bash ./gradlew jsNodeTest jsBrowserTest                # 283 JS tests per runner across all 7 modules
+bash ./gradlew jsNodeTest jsBrowserTest                # 287 JS tests per runner across all 7 modules
 bash ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm tests on Node.js
-bash ./gradlew wasmJsBrowserTest                       # 283 Wasm tests in headless Chrome across all 7 modules (+10 in :kmp-sample)
+bash ./gradlew wasmJsBrowserTest                       # 287 Wasm tests in headless Chrome across all 7 modules (+16 in :kmp-sample)
 bash ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 bash ./gradlew lint                                    # Android Lint, all seven Android KMP modules + both samples
-bash ./gradlew :library:compileAndroidDeviceTest       # 30 instrumented tests (compile only, no emulator)
-bash ./gradlew :calendarviewsample:compileDebugAndroidTestKotlin # 40 sample instrumentation tests (compile only)
+bash ./gradlew :library:compileAndroidDeviceTest       # 33 instrumented tests (compile only, no emulator)
+bash ./gradlew :calendarviewsample:compileDebugAndroidTestKotlin # 49 sample instrumentation tests (compile only)
 bash ./gradlew :calendarviewsample:assembleRelease     # unsigned release APK
 bash ./gradlew assembleAndroidMain :calendar-chinese-native:jvmJar  # AARs + engine JVM jar
 bash scripts/check-commonmain-purity.sh                # commonMain purity check

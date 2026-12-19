@@ -42,6 +42,7 @@ internal object SampleStrings {
 
     fun pageTitle(page: DemoPage, language: CalendarLocale): String = when (page) {
         DemoPage.Home -> pick(language, "Home", "Start", "خانه", "الرئيسية")
+        DemoPage.Booking -> pick(language, "Booking", "Buchung", "رزرو", "الحجز")
         DemoPage.Calendars -> pick(language, "Calendars", "Kalender", "تقویم‌ها", "التقاويم")
         DemoPage.Playground -> pick(language, "Playground", "Spielwiese", "زمین بازی", "الملعب")
         DemoPage.Heatmaps -> pick(language, "Heatmaps", "Heatmaps", "نقشه حرارتی", "الخرائط الحرارية")
@@ -335,6 +336,126 @@ internal object SampleStrings {
         de = "Das Heatmap-Jahr liegt außerhalb des unterstützten Bereichs ($calendar).",
         fa = "سال نقشه حرارتی خارج از محدوده پشتیبانی‌شده ($calendar) است.",
         ar = "سنة الخريطة الحرارية خارج النطاق المدعوم ($calendar).",
+    )
+
+    fun bookingTitle(language: CalendarLocale): String = pick(
+        language,
+        en = "Booking reference",
+        de = "Buchungsreferenz",
+        fa = "مرجع رزرو",
+        ar = "مرجع الحجز",
+    )
+
+    fun bookingOpen(language: CalendarLocale): String = pick(
+        language,
+        en = "Open booking reference",
+        de = "Buchungsreferenz öffnen",
+        fa = "باز کردن مرجع رزرو",
+        ar = "فتح مرجع الحجز",
+    )
+
+    fun bookingHomeBody(language: CalendarLocale): String = pick(
+        language,
+        en = "Pick a stay range, open the check-in entry and switch to Solar Hijri while keeping your dates.",
+        de = "Wähle einen Aufenthaltszeitraum, öffne den Anreise-Eintrag und wechsle zu Solar Hijri, ohne deine Daten zu verlieren.",
+        fa = "یک بازه اقامت انتخاب کنید، ورودی ورود را باز کنید و تقویم را به هجری شمسی تغییر دهید بدون از دست دادن تاریخ‌ها.",
+        ar = "اختر فترة إقامة، وافتح بند تسجيل الوصول، وبدّل إلى الهجري الشمسي مع الحفاظ على تواريخك.",
+    )
+
+    fun bookingReferenceDate(language: CalendarLocale): String = pick(
+        language,
+        en = "Reference date",
+        de = "Referenzdatum",
+        fa = "تاریخ مرجع",
+        ar = "تاريخ المرجع",
+    )
+
+    fun bookingToday(language: CalendarLocale): String = pick(
+        language,
+        en = "Today",
+        de = "Heute",
+        fa = "امروز",
+        ar = "اليوم",
+    )
+
+    fun bookingSelected(language: CalendarLocale): String = pick(
+        language,
+        en = "Selected",
+        de = "Ausgewählt",
+        fa = "انتخاب‌شده",
+        ar = "المحدد",
+    )
+
+    fun bookingAnchor(language: CalendarLocale): String = pick(
+        language,
+        en = "Anchor",
+        de = "Anker",
+        fa = "لنگر",
+        ar = "المرساة",
+    )
+
+    fun bookingVisibleWindow(language: CalendarLocale): String = pick(
+        language,
+        en = "Visible window",
+        de = "Sichtbares Fenster",
+        fa = "پنجره نمایان",
+        ar = "النافذة المرئية",
+    )
+
+    fun bookingPrefetched(language: CalendarLocale): String = pick(
+        language,
+        en = "Prefetched window",
+        de = "Vorab geladenes Fenster",
+        fa = "پنجره پیش‌واکشی‌شده",
+        ar = "النافذة المحمّلة مسبقًا",
+    )
+
+    fun bookingLoading(language: CalendarLocale): String = pick(
+        language,
+        en = "Loading",
+        de = "Wird geladen",
+        fa = "در حال بارگذاری",
+        ar = "جارٍ التحميل",
+    )
+
+    fun bookingRangeRuleLabel(language: CalendarLocale): String = pick(
+        language,
+        en = "Range rule",
+        de = "Bereichsregel",
+        fa = "قاعده بازه",
+        ar = "قاعدة النطاق",
+    )
+
+    fun bookingRangeRule(language: CalendarLocale): String = pick(
+        language,
+        en = "Minimum stay: two nights.",
+        de = "Mindestaufenthalt: zwei Nächte.",
+        fa = "حداقل اقامت: دو شب.",
+        ar = "الحد الأدنى للإقامة: ليلتان.",
+    )
+
+    fun bookingSoldOut(language: CalendarLocale): String = pick(
+        language,
+        en = "Sold out",
+        de = "Ausverkauft",
+        fa = "فروش رفته",
+        ar = "نفدت التذاكر",
+    )
+
+    fun bookingCheckIn(language: CalendarLocale): String = pick(
+        language,
+        en = "Check-in",
+        de = "Anreise",
+        fa = "ورود",
+        ar = "تسجيل الوصول",
+    )
+
+    fun bookingNoAgenda(language: CalendarLocale): String = pick(
+        language,
+        en = "No agenda entries for this month.",
+        de = "Keine Termine in diesem Monat.",
+        fa = "برای این ماه موردی در برنامه نیست.",
+        ar = "لا توجد بنود في جدول أعمال هذا الشهر.",
     )
 
     private fun pick(

@@ -122,6 +122,7 @@ internal fun CalendarSample(onHeatmap: () -> Unit) {
                 val useRail = maxWidth >= SampleExpandedPaneMinWidth
                 val appBarTitle = when (ui.destination) {
                     SampleDestination.Home -> "CalendarView Showcase"
+                    SampleDestination.Booking -> "Booking Reference"
                     SampleDestination.Calendars -> "Calendar Explorer"
                     SampleDestination.Heatmaps -> "Contribution Heatmaps"
                 }
@@ -188,6 +189,7 @@ internal fun CalendarSample(onHeatmap: () -> Unit) {
                         ) {
                             when (ui.destination) {
                                 SampleDestination.Home -> SampleHomeScreen(ui = ui)
+                                SampleDestination.Booking -> CalendarBookingScreen(ui = ui)
                                 SampleDestination.Calendars -> SampleCalendarsScreen(
                                     ui = ui,
                                     state = state,
@@ -234,6 +236,7 @@ internal fun SampleLanguageSwitch(
 
 private fun destinationIcon(destination: SampleDestination) = when (destination) {
     SampleDestination.Home -> SampleIcons.Home
+    SampleDestination.Booking -> SampleIcons.Tune
     SampleDestination.Calendars -> SampleIcons.CalendarMonth
     SampleDestination.Heatmaps -> SampleIcons.GridView
 }

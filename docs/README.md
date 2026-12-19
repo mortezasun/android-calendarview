@@ -28,6 +28,12 @@ you are trying to do; the current verified state is always [PROJECT_STATUS.md](P
 | [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md) | Contribution workflow and private vulnerability reporting |
 | [CI Workflows](CI.md) | Verification, publishing, docs, native-runtime and release jobs |
 | [Benchmarks](BENCHMARKS.md) | JVM performance baseline and how to run it |
+| [Android UI baseline (WP16–17)](WP16_WP17_ANDROID_UI_BASELINE.md) | Repeatable Compose baseline and measured optimization decision |
+| [Integration recipe (WP18)](INTEGRATION_RECIPE.md) | Minimal month view, `CalendarScaffold` booking example, visible-window usage and ownership |
+| [Booking and acceptance (WP08–11)](WP08_WP11_BOOKING_AND_ACCEPTANCE.md) | Reference booking screen and WP02 surface results |
+| [Visible windows (WP14–15)](WP14_WP15_VISIBLE_WINDOW.md) | Public `CalendarVisibleDateWindow` helpers, grid callback and sample async-provider checks |
+| [Scaffold extraction (WP12–13)](WP12_WP13_SCAFFOLD_DECISION.md) | Final controlled `CalendarScaffold` API, ownership and sample/consumer simplification |
+| [Discoverability and verification (WP19)](WP19_DISCOVERABILITY_AND_VERIFICATION.md) | Booking journey discoverability, local Pages/Wasm checks, Android results and open manual gates |
 
 ## Calendar specifications
 

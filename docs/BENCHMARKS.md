@@ -47,3 +47,9 @@ Kotlin `2.4.21`, 2026-11-16) measured `0.975 ± 0.425` (`gregorianHeatmapAdapter
 The numbers are useful for regression direction only. The VM container is shared and the
 allocation-sensitive operations show the widest error bars in both runs; rerun on the target device
 class before making a performance budget or release claim.
+
+## Android Compose UI baseline (separate from these JVM benchmarks)
+
+WP16 records Compose UI timings in an instrumented test rather than in this JVM module. See
+[WP16_WP17_ANDROID_UI_BASELINE.md](WP16_WP17_ANDROID_UI_BASELINE.md) for the emulator, debug
+build, marker dataset, method, repeated results and the WP17 measured optimization decision.

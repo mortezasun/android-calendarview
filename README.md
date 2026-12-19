@@ -14,7 +14,7 @@
 A **Kotlin Multiplatform** Jetpack Compose calendar library built around a shared, calendar-independent core (`CalendarMonthGrid`, epoch-day selection engine, month containers, product views, heatmaps) and pluggable calendar engines for **Gregorian**, **Islamic Hijri**, **Solar Hijri (Jalali / Persian)**, and the **Chinese lunisolar calendar** — with full RTL support.
 
 - **Guides:** [Getting Started](docs/GETTING_STARTED.md) · [Usage Guide](docs/USAGE_GUIDE.md) · [Platform Guides](docs/PLATFORM_GUIDES.md) · [Headless Engines](docs/HEADLESS_ENGINES.md) · [Architecture](docs/ARCHITECTURE.md) · [Project Status](docs/PROJECT_STATUS.md)
-- **Try it:** [Wasm demo](https://mortezasun.github.io/android-calendarview/demo/) · [API docs](https://mortezasun.github.io/android-calendarview/api/) — built by the `API documentation` workflow and deployed once the repository Pages source is set to GitHub Actions.
+- **Try it:** [Wasm demo](https://mortezasun.github.io/android-calendarview/demo/) (includes the booking reference journey) · [API docs](https://mortezasun.github.io/android-calendarview/api/) — built by the `API documentation` workflow and deployed once the repository Pages source is set to GitHub Actions.
 - **Latest Stable Release (`3.1.1`):** Full KMP target expansion (`Android`, `JVM`, `iOS`, `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` on `:calendar-chinese-native`) on Kotlin `2.5.0` and Compose Multiplatform `1.13.0` ([Changelog](docs/releases/3.1.1-changelog.md) · [Full Changelog](CHANGELOG.md)).
 
 ---
@@ -31,6 +31,7 @@ A **Kotlin Multiplatform** Jetpack Compose calendar library built around a share
 - **48 dp Month Width Helper** – `calendarMonthMinWidth(showWeekNumbers)` returns the 336 dp / 376 dp minimum that keeps day cells at 48 dp, without changing the 320 dp `CalendarMonthColumns` default.
 - **Gregorian–Chinese Parity** – `GregorianChineseCalendarMonth` now accepts `isDateEnabled` and `dayContent` like the other month composables, so filtering, styling and the Chinese secondary label compose in one grid.
 - **Stateless & Controlled** – Callers own selection state and visible month bounds via saveable engine `*MonthState` holders and `CalendarMonthHeader`.
+- **Controlled Scaffold & Visible Date Window** – `CalendarScaffold` combines a controlled month grid with an optional agenda slot (stacked below `720.dp`, side by side above) and forwards `onVisibleWindowChange`; it owns no selection, anchor or data. `CalendarVisibleDateWindow` and the `calendarVisibleDateWindow(...)` helpers report inclusive rendered epoch-day bounds, including settled-page or multi-month unions, while prefetch, cancellation, caching and retries stay with the caller.
 - **Rich Product Views** – `CalendarWeekGrid`, `CalendarAgenda`, `CalendarMonthList`, `CalendarMonthPager`, `CalendarMonthColumns` (with optional `maxColumns`, so extra months wrap into further rows), event markers, optional week numbers, `LocalCalendarStyle`, custom `dayContent`, `CalendarMonthData` / `CalendarWeekData` overloads, and `toHeatmap()` adapters.
 - **Stepped Heatmaps and Legend** – `HeatmapBuckets` snaps the `colorForIntensity` lookup to ascending thresholds (`buckets = HeatmapBuckets(listOf(0.25f, 0.5f, 0.75f))`), and `HeatmapLegend` renders the same steps with caller-supplied labels and descriptions. Accessibility labels and stored intensities keep the real percentages.
 - **Stateless Month Picker** – `CalendarMonthPicker` renders one year of selectable month cells with grid semantics, keyboard activation and layout-direction-aware layout; the host keeps the dialog frame, the visible year and all localized labels ([ADR 0008](docs/decisions/0008-calendar-month-picker.md)).
@@ -60,6 +61,9 @@ The sample apps use the same library. These screenshots come from the current de
 - **Views and layouts:** month, week and agenda views; vertical/horizontal lists, pagers and
   adaptive columns; Android Home Screen widgets through `:calendar-glance`. The Android demo adds
   a day timeline and a month picker.
+- **Booking reference journey:** Both samples include the deterministic March 2026 fixture with a
+  two-night range, unavailable-day reason, adaptive agenda, calendar switch, and visible-window
+  reporting; the Wasm demo exposes the same journey from its Home card.
 - **KMP sample extras:** Playground with markers, RTL, custom style and dialog preview; English,
   German, Persian and Arabic; light, dark and three accent colors.
 - **Build:** `./gradlew :calendarviewsample:assembleDebug`,
@@ -176,6 +180,7 @@ For full examples across Hijri, Solar Hijri, Chinese, week/agenda views, month n
 | [Chinese Calendar Spec](docs/CHINESE_CALENDAR_SPEC.md) · [Quality](docs/CHINESE_CALENDAR_QUALITY.md) | Lunisolar table provenance, API contract, and test matrix |
 | [Adaptive Layout](docs/ADAPTIVE_LAYOUT.md) · [Containers](docs/COMPOSE_MONTH_CONTAINERS.md) · [Adjacent Days](docs/ADJACENT_MONTH_DAYS.md) | Responsive columns, lazy/pager contracts, and adjacent-month day rules |
 | [Compose Tests](docs/COMPOSE_TESTS.md) · [Sample UI Tests](docs/SAMPLE_UI_TESTS.md) · [Instrumentation Results](docs/INSTRUMENTATION_RESULTS.md) | Compose instrumentation test coverage and emulator results |
+| [Integration Recipe](docs/INTEGRATION_RECIPE.md) · [WP19 Verification](docs/WP19_DISCOVERABILITY_AND_VERIFICATION.md) | Published-artifact booking example and local Pages/Wasm/Android verification record |
 | [Sample Demo README](calendarviewsample/README.md) | Running and testing the Android sample application |
 | [Decisions (ADRs)](docs/decisions) · [AGENTS.md](AGENTS.md) | Architecture decisions (including [ADR 0006](docs/decisions/0006-kotlin-multiplatform-calendar-modules.md)) and coding agent rules |
 

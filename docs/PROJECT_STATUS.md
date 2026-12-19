@@ -1,8 +1,67 @@
 # Project status
 
-Last updated: 2026-12-18 (UTC)
+Last updated: 2026-12-19 (UTC)
 Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
+
+## Calendar roadmap WP08–WP19 (`master`, 2026-12-19)
+
+- **Booking, scaffold, visible window and integration (WP08–WP18).** Both samples keep the
+  deterministic fixed-clock WP08–WP11 booking reference (JVM fixture, range and unavailable-day
+  reasons, adaptive layout, RTL/large-font/keyboard behavior, calendar switch). After approval,
+  WP12/WP13 extracted the public controlled `CalendarScaffold` into `:library` (month grid plus
+  optional agenda slot, adaptive stacking at `720.dp`, ambient RTL, forwarded grid options) and
+  WP14/WP15 added the public `CalendarVisibleDateWindow` value, `calendarVisibleDateWindow(...)`
+  helpers and `onVisibleWindowChange` on the data-based `CalendarMonthGrid`/`CalendarScaffold`.
+  A hidden `@Deprecated(HIDDEN)` `3.1.1` grid overload keeps binary compatibility. Both samples
+  and the published-artifact consumer now use these APIs; sample-only layout and visible-window
+  helpers were removed, while request deduplication/latest-response guarding stays in the sample
+  controller. WP16 added the Android UI recording baseline and WP17 found component costs below
+  1 ms/month, so no production optimization or cache was added. WP18 verified the published
+  artifacts with a minimal month screen and booking example in `tools/consumer-check/android-consumer`.
+  `:library` gained the additive API/ABI recorded in `api/library.api` and `api/klib/library.abi`;
+  no new module, dependency, release version, BOM, publishing, Wear or Apple change was made.
+- **Discoverability and WP19 evidence.** Android Home now shows the booking journey hint, retains
+  `Open Booking Reference` and adds a `Booking Reference & Calendar Switch` feature card; KMP Home
+  has a localized booking card with `Open booking reference` in English, German, Persian and
+  Arabic; the landing page mentions the booking journey in its Wasm demo card. The Pages output
+  was assembled locally from Dokka and the Wasm production distribution (24 MB) and served on
+  `127.0.0.1:4173` without deployment or Pages setting changes. The booking journey was verified
+  in the browser: Home card → booking screen → March 21–23 selected → `Check-in` agenda entry moved
+  the anchor to `20533` with selection preserved → Solar Hijri Native showed Farvardin 1405 with
+  window `20533–20563` → Month showed days 1–3 selected and day 4 `Sold out`. Browser console logs
+  were empty and local assets returned 200/304.
+- **Test inventories:** `:library` JVM 118 → 122; `:calendarviewsample` JVM 90 → 89 (obsolete
+  threshold test removed); `:kmp-sample` 17 → 16 (same removal); samples total 100 → 99;
+  instrumentation 82 → 85 (33 library, 49 sample, 3 engine templates). Root JVM count 290 → 294,
+  Android-host 274 → 278, JS/Wasm per runner 283 → 287, commonTest 283 → 287.
+- **Checks (final tree, 2026-12-19, Windows, Android Studio JBR, SDK 37.1):**
+  `./gradlew :library:jvmTest :calendarviewsample:testDebugUnitTest :kmp-sample:desktopTest`
+  passed with 122, 89 and 16 tests respectively, all with 0 failures/errors/skipped. Focused
+  compilation (`:library:compileAndroidDeviceTest`,
+  `:calendarviewsample:compileDebugAndroidTestKotlin`, `:kmp-sample:compileKotlinWasmJs`) and
+  `assembleAndroidMain :calendar-chinese-native:jvmJar iosArm64MainKlibrary` passed.
+  `./gradlew :library:connectedAndroidDeviceTest :calendarviewsample:connectedDebugAndroidTest
+  --continue` passed on the headless `Pixel_10a` AVD (API 37 / Android 17, `emulator-5554`):
+  33 library and 49 sample tests, 0 failures/errors/skipped (82/82), including 3 new
+  `CalendarScaffoldComposeTest` tests and 6 booking UI tests; the WP16 performance harness also
+  re-ran (final run: first month median 42 ms, paging 299 ms, secondary switch 757 ms; recording
+  only and noisy across runs).
+  `:dokkaGenerate` and `:kmp-sample:wasmJsBrowserDistribution` passed, the local Pages tree was
+  assembled and served, and the browser booking journey passed. All published modules and the BOM
+  were installed into a temporary local Maven repository and
+  `:android-consumer:assembleRelease` passed with R8/package using the new scaffold/window APIs.
+  `scripts/api-check.sh` passed; `api/klib/library.abi` matched with LF line endings while the
+  Windows KLIB script still reports CRLF-only diffs on untouched modules. The docs guard passes
+  for version 3.1.1. Manual TalkBack, manual device 200% font scaling, desktop keyboard
+  interaction, hosted Pages deployment, native Apple/Linux ARM runtime and the three engine
+  template tests remain open (templates compile-checked only). Details are in
+  [WP08_WP11_BOOKING_AND_ACCEPTANCE.md](WP08_WP11_BOOKING_AND_ACCEPTANCE.md),
+  [WP12_WP13_SCAFFOLD_DECISION.md](WP12_WP13_SCAFFOLD_DECISION.md),
+  [WP14_WP15_VISIBLE_WINDOW.md](WP14_WP15_VISIBLE_WINDOW.md),
+  [WP16_WP17_ANDROID_UI_BASELINE.md](WP16_WP17_ANDROID_UI_BASELINE.md),
+  [INTEGRATION_RECIPE.md](INTEGRATION_RECIPE.md) and
+  [WP19_DISCOVERABILITY_AND_VERIFICATION.md](WP19_DISCOVERABILITY_AND_VERIFICATION.md).
 
 ## Calendar roadmap Phase 1 (`master`, 2026-12-18)
 

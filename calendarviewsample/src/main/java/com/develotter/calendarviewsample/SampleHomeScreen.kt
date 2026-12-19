@@ -69,6 +69,11 @@ private val SampleLibraryFeatures: List<SampleFeatureItem> = listOf(
         module = "Sample + :library",
         description = "Material 3 navigation rail/bar adaptation, physical hinge awareness via WindowInfoTracker, full RTL layout support, and merged semantics.",
     ),
+    SampleFeatureItem(
+        title = "Booking Reference & Calendar Switch",
+        module = "Sample + :library",
+        description = "Deterministic March 2026 fixture with a two-night range, unavailable-day reason, adaptive agenda pane, calendar switching and visible date-window reporting.",
+    ),
 )
 
 /**
@@ -137,12 +142,22 @@ internal fun SampleHomeScreen(
                         Spacer(Modifier.width(6.dp))
                         Text("Explore Calendars")
                     }
+                    OutlinedButton(onClick = { ui.navigateTo(SampleDestination.Booking) }) {
+                        Icon(SampleIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Open Booking Reference")
+                    }
                     OutlinedButton(onClick = { ui.navigateTo(SampleDestination.Heatmaps) }) {
                         Icon(SampleIcons.GridView, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("View Heatmaps")
                     }
                 }
+                Text(
+                    text = "Booking journey: select March 21–23, open the Check-in agenda entry, switch to Solar Hijri and return to Month.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
             }
         }
 

@@ -137,16 +137,16 @@ The library is deliberately small:
    ```bash
    ./gradlew :calendarviewsample:assembleDebug
    ```
-4. Run `./gradlew jvmTest` (290 KMP JVM tests), `./gradlew testAndroidHostTest` (274 tests on the
-   Android host runtime plus 10 in `:kmp-sample`),
+4. Run `./gradlew jvmTest` (294 KMP JVM tests), `./gradlew testAndroidHostTest` (278 tests on the
+   Android host runtime plus 16 in `:kmp-sample`),
    `./gradlew :calendarviewsample:testDebugUnitTest :calendarwearsample:testDebugUnitTest`
-   (91 sample tests),
+   (99 sample tests),
    `./gradlew jsNodeTest jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest`
    (Kotlin/JS and Kotlin/Wasm suites in Node.js and headless Chrome), and
    `./gradlew :calendar-chinese-native:linuxX64Test` (16 Kotlin/Native tests). The Compose UI,
    sample acceptance and engine template tests live in `src/androidTest` and need an emulator or
    device; `./gradlew compileAndroidDeviceTest :calendarviewsample:compileDebugAndroidTestKotlin`
-   only proves all 73 instrumentation tests compile.
+   only proves all 85 instrumentation tests compile.
 5. Run `./gradlew lint` when the change is non-trivial.
 6. Inspect `git diff` and `git status`: only intended files, no build output, no unrelated mode
    changes.

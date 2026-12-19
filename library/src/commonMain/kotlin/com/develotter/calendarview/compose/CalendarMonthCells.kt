@@ -30,12 +30,8 @@ fun buildCalendarMonthCells(
     fixedSixRows: Boolean = false,
     adjacentDayProvider: ((Long) -> CalendarDayCell)? = null,
 ): List<CalendarDayCell?> {
-    require(days.size in 1..31) { "A month must contain 1..31 days" }
-    require(firstDayOffset in 0..6) { "firstDayOffset must be in 0..6" }
-    require(days.zipWithNext().all { (a, b) -> a.epochDay != Long.MAX_VALUE && b.epochDay == a.epochDay + 1 }) {
-        "Current-month days must have consecutive chronological identities"
-    }
-    val cellCount = if (fixedSixRows) 42 else ((firstDayOffset + days.size + 6) / 7) * 7
+    validateCalendarMonthDays(days, firstDayOffset)
+    val cellCount = calendarMonthCellCount(days.size, firstDayOffset, fixedSixRows)
     return List(cellCount) { index ->
         val relative = index - firstDayOffset
         when {
@@ -46,7 +42,7 @@ fun buildCalendarMonthCells(
                 val provider = requireNotNull(adjacentDayProvider) {
                     "An adjacentDayProvider is required for visible adjacent dates"
                 }
-                val epochDay = addExact(days.first().epochDay, relative.toLong())
+                val epochDay = addExactEpochDay(days.first().epochDay, relative.toLong())
                 val cell = provider(epochDay)
                 require(cell.epochDay == epochDay) { "Adjacent provider returned a different day identity" }
                 cell.copy(isCurrentMonth = false)
@@ -71,7 +67,20 @@ fun buildCalendarMonthCells(
     adjacentDayProvider = adjacentDayProvider,
 )
 
-private fun addExact(x: Long, y: Long): Long {
+/** Shared validation for grid and visible-window geometry. */
+internal fun validateCalendarMonthDays(days: List<CalendarDayCell>, firstDayOffset: Int) {
+    require(days.size in 1..31) { "A month must contain 1..31 days" }
+    require(firstDayOffset in 0..6) { "firstDayOffset must be in 0..6" }
+    require(days.zipWithNext().all { (a, b) -> a.epochDay != Long.MAX_VALUE && b.epochDay == a.epochDay + 1 }) {
+        "Current-month days must have consecutive chronological identities"
+    }
+}
+
+/** Shared seven-column row count for grid and visible-window geometry. */
+internal fun calendarMonthCellCount(dayCount: Int, firstDayOffset: Int, fixedSixRows: Boolean): Int =
+    if (fixedSixRows) 42 else ((firstDayOffset + dayCount + 6) / 7) * 7
+
+internal fun addExactEpochDay(x: Long, y: Long): Long {
     val r = x + y
     if (((x xor r) and (y xor r)) < 0) {
         throw ArithmeticException("long overflow")

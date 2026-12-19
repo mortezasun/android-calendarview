@@ -21,6 +21,7 @@ import java.util.Locale
 /** Top-level destinations in the native Material 3 sample navigation shell. */
 internal enum class SampleDestination(val label: String) {
     Home("Home"),
+    Booking("Booking"),
     Calendars("Calendars"),
     Heatmaps("Heatmaps"),
 }

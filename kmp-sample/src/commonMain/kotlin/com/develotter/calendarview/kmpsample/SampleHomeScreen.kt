@@ -20,7 +20,7 @@ import com.develotter.calendarview.locale.CalendarLocale
 
 internal enum class DemoCalendar { Gregorian, Hijri, SolarHijri, SolarHijriNative, Chinese }
 
-internal enum class DemoPage { Home, Calendars, Playground, Heatmaps, Settings }
+internal enum class DemoPage { Home, Booking, Calendars, Playground, Heatmaps, Settings }
 
 @Composable
 internal fun SampleHomeScreen(
@@ -38,6 +38,27 @@ internal fun SampleHomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(SampleStrings.appTitle(language), style = MaterialTheme.typography.headlineMedium)
+
+        ElevatedCard(Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = SampleStrings.bookingTitle(language),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = SampleStrings.bookingHomeBody(language),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FilledTonalButton(onClick = { onNavigate(DemoPage.Booking) }) {
+                    Text(SampleStrings.bookingOpen(language))
+                }
+            }
+        }
+
         Text(SampleStrings.todayAcrossCalendars(language), style = MaterialTheme.typography.titleLarge)
 
         DemoCalendar.entries.forEach { calendar ->

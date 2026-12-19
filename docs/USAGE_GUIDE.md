@@ -500,6 +500,49 @@ custom trailing `dayContent`.
 
 ---
 
+## Controlled Scaffold and Visible Date Window
+
+`CalendarScaffold` combines one controlled `CalendarMonthGrid` with an optional agenda slot. It
+owns no selection, navigation anchor, calendar choice or data. With `agendaContent`, the panes
+stack below `expandedMinWidth` (default `720.dp`) and sit side by side at or above it
+(`calendarWeight` default `0.55f`, `paneSpacing` default `12.dp`); without agenda content the grid
+fills the available width. Pane order follows ambient layout direction, and the host keeps state
+across resizes:
+
+```kotlin
+CalendarScaffold(
+    data = data,
+    selection = selection.selection,
+    onDayClick = { epochDay ->
+        if (isBookable(epochDay)) selection.onDayClick(epochDay)
+    },
+    onMonthStep = { step -> /* host moves its anchor */ },
+    onVisibleWindowChange = { window -> /* caller prefetches; never writes UI state */ },
+    keyboardNavigation = true,
+    agendaContent = {
+        CalendarAgenda(
+            days = agendaDays,
+            selection = selection.selection,
+            onDayClick = { epochDay -> /* host availability policy */ },
+            modifier = Modifier.heightIn(max = 160.dp),
+        )
+    },
+)
+```
+
+`onVisibleWindowChange` (on `CalendarScaffold` or `CalendarMonthGrid(data = ...)`) receives an
+inclusive `CalendarVisibleDateWindow(firstEpochDay, lastEpochDay)` once on composition and again
+only when the rendered interval changes; it never writes scroll or month state back into the UI.
+Use `calendarVisibleDateWindow(data, showPreviousMonthDays, showNextMonthDays, fixedSixRows)` for
+a standalone month snapshot, or
+`calendarVisibleDateWindow(months, visibleIndices, ...)` for a union across paged or multi-column
+panels (pass only the settled page for a pager; invalid indices are ignored and an empty valid set
+returns `null`). Adjacent cells extend the window only when the matching grid flag is enabled;
+blank padding cells never add dates. Prefetch, cancellation, caching, loading states, retries and
+latest-response guards remain caller code (see [INTEGRATION_RECIPE.md](INTEGRATION_RECIPE.md)).
+
+---
+
 ## Customization & Styling
 
 The six month composables (`GregorianCalendarMonth`, `HijriCalendarMonth`, `SolarHijriCalendarMonth`,

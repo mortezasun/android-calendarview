@@ -46,6 +46,9 @@ kotlin {
 
 dependencies {
     implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:$calendarVersion"))
+    implementation("com.github.mortezasun.android-calendarview:library")
+    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
+    implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native")
     implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")

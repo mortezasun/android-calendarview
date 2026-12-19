@@ -145,6 +145,14 @@ private fun SampleShell(
                         onNavigate = navigate,
                     )
 
+                    DemoPage.Booking -> SampleBookingScreen(
+                        language = settings.language,
+                        modifier = Modifier.fillMaxSize(),
+                        onLanguageChange = { selected ->
+                            onSettingsChange(settings.copy(language = selected))
+                        },
+                    )
+
                     DemoPage.Calendars -> SampleCalendarsScreen(
                         calendar = calendar,
                         onCalendarChange = onCalendarChange,

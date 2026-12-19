@@ -1,22 +1,27 @@
 # Adaptive layout and state contract
 
-Status: **contract only** (Phase 1). No code, public API, default value or dependency is changed by
-this document. Later phases implement it; deviations must update this file first.
+Status: Phase 1 contract, extended by WP12/WP13 (2026-12-19): the public controlled
+`CalendarScaffold` now provides optional calendar/agenda pane placement in `:library` using an
+available-width threshold. App-level window size classes, posture and fold handling remain
+sample-only, and no new window/fold dependency was added to `:library`.
 
-Verified against commit `00545e1` (`CalendarMonthColumns.kt`, `CalendarMonthGrid.kt`). Items that
-cannot be verified from the repository are listed under [Open decisions](#open-decisions).
+Originally verified against commit `00545e1` (`CalendarMonthColumns.kt`, `CalendarMonthGrid.kt`).
+Items that cannot be verified from the repository are listed under
+[Open decisions](#open-decisions).
 
 ## Principles
 
 1. **Width, not device.** Layout follows the width actually available to the calendar area. There
    are no `isTablet` checks; a tablet in narrow split-screen gets the compact layout.
 2. **Core stays device-agnostic.** `:library` and the calendar engines know nothing about window
-   size classes, postures or folds. `CalendarMonthColumns` only measures its own constraints
-   (`BoxWithConstraints`).
-3. **Sample owns window decisions.** Window size classes, panes, posture and fold handling live in
-   `:calendarviewsample` only. Adding a window-size or fold dependency
-   (for example `material3-adaptive`, `androidx.window`) needs explicit approval and stays
-   sample-only.
+   size classes, postures or folds. `CalendarMonthColumns` and `CalendarScaffold` only measure
+   their own available width (`BoxWithConstraints`); no device class is inspected.
+3. **Sample owns app window decisions.** App window size classes, posture and fold handling live in
+   `:calendarviewsample` only. `CalendarScaffold` is the optional controlled library composition
+   for booking-style screens: its `expandedMinWidth` (default `720.dp`) only chooses stacked versus
+   side-by-side panes from the width available to that composable. Adding a window-size or fold
+   dependency (for example `material3-adaptive`, `androidx.window`) needs explicit approval and
+   stays sample-only.
 4. **One container.** Multi-month layout extends `CalendarMonthColumns`; no second adaptive
    container and no per-engine tablet code.
 5. **Controlled state.** The caller owns selection, calendar, mode and anchor. The library renders
@@ -107,7 +112,8 @@ All planned phases 1 through 7 are implemented:
 1. Contract (`docs/ADAPTIVE_LAYOUT.md`).
 2. Library constraint tests (`CalendarMonthColumnsTest.kt`).
 3. Split sample state/controls (`CalendarSampleState.kt`, `CalendarSampleControls.kt`, `CalendarSampleScreen.kt`).
-4. Adaptive panes (`CalendarSampleAdaptiveLayout.kt` at 840 dp).
+4. Adaptive panes (`CalendarSampleAdaptiveLayout.kt` at 840 dp; booking screen uses
+   `CalendarScaffold` at 720 dp in WP12/WP13).
 5. Fold-aware layout (`androidx.window:window:1.5.1`, `CalendarSampleFold.kt`, book/tabletop postures).
 6. Adaptive dialogs & heatmap demo (`CalendarSampleScreen.kt`, `HeatMapViewActivity.kt`).
 7. State restoration & recreation tests (`CalendarSampleStateTest.kt`, `CalendarSampleUiTest.kt`).

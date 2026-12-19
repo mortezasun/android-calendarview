@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -162,8 +163,12 @@ fun CalendarMonthGrid(
 }
 
 /**
- * Convenience overload rendering a shared [CalendarMonthData] snapshot directly.
+ * Binary-compatible overload for callers compiled against 3.1.1.
  */
+@Deprecated(
+    message = "Binary compatibility overload for callers compiled against 3.1.1.",
+    level = DeprecationLevel.HIDDEN,
+)
 @Composable
 fun CalendarMonthGrid(
     data: CalendarMonthData,
@@ -189,6 +194,81 @@ fun CalendarMonthGrid(
     keyboardNavigation: Boolean = false,
     onMonthStep: ((Int) -> Unit)? = null,
 ) {
+    CalendarMonthGrid(
+        data = data,
+        selection = selection,
+        onDayClick = onDayClick,
+        modifier = modifier,
+        header = header,
+        weekdayContent = weekdayContent,
+        dayContent = dayContent,
+        showPreviousMonthDays = showPreviousMonthDays,
+        showNextMonthDays = showNextMonthDays,
+        adjacentDayProvider = adjacentDayProvider,
+        showHeader = showHeader,
+        showWeekdayLabels = showWeekdayLabels,
+        fixedSixRows = fixedSixRows,
+        todayBorderColor = todayBorderColor,
+        todayDescription = todayDescription,
+        markers = markers,
+        weekNumber = weekNumber,
+        weekNumberContent = weekNumberContent,
+        secondaryLabel = secondaryLabel,
+        secondaryAccessibilityLabel = secondaryAccessibilityLabel,
+        keyboardNavigation = keyboardNavigation,
+        onMonthStep = onMonthStep,
+        onVisibleWindowChange = null,
+    )
+}
+
+/**
+ * Convenience overload rendering a shared [CalendarMonthData] snapshot directly.
+ *
+ * When [onVisibleWindowChange] is non-null, it receives the inclusive rendered epoch-day
+ * window ([calendarVisibleDateWindow]) once on composition and again only when that window
+ * changes. Repeated recomposition with the same rendered window does not emit again, and the
+ * callback never writes navigation or scroll state. For paged or multi-month layouts, use the
+ * [calendarVisibleDateWindow] overload that accepts visible panel indices.
+ */
+@Composable
+fun CalendarMonthGrid(
+    data: CalendarMonthData,
+    selection: CalendarSelection,
+    onDayClick: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    header: @Composable (String) -> Unit = { Text(it, style = MaterialTheme.typography.titleMedium) },
+    weekdayContent: @Composable (String) -> Unit = { Text(it) },
+    dayContent: @Composable (CalendarDayCell, Boolean, Boolean) -> Unit = { day, _, _ -> Text(day.label) },
+    showPreviousMonthDays: Boolean = false,
+    showNextMonthDays: Boolean = false,
+    adjacentDayProvider: ((Long) -> CalendarDayCell)? = null,
+    showHeader: Boolean = true,
+    showWeekdayLabels: Boolean = true,
+    fixedSixRows: Boolean = false,
+    todayBorderColor: Color? = null,
+    todayDescription: String? = null,
+    markers: Map<Long, List<CalendarDayMarker>> = emptyMap(),
+    weekNumber: ((Long) -> String?)? = null,
+    weekNumberContent: @Composable (String) -> Unit = { Text(it) },
+    secondaryLabel: ((Long) -> String?)? = null,
+    secondaryAccessibilityLabel: ((Long) -> String?)? = null,
+    keyboardNavigation: Boolean = false,
+    onMonthStep: ((Int) -> Unit)? = null,
+    onVisibleWindowChange: ((CalendarVisibleDateWindow) -> Unit)? = null,
+) {
+    val visibleWindow = remember(data, showPreviousMonthDays, showNextMonthDays, fixedSixRows) {
+        calendarVisibleDateWindow(
+            data = data,
+            showPreviousMonthDays = showPreviousMonthDays,
+            showNextMonthDays = showNextMonthDays,
+            fixedSixRows = fixedSixRows,
+        )
+    }
+    val currentVisibleWindowChange by rememberUpdatedState(onVisibleWindowChange)
+    val reportVisibleWindow = onVisibleWindowChange != null
+    LaunchedEffect(visibleWindow, reportVisibleWindow) {
+        if (reportVisibleWindow) currentVisibleWindowChange?.invoke(visibleWindow)
+    }
     CalendarMonthGrid(
         title = data.title,
         weekdayLabels = data.weekdayLabels,
