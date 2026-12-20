@@ -127,7 +127,10 @@ cross-compiled and KLIB-ABI-checked only.
 `:library:assembleAndroidDeviceTest` and `:calendarviewsample:assembleDebugAndroidTest`, starts an
 API 29 `google_apis` x86_64 emulator and runs `scripts/run-connected-tests.sh`. The script runs
 `:library:connectedAndroidDeviceTest` and `:calendarviewsample:connectedDebugAndroidTest` and
-preserves each exit status.
+preserves each exit status. Before the tests it raises `dalvik.vm.heapgrowthlimit` to 512m and
+restarts the framework, the same emulator setting the tablet job uses, because the API 29 image
+defines no heap growth limit and the sample heatmap screen can hit ART's 16 MB default
+intermittently.
 
 `.github/workflows/android-tablet.yml` runs the same tests on an API 29 `pixel_2` AVD resized to
 1600×2560 at 240 dpi after building the sample, both instrumentation APKs, the JVM/host tests and
