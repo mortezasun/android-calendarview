@@ -30,6 +30,12 @@ MODULES=(
     calendar-bom
 )
 
+# Glance first ships in 3.2.0; do not require it when rechecking 3.1.x.
+if [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] &&
+    (( 10#${BASH_REMATCH[1]} > 3 || (10#${BASH_REMATCH[1]} == 3 && 10#${BASH_REMATCH[2]} >= 2) )); then
+    MODULES+=(calendar-glance)
+fi
+
 status_url="https://jitpack.io/api/builds/$STATUS_GROUP/$STATUS_REPO"
 status="$(curl -fsS --max-time 30 "$status_url" | python3 -c '
 import json
