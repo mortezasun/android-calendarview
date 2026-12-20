@@ -16,7 +16,7 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   on the API 29 phone job, while the tablet job passed the same 82 tests with a 512m heap growth
   limit. The phone job now raises `dalvik.vm.heapgrowthlimit` to 512m and restarts the framework
   before the tests, matching the tablet job; no test was changed or skipped. Run `50622796597`
-  passed both API 29 jobs without the setting first.
+  passed the API 29 phone job and the minSdk 27 smoke without the setting first.
 
 ## Calendar roadmap WP08–WP19 (`master`, 2026-12-19)
 
