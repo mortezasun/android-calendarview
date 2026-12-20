@@ -4,6 +4,14 @@ Last updated: 2026-12-20 (UTC)
 Version: `3.2.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
 
+## Release preparation `3.2.0` (`release/3.2.0`, 2026-12-20)
+
+- **JVM API guard correction.** The hosted assemble job (`50611799382`, artifact `17360412843`)
+  failed because three `internal` top-level month-cell helpers shared by the grid and visible-window
+  code compile to public static methods on `CalendarMonthCellsKt`: `validateCalendarMonthDays`,
+  `calendarMonthCellCount` and `addExactEpochDay`. They were added to `api/library.api` after
+  `javap` review; Kotlin visibility and the existing hidden `3.1.1` overloads are unchanged.
+
 ## Calendar roadmap WP08–WP19 (`master`, 2026-12-19)
 
 - **Booking, scaffold, visible window and integration (WP08–WP18).** Both samples keep the
