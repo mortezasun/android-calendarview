@@ -4,6 +4,26 @@ Last updated: 2026-12-20 (UTC)
 Version: `3.2.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
 
+## Release `3.2.0` (`master`, 2026-12-20)
+
+- **Release published and verified.** PR #7 merged into `master` as `d3140e1` on 2026-12-20; the
+  `3.2.0` tag and the GitHub Release (`latest`, not draft or prerelease) point to that commit, and
+  the release notes match `docs/releases/3.2.0-changelog.md`. The Release workflow (`50627640839`)
+  passed and attached the unsigned release APK, the Linux x64 desktop app image, the Wasm demo
+  and `SHA256SUMS`; all three downloaded artifacts match the checksums. The six push workflows on
+  `d3140e1` passed: Android verification, Android publishing verification, Android
+  instrumentation, Android tablet verification, API documentation and Documentation guards.
+- **JitPack build.** Tag `3.2.0` built on JitPack with status `ok` (JDK 17, commit `d3140e1`) and
+  published 62 module directories, including `calendar-glance` and `calendar-glance-android`.
+  `bash scripts/check-jitpack-release.sh 3.2.0` passed for all 9 modules, and the BOM, `library`
+  and `calendar-glance` POMs and the `calendar-glance-android` AAR returned HTTP 200.
+- **Open follow-ups.** The PR #7 description still has the pre-merge draft text. The scheduled
+  Distribution smoke has not run on the `3.2.0` tree yet; the next nightly run checks it, and the
+  local release script passed. Manual TalkBack, 200% font scaling and desktop keyboard checks
+  remain manual. The nightly Native runtime run `50612278391` on the pre-merge commit `1d2fb1d`
+  failed in the `macos-arm64`, `ios-simulator-arm64` and `linux-arm64` jobs; only Windows is
+  observed green, and the job logs were not inspected.
+
 ## Release preparation `3.2.0` (`release/3.2.0`, 2026-12-20)
 
 - **JVM API guard correction.** The hosted assemble job (`50611799382`, artifact `17360412843`)
