@@ -3,7 +3,7 @@ plugins {
     application
 }
 
-val calendarVersion = providers.gradleProperty("calendarVersion").getOrElse("3.1.1")
+val calendarVersion = providers.gradleProperty("calendarVersion").getOrElse("3.2.0")
 
 kotlin {
     compilerOptions {

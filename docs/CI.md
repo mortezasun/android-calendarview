@@ -127,7 +127,10 @@ cross-compiled and KLIB-ABI-checked only.
 `:library:assembleAndroidDeviceTest` and `:calendarviewsample:assembleDebugAndroidTest`, starts an
 API 29 `google_apis` x86_64 emulator and runs `scripts/run-connected-tests.sh`. The script runs
 `:library:connectedAndroidDeviceTest` and `:calendarviewsample:connectedDebugAndroidTest` and
-preserves each exit status.
+preserves each exit status. Before the tests it raises `dalvik.vm.heapgrowthlimit` to 512m and
+restarts the framework, the same emulator setting the tablet job uses, because the API 29 image
+defines no heap growth limit and the sample heatmap screen can hit ART's 16 MB default
+intermittently.
 
 `.github/workflows/android-tablet.yml` runs the same tests on an API 29 `pixel_2` AVD resized to
 1600×2560 at 240 dpi after building the sample, both instrumentation APKs, the JVM/host tests and
@@ -178,10 +181,11 @@ has scheduled macOS, iOS simulator and Linux ARM jobs that are not yet observed 
 
 `.github/workflows/distribution-smoke.yml` runs nightly and on demand. It executes
 `scripts/check-jitpack-release.sh`, which asks the JitPack build-status API for the root version
-and then checks the published build log for every module POM of that release (seven modules plus
-the BOM for `3.1.1`). Reading the status and log avoids JitPack's transient cold-cache 404s. It
-needs no SDK or Gradle execution and fails when the build failed or a module is missing. Add new
-modules to `MODULES` in the script when the root version moves to a release that includes them.
+and then checks the published build log for every module POM of that release (eight modules plus
+the BOM for `3.2.0`). Reading the status and log avoids JitPack's transient cold-cache 404s. It
+needs no SDK or Gradle execution and fails when the build failed or a module is missing. The
+script adds `calendar-glance` for 3.2.0 and later while keeping the seven-module list for
+historical 3.1.x checks.
 
 ## Release
 

@@ -3,9 +3,9 @@
 Binding working rules for coding agents in this repository. Read this file and the linked
 documents before changing any code.
 
-## Current work: Kotlin Multiplatform `3.1.1`
+## Current work: Kotlin Multiplatform `3.2.0`
 
-`:library` and the calendar modules are on Kotlin Multiplatform `3.1.1` (`Android`, `JVM`, `iOS`,
+`:library` and the calendar modules are on Kotlin Multiplatform `3.2.0` (`Android`, `JVM`, `iOS`,
 `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` targets on `:calendar-chinese-native`) built with
 **Kotlin `2.5.0`**, **Compose Multiplatform `1.13.0`**, **AGP `9.5.3`**, and **Gradle `9.9.3`**
 against `compileSdk 37.1`. Distribution is via **JitPack** and GitHub Releases (Maven Central
@@ -149,7 +149,7 @@ bash ./gradlew :library:publishToMavenLocal :calendar-gregorian:publishToMavenLo
   :calendar-chinese-compose:publishToMavenLocal \
   :calendar-glance:publishToMavenLocal \
   :calendar-bom:publishToMavenLocal -Dmaven.repo.local=/tmp/m2-verify
-bash scripts/verify-publication.sh /tmp/m2-verify 3.1.1
+bash scripts/verify-publication.sh /tmp/m2-verify 3.2.0
 bash ./gradlew -p tools/consumer-check :jvm-consumer:run :android-consumer:assembleRelease \
   :js-consumer:jsNodeProductionRun :wasm-consumer:wasmJsNodeTest :desktop-consumer:run \
   -PconsumerRepo=/tmp/m2-verify

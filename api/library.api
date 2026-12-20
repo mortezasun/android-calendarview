@@ -97,6 +97,9 @@ public final class com.develotter.calendarview.compose.CalendarMarkersKt {
 public final class com.develotter.calendarview.compose.CalendarMonthCellsKt {
   public static final java.util.List<com.develotter.calendarview.compose.CalendarDayCell> buildCalendarMonthCells(java.util.List<com.develotter.calendarview.compose.CalendarDayCell>, int, boolean, boolean, boolean, kotlin.jvm.functions.Function1<? super java.lang.Long, com.develotter.calendarview.compose.CalendarDayCell>);
   public static final java.util.List<com.develotter.calendarview.compose.CalendarDayCell> buildCalendarMonthCells(java.util.List<com.develotter.calendarview.compose.CalendarDayCell>, int, boolean, boolean, kotlin.jvm.functions.Function1<? super java.lang.Long, com.develotter.calendarview.compose.CalendarDayCell>);
+  public static final void validateCalendarMonthDays(java.util.List<com.develotter.calendarview.compose.CalendarDayCell>, int);
+  public static final int calendarMonthCellCount(int, int, boolean);
+  public static final long addExactEpochDay(long, long);
 }
 
 public final class com.develotter.calendarview.compose.CalendarMonthColumnsKt {

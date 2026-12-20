@@ -4,10 +4,10 @@
 
 | Version | Supported |
 |---------|-----------|
-| `3.1.x` | Yes; `3.1.1` is the latest release |
-| `3.0.x` and earlier | No |
+| `3.2.x` | Yes; `3.2.0` is the latest release |
+| `3.1.x` and earlier | No |
 
-The supported line is the current `3.1.x` release of the published modules (`:library`, the calendar
+The supported line is the current `3.2.x` release of the published modules (`:library`, the calendar
 engines, `:calendar-chinese-native`, `:calendar-chinese-compose` and `:calendar-bom`). Security fixes
 are released on the current line; older lines are not backported unless a maintainer explicitly
 announces otherwise.

@@ -16,7 +16,7 @@ version for every module, and mixing module versions is not a supported configur
 
 ## Supported toolchain
 
-The `3.1.x` line is built and published with:
+The `3.2.x` line is built and published with:
 
 | Component | Version |
 |-----------|---------|

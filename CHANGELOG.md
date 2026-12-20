@@ -1,12 +1,20 @@
 # Changelog
 
-## Unreleased
+## 3.2.0 - 2026-12-20
 
-Additive API and verification work on top of `3.1.1`; the published coordinates stay `3.1.1` until
-the next release is approved.
+Feature release on Kotlin `2.5.0` and Compose Multiplatform `1.13.0`; additive on top of `3.1.1`,
+with hidden overloads that keep compiled `3.1.1` consumers binary-compatible.
 
 ### Added
 
+- `CalendarScaffold`, a controlled month grid with an optional adaptive agenda that stacks below the
+  grid under 720 dp and sits beside it at wider widths; the host owns selection, anchor and data.
+- `CalendarVisibleDateWindow`, the `calendarVisibleDateWindow(...)` helpers and the
+  `onVisibleWindowChange` callback for observing inclusive rendered date bounds as epoch days; the
+  data-based `CalendarMonthGrid` keeps a hidden `3.1.1` overload.
+- Booking examples in the Android and Multiplatform samples, the Wasm demo and the standalone
+  Android consumer, covering range selection, unavailable dates, an agenda and calendar switching
+  that preserves the selection.
 - Android-only `:calendar-glance` module with `GlanceCalendarWidget`, `GlanceCalendarMonthGrid`,
   `GlanceCalendarHeatmap` and `WidgetBitmapUtils`, wired into the BOM, publishing, API guard, Dokka
   and docs; the Android sample adds a Home Screen widget and the separate `:calendarwearsample`
@@ -31,7 +39,9 @@ the next release is approved.
 
 ### Fixed
 
-- `AGENTS.md` and `docs/GETTING_STARTED.md` now state the `3.1.1` version instead of `3.1.0`.
+- Arrow-key navigation now consumes the key when it targets a disabled day, keeping keyboard focus
+  in place instead of moving it away.
+- `AGENTS.md` and `docs/GETTING_STARTED.md` now state the `3.2.0` version instead of `3.1.1`.
 - The Wasm demo is built and published instead of leaving the sample distribution unverified.
 
 ## 3.1.1 - 2026-12-04

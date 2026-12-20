@@ -69,7 +69,19 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
-          script: bash scripts/run-connected-tests.sh
+          script: |
+            adb root
+            adb wait-for-device
+            # The API 29 image ships no dalvik.vm.heapgrowthlimit, so app processes fall back to
+            # ART's 16 MB default and the sample heatmap screen can fail intermittently with
+            # OutOfMemoryError. ART creates app heaps in zygote at boot, so restart the framework
+            # after raising the property and fail before the tests when it did not apply.
+            adb shell setprop dalvik.vm.heapgrowthlimit 512m
+            adb shell stop
+            adb shell start
+            timeout 240 sh -c 'until ! adb shell service check window 2>/dev/null | grep -q ": found"; do sleep 1; done; until adb shell service check window 2>/dev/null | grep -q ": found"; do sleep 1; done'
+            adb shell getprop dalvik.vm.heapgrowthlimit | grep -q '512m' || { echo "::error::App heap growth limit was not raised: $(adb shell getprop dalvik.vm.heapgrowthlimit | tr -d '\r')"; exit 1; }
+            bash scripts/run-connected-tests.sh
 
       - name: Upload available instrumentation reports and diagnostics
         if: always()

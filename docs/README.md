@@ -50,7 +50,7 @@ you are trying to do; the current verified state is always [PROJECT_STATUS.md](P
 | [Project Status](PROJECT_STATUS.md) | Current verified state; the top section is authoritative |
 | [Project Status history](history/PROJECT_STATUS-2026-11.md) | Sessions through 2026-11-24, split out of the active log |
 | [Changelog](../CHANGELOG.md) | Release notes from `2.0.0` onward |
-| [3.1.1](releases/3.1.1-changelog.md) · [3.0.0](releases/3.0.0.md) · [2.4.0](releases/2.4.0.md) | Detailed release records |
+| [3.2.0](releases/3.2.0-changelog.md) · [3.1.1](releases/3.1.1-changelog.md) · [3.0.0](releases/3.0.0.md) · [2.4.0](releases/2.4.0.md) | Detailed release records |
 | [Release Checklist](RELEASE_CHECKLIST.md) | Manual gates that are not covered by CI |
 | [Maven Central](MAVEN_CENTRAL.md) | Why Central is not configured yet and what enabling it requires |
 | [V2 Migration Mapping](V2_MIGRATION_MAPPING.md) | 1.x View API to 2.0.0 Compose mapping |

@@ -4,7 +4,7 @@ plugins {
     kotlin("multiplatform")
 }
 
-val calendarVersion = providers.gradleProperty("calendarVersion").getOrElse("3.1.1")
+val calendarVersion = providers.gradleProperty("calendarVersion").getOrElse("3.2.0")
 
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)

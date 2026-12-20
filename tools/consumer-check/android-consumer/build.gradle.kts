@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val calendarVersion = providers.gradleProperty("calendarVersion").getOrElse("3.1.1")
+val calendarVersion = providers.gradleProperty("calendarVersion").getOrElse("3.2.0")
 
 android {
     namespace = "consumer.android"

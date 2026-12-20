@@ -11,7 +11,7 @@ more than one module). For a JVM or Android module:
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.2.0"))
     implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native")
 }
 ```
@@ -85,7 +85,7 @@ kotlin {
     }
     sourceSets {
         jsMain.dependencies {
-            implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native:3.2.0")
         }
     }
 }

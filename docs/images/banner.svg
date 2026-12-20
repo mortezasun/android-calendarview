@@ -85,6 +85,6 @@
   <!-- Version pill -->
   <g transform="translate(674, 146)">
     <rect width="70" height="32" rx="16" fill="#7C3AED" fill-opacity="0.3" stroke="#A78BFA" stroke-width="1" />
-    <text x="14" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#DDD6FE">v3.1.1</text>
+    <text x="14" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#DDD6FE">v3.2.0</text>
   </g>
 </svg>

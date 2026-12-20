@@ -9,7 +9,7 @@ start without guessing.
 The published coordinates use the `com.github.mortezasun` group:
 
 ```text
-com.github.mortezasun.android-calendarview:library:3.1.1
+com.github.mortezasun.android-calendarview:library:3.2.0
 ```
 
 Central verifies group ownership through a domain or a source-control namespace. A `com.github.*`

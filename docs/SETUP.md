@@ -228,7 +228,7 @@ publication directories, archive contents, and every Gradle Module Metadata refe
 isolated JVM and minified Android release consumers (pass the same Maven repository used above):
 
 ```bash
-bash scripts/verify-publication.sh /tmp/m2-review 3.1.1
+bash scripts/verify-publication.sh /tmp/m2-review 3.2.0
 ./gradlew -p tools/consumer-check :jvm-consumer:run :android-consumer:assembleRelease \
   -PconsumerRepo=/tmp/m2-review
 ```
