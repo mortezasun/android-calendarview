@@ -12,28 +12,27 @@
 
 A Kotlin Multiplatform and Compose calendar library for Gregorian, Islamic Hijri, Solar Hijri (Jalali/Persian), and Chinese lunisolar dates. Use the same calendar UI on Android, desktop, Apple, and web targets, or use the headless engines without the UI.
 
-- **Latest Stable Release (`3.1.1`):** [Release notes](docs/releases/3.1.1-changelog.md) · [Full changelog](CHANGELOG.md)
+- **Latest Stable Release (`3.2.0`):** [Release notes](docs/releases/3.2.0-changelog.md) · [Full changelog](CHANGELOG.md)
 - **Try it:** [Wasm demo](https://mortezasun.github.io/android-calendarview/demo/) · [API docs](https://mortezasun.github.io/android-calendarview/api/)
 - **Start here:** [Getting started](docs/GETTING_STARTED.md) · [Usage guide](docs/USAGE_GUIDE.md) · [Platform guides](docs/PLATFORM_GUIDES.md)
 
 ## What's new in 3.2.0
 
-This branch prepares 3.2.0. The stable installation example below still uses 3.1.1.
-
 - `CalendarScaffold` pairs a controlled month grid with an optional agenda. The agenda stacks below the grid at widths under 720 dp and sits beside it at wider widths. The host owns selection, the anchor date, and data fetching.
 - `CalendarVisibleDateWindow`, `calendarVisibleDateWindow(...)`, and `onVisibleWindowChange` report inclusive rendered date bounds as epoch days. Use the bounds to decide what to prefetch; the library does not fetch or cache the data.
 - `calendar-glance` adds Android-only home-screen widget renderers: `GlanceCalendarWidget`, `GlanceCalendarMonthGrid`, and `GlanceCalendarHeatmap`. This module was not included in 3.1.1.
 - The booking example demonstrates a two-night range, unavailable dates, an agenda, and switching calendars without losing the selection. Open it from Home in the Android and Multiplatform samples.
+- `GregorianChineseCalendarMonth` accepts `isDateEnabled` and `dayContent`; `calendarMonthMinWidth(...)` and `TabularHijriDateProvider` are also new, and arrow keys stay on a disabled day.
 
 See the [3.2.0 release notes](docs/releases/3.2.0-changelog.md), [booking integration recipe](docs/INTEGRATION_RECIPE.md), and [verification record](docs/WP19_DISCOVERABILITY_AND_VERIFICATION.md).
 
 ## Quick start
 
-Add the BOM and Gregorian module to an Android app's `build.gradle.kts`. The BOM keeps selected modules on the same release. See [Getting started](docs/GETTING_STARTED.md) for JitPack setup and Kotlin Multiplatform dependency declarations.
+Add the BOM and Gregorian module to an Android app's `build.gradle.kts`. The BOM keeps selected modules on the same release. JitPack builds release tags on demand, so the 3.2.0 coordinates resolve after the tag build has completed successfully. See [Getting started](docs/GETTING_STARTED.md) for JitPack setup and Kotlin Multiplatform dependency declarations.
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.2.0"))
     implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
 }
 ```

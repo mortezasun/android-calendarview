@@ -13,8 +13,8 @@ body:
     id: library-version
     attributes:
       label: Library version
-      description: The exact version from your dependency declaration (for example 3.1.1).
-      placeholder: "3.1.1"
+      description: The exact version from your dependency declaration (for example 3.2.0).
+      placeholder: "3.2.0"
     validations:
       required: true
 

@@ -16,8 +16,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.develotter.calendarviewsample"
         minSdk = 27
         targetSdk = 37
-        versionCode = 30101
-        versionName = "3.1.1"
+        versionCode = 30200
+        versionName = "3.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

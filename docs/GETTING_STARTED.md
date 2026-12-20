@@ -12,6 +12,9 @@ see the [Usage Guide](USAGE_GUIDE.md).
 
 Add JitPack to `settings.gradle.kts`:
 
+JitPack builds release tags on demand. A public `3.2.0` dependency resolves only after the tag
+build has completed successfully.
+
 ```kotlin
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
@@ -30,21 +33,21 @@ Add the engines you need to your module's `build.gradle.kts`:
 ```kotlin
 dependencies {
     // Core only (needed if you build your own calendar on top of CalendarMonthGrid)
-    implementation("com.github.mortezasun.android-calendarview:library:3.1.1")
+    implementation("com.github.mortezasun.android-calendarview:library:3.2.0")
 
     // Compose calendar engines (each one already exposes :library via api)
-    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
-    implementation("com.github.mortezasun.android-calendarview:calendar-hijri:3.1.1")
-    implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri:3.1.1")
+    implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.2.0")
+    implementation("com.github.mortezasun.android-calendarview:calendar-hijri:3.2.0")
+    implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri:3.2.0")
     // Dependency-free native Solar Hijri engine + Compose UI:
-    implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native:3.1.1")
+    implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native:3.2.0")
 
     // Chinese lunisolar pure KMP engine and optional Compose facade:
-    implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native:3.1.1")
-    implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose:3.1.1")
+    implementation("com.github.mortezasun.android-calendarview:calendar-chinese-native:3.2.0")
+    implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose:3.2.0")
 
     // Android-only Glance app widgets:
-    implementation("com.github.mortezasun.android-calendarview:calendar-glance:3.1.1")
+    implementation("com.github.mortezasun.android-calendarview:calendar-glance:3.2.0")
 }
 ```
 
@@ -57,10 +60,10 @@ specific intermediate source sets such as `nonAndroidMain` / `webMain`):
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
-            implementation("com.github.mortezasun.android-calendarview:calendar-hijri:3.1.1")
-            implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native:3.1.1")
-            implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.2.0")
+            implementation("com.github.mortezasun.android-calendarview:calendar-hijri:3.2.0")
+            implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri-native:3.2.0")
+            implementation("com.github.mortezasun.android-calendarview:calendar-chinese-compose:3.2.0")
         }
     }
 }
@@ -68,11 +71,11 @@ kotlin {
 
 ### Bill of Materials (BOM)
 
-The BOM constrains all eight published modules at the same version (`3.1.1`):
+The BOM constrains all eight published modules at the same version (`3.2.0`):
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.2.0"))
     implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
     implementation("com.github.mortezasun.android-calendarview:calendar-hijri")
     implementation("com.github.mortezasun.android-calendarview:calendar-solarHijri")
@@ -158,7 +161,7 @@ Requirements:
 - Node.js / Yarn toolchain (downloaded automatically by Gradle when testing JS/Wasm) and
   Chromium/Chrome for headless JS and Compose Wasm browser tests (`jsBrowserTest`, `wasmJsBrowserTest`)
 
-Toolchain (`3.1.1` multi-target release line): Kotlin `2.5.0`,
+Toolchain (`3.2.0` multi-target release line): Kotlin `2.5.0`,
 Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`, Compose BOM `2026.12.00`,
 `compileSdk` 37.1, `minSdk` 27 (`:calendarwearsample` 30). See [SETUP.md](SETUP.md) for detailed
 environment notes.

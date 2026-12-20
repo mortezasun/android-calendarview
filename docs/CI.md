@@ -178,10 +178,11 @@ has scheduled macOS, iOS simulator and Linux ARM jobs that are not yet observed 
 
 `.github/workflows/distribution-smoke.yml` runs nightly and on demand. It executes
 `scripts/check-jitpack-release.sh`, which asks the JitPack build-status API for the root version
-and then checks the published build log for every module POM of that release (seven modules plus
-the BOM for `3.1.1`). Reading the status and log avoids JitPack's transient cold-cache 404s. It
-needs no SDK or Gradle execution and fails when the build failed or a module is missing. Add new
-modules to `MODULES` in the script when the root version moves to a release that includes them.
+and then checks the published build log for every module POM of that release (eight modules plus
+the BOM for `3.2.0`). Reading the status and log avoids JitPack's transient cold-cache 404s. It
+needs no SDK or Gradle execution and fails when the build failed or a module is missing. The
+script adds `calendar-glance` for 3.2.0 and later while keeping the seven-module list for
+historical 3.1.x checks.
 
 ## Release
 

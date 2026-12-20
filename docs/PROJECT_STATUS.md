@@ -1,7 +1,7 @@
 # Project status
 
-Last updated: 2026-12-19 (UTC)
-Version: `3.1.1` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
+Last updated: 2026-12-20 (UTC)
+Version: `3.2.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
 
 ## Calendar roadmap WP08–WP19 (`master`, 2026-12-19)

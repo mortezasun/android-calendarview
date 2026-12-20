@@ -6,7 +6,9 @@ toolchain and upgrade notes, read [Getting Started](GETTING_STARTED.md).
 
 ## Repository setup
 
-The active distribution channel is JitPack. Add it to the consumer's `settings.gradle.kts`:
+The active distribution channel is JitPack. JitPack builds tags on demand, so the `3.2.0`
+coordinates resolve after its tag build has completed successfully. Add it to the consumer's
+`settings.gradle.kts`:
 
 ```kotlin
 dependencyResolutionManagement {
@@ -19,12 +21,12 @@ dependencyResolutionManagement {
 }
 ```
 
-The published coordinates are `com.github.mortezasun.android-calendarview:<module>:3.1.1`. Use the
+The published coordinates are `com.github.mortezasun.android-calendarview:<module>:3.2.0`. Use the
 BOM to keep all modules aligned:
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))
+    implementation(platform("com.github.mortezasun.android-calendarview:calendar-bom:3.2.0"))
     implementation("com.github.mortezasun.android-calendarview:calendar-gregorian")
 }
 ```
@@ -32,7 +34,7 @@ dependencies {
 Inside a Kotlin source-set block (`commonMain.dependencies`, `jvmMain.dependencies`, ...) the
 receiver is `KotlinDependencyHandler`, which has no `platform(...)` member. Use the versioned
 coordinate shown in each target section below, or
-`implementation(project.dependencies.platform("com.github.mortezasun.android-calendarview:calendar-bom:3.1.1"))`.
+`implementation(project.dependencies.platform("com.github.mortezasun.android-calendarview:calendar-bom:3.2.0"))`.
 
 The Compose modules are `library`, `calendar-gregorian`, `calendar-hijri`, `calendar-solarHijri`,
 `calendar-solarHijri-native` and `calendar-chinese-compose`. The headless engine is
@@ -47,7 +49,7 @@ The library requires `minSdk 27`, uses Jetpack Compose and ships no XML views or
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.2.0")
         }
     }
 }
@@ -82,7 +84,7 @@ kotlin {
             implementation("org.jetbrains.compose.ui:ui:1.13.0")
             implementation("org.jetbrains.compose.foundation:foundation:1.13.0")
             implementation("org.jetbrains.compose.material3:material3:1.13.0")
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.2.0")
         }
     }
 }
@@ -105,7 +107,7 @@ kotlin {
     iosSimulatorArm64()
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.2.0")
         }
     }
 }
@@ -138,7 +140,7 @@ kotlin {
     }
     sourceSets {
         jsMain.dependencies {
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.2.0")
         }
     }
 }
@@ -160,7 +162,7 @@ kotlin {
     wasmJs { browser() }
     sourceSets {
         wasmJsMain.dependencies {
-            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.1.1")
+            implementation("com.github.mortezasun.android-calendarview:calendar-gregorian:3.2.0")
         }
     }
 }
