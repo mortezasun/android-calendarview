@@ -59,7 +59,9 @@ jobs:
           { java -version; bash ./gradlew --version; sdkmanager --list_installed; } 2>&1 | tee .ci-diagnostics/toolchain.txt
 
       - name: Run ${{ matrix.check }}
-        run: bash scripts/run-gradle-with-retry.sh ${{ matrix.tasks }} --no-daemon --stacktrace --console=plain
+        id: gradle
+        shell: bash
+        run: bash scripts/run-gradle-with-retry.sh ${{ matrix.tasks }} --no-daemon --stacktrace --console=plain 2>&1 | tee .ci-diagnostics/gradle.log
 
       - name: Test instrumentation failure reporter
         if: matrix.check == 'unit-tests'
@@ -70,12 +72,35 @@ jobs:
         run: python3 -m unittest discover -s tools/chinese-calendar -p 'test_*.py'
 
       - name: Check commonMain purity
+        id: purity
         if: matrix.check == 'assemble'
-        run: bash scripts/check-commonmain-purity.sh
+        shell: bash
+        run: bash scripts/check-commonmain-purity.sh 2>&1 | tee .ci-diagnostics/commonmain-purity.log
 
       - name: Check the public API surface
+        id: jvm_api
         if: matrix.check == 'assemble'
-        run: bash scripts/api-check.sh
+        shell: bash
+        run: bash scripts/api-check.sh 2>&1 | tee .ci-diagnostics/jvm-api.log
+
+      - name: Annotate the failed assemble stage
+        if: ${{ failure() && matrix.check == 'assemble' }}
+        shell: bash
+        env:
+          GRADLE_OUTCOME: ${{ steps.gradle.outcome }}
+          PURITY_OUTCOME: ${{ steps.purity.outcome }}
+          JVM_API_OUTCOME: ${{ steps.jvm_api.outcome }}
+        run: |
+          if [[ "$JVM_API_OUTCOME" == failure ]]; then
+            stage='JVM public API guard'
+          elif [[ "$PURITY_OUTCOME" == failure ]]; then
+            stage='commonMain purity guard'
+          elif [[ "$GRADLE_OUTCOME" == failure ]]; then
+            stage='Gradle assemble tasks'
+          else
+            stage='runner or toolchain setup'
+          fi
+          echo "::error title=Android verification assemble::$stage failed. See the assemble job log and diagnostics artifact."
 
       - name: Upload reports and available APK
         if: always()
@@ -86,7 +111,7 @@ jobs:
           if-no-files-found: warn
           include-hidden-files: true
           path: |
-            .ci-diagnostics/toolchain.txt
+            .ci-diagnostics/**
             **/build/reports/**
             **/build/test-results/**
             calendarviewsample/build/outputs/apk/debug/*.apk
