@@ -6,6 +6,13 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
 
 ## Wasm demo date fix and KMP sample makeover (`master`, 2026-12-21)
 
+- **Review follow-up (Linux).** `sampleTodayEpochDay()` is documented as the device-local date on
+  every target (`LocalDate.now()` on Android/JVM, local `Date` fields on JS/Wasm, local
+  `NSTimeZone` on Apple; Apple runtime not run on this host). `SampleTodayTest` was added, so
+  `:kmp-sample` has 18 tests. `:kmp-sample:desktopTest`, `testAndroidHostTest` and
+  `wasmJsBrowserTest` each ran 18/18 with 0 failures, errors or skipped tests, and
+  `scripts/check-commonmain-purity.sh` and `scripts/check-docs.py` passed. The new layout helpers
+  (`SampleAdaptiveGrid`, `SampleContentFrame`) still have no automated tests.
 - **Wrong "today" in the Wasm demo.** All three `:kmp-sample` entry points passed
   `GregorianYearMonth.now().atDay(1)` to `App(todayEpochDay)`, so the demo showed the first day of
   the current month as today (on 2026-12-21 it showed Tuesday, 1 December 2026) and every month
