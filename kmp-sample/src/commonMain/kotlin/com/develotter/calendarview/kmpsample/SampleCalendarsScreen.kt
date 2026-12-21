@@ -1,22 +1,35 @@
 package com.develotter.calendarview.kmpsample
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.develotter.calendarview.locale.CalendarLocale
 
@@ -67,10 +80,7 @@ internal fun SampleCalendarsScreen(
         firstDayOfWeek = firstDay.iso,
     )
 
-    Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    val controls: @Composable () -> Unit = {
         DemoChoices(
             title = SampleStrings.primaryCalendar(language),
             items = DemoCalendar.entries,
@@ -128,19 +138,86 @@ internal fun SampleCalendarsScreen(
                 Text(SampleStrings.showLeapMonth(language))
             }
         }
+    }
 
+    // Kept out of the scrollable controls so a picked day is always visible on compact windows.
+    val selectedInfo: @Composable () -> Unit = {
         selectedDay?.let { day ->
             Text(SampleStrings.selectedDate(language), style = MaterialTheme.typography.titleSmall)
             dateDetails(day).forEach { Text(it) }
         }
+    }
 
-        Box(Modifier.weight(1f)) {
-            renderCalendar(options) { selectedDay = it }
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        // Wide windows keep the controls beside the preview instead of stacking them above it.
+        if (maxWidth >= 900.dp) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .width(340.dp)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    controls()
+                    selectedInfo()
+                }
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(20.dp),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .widthIn(max = 560.dp)
+                                .fillMaxSize(),
+                        ) {
+                            renderCalendar(options) { selectedDay = it }
+                        }
+                    }
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Cap the controls at half the height so the preview keeps its space on short
+                // windows, and let the controls scroll when they need more room.
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    controls()
+                }
+                selectedInfo()
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    renderCalendar(options) { selectedDay = it }
+                }
+            }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun <T> DemoChoices(
     title: String,
@@ -149,7 +226,23 @@ internal fun <T> DemoChoices(
     label: (T) -> String,
     onSelect: (T) -> Unit,
 ) {
-    Text(title, style = MaterialTheme.typography.labelLarge)
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+    )
+    DemoChoiceChips(items = items, selected = selected, label = label, onSelect = onSelect)
+}
+
+/** Chip row without its own heading, for callers that already render a section title. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun <T> DemoChoiceChips(
+    items: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { item ->
             FilterChip(

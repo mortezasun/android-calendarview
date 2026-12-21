@@ -27,6 +27,7 @@ class SampleStringsParityTest {
         put("todayAcrossCalendars", SampleStrings.todayAcrossCalendars(language))
         put("exploreLibrary", SampleStrings.exploreLibrary(language))
         put("exploreLibraryBody", SampleStrings.exploreLibraryBody(language))
+        put("homeTagline", SampleStrings.homeTagline(language))
         put("calendarLabel", SampleStrings.calendarLabel(language))
         put("primaryCalendar", SampleStrings.primaryCalendar(language))
         put("secondaryCalendar", SampleStrings.secondaryCalendar(language))

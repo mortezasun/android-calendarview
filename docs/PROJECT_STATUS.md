@@ -1,8 +1,46 @@
 # Project status
 
-Last updated: 2026-12-20 (UTC)
+Last updated: 2026-12-21 (UTC)
 Version: `3.2.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
+
+## Wasm demo date fix and KMP sample makeover (`master`, 2026-12-21)
+
+- **Wrong "today" in the Wasm demo.** All three `:kmp-sample` entry points passed
+  `GregorianYearMonth.now().atDay(1)` to `App(todayEpochDay)`, so the demo showed the first day of
+  the current month as today (on 2026-12-21 it showed Tuesday, 1 December 2026) and every month
+  grid highlighted day 1. The sample now reads today through `sampleTodayEpochDay()` in
+  `SampleData.kt`, which reuses the platform clock of the Solar Hijri engine already in the sample
+  (`SolarHijriDate.now().toEpochDay()` on Android, desktop and Wasm). Home labels, the today
+  marker, Playground restricted dates, heatmap year and default anchors all use the real local
+  date again. No library API changed and the sample needs no platform clock code of its own.
+- **Wasm/KMP code review.** The `webMain` and `wasmJsMain` platform hooks (local civil date from
+  `Date` getters, `Intl.DateTimeFormat` with UTC noon so the time zone cannot shift a day,
+  `Intl.Locale` week start and browser `Intl` Umm al-Qura conversion) were compared with their JS
+  and JVM counterparts and stayed unchanged; the wrong dates traced to the sample entry point, not
+  the engine. The browser `Intl` Umm al-Qura conversion stays browser-dependent, as documented.
+- **Responsive makeover with vector icons.** `:kmp-sample` now has an adaptive shell (sidebar from
+  1000 dp, navigation rail from 640 dp, modal drawer below), page content centered at a 1120 dp
+  maximum with the top bar title aligned to that frame, palette-driven light/dark color schemes
+  with rounded shapes, a Home hero with the localized today line, a responsive grid of the five
+  calendar cards, booking and explore cards, card sections on Settings, and a sample-local outline
+  icon set built from SVG path data as Compose `ImageVector`s (directional icons mirror in RTL).
+  The Calendars page puts its controls beside the month preview on wide windows, and its compact
+  controls scroll within half the height while the picked-day details stay docked above the
+  preview. No new dependency was added.
+- **Checks (2026-12-21, Windows, Android Studio JBR 25, SDK 37.1):**
+  `./gradlew :kmp-sample:desktopTest :kmp-sample:compileAndroidMain
+  :kmp-sample:wasmJsBrowserDistribution` passed; desktop tests 16/16 with 0 failures, errors or
+  skipped tests, and `./gradlew :kmp-sample:wasmJsBrowserTest :kmp-sample-android:assembleDebug`
+  passed with 16 Wasm browser tests (0 failures). `bash scripts/check-commonmain-purity.sh` and
+  `python3 scripts/check-docs.py` passed. The production Wasm distribution was served on
+  `127.0.0.1:4173` and checked in the browser with an empty console: Home showed Monday,
+  21 December 2026, Hijri 12 Rajab 1448, Solar Hijri 30 Azar 1405 and Chinese 11th Month day 13;
+  the Gregorian calendar opened December 2026 with day 21 marked as today; at 1600x1000 the Home
+  3-column grid and the Calendars controls-plus-preview side panel rendered with the top bar title
+  aligned to the centered 1120 dp frame; the 700-wide rail and 460-wide drawer layouts rendered,
+  and Persian RTL flipped the shell while the card chevrons and booking arrow pointed left.
+  Not checked: iOS/macOS runtime, Android device UI and manual accessibility passes.
 
 ## Release `3.2.0` (`master`, 2026-12-20)
 

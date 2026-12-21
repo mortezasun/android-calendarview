@@ -86,6 +86,14 @@ internal object SampleStrings {
         ar = "اليوم في جميع التقاويم",
     )
 
+    fun homeTagline(language: CalendarLocale): String = pick(
+        language,
+        en = "Gregorian, Hijri, Solar Hijri and Chinese calendars in one shared Compose demo.",
+        de = "Gregorianische, Hidschri-, Solar-Hidschri- und chinesische Kalender in einer gemeinsamen Compose-Demo.",
+        fa = "تقویم‌های میلادی، هجری قمری، هجری شمسی و چینی در یک دموی مشترک کامپوز.",
+        ar = "تقاويم ميلادية وهجرية وشمسية وصينية في عرض تجريبي مشترك واحد.",
+    )
+
     fun exploreLibrary(language: CalendarLocale): String = pick(
         language,
         en = "Explore the library",

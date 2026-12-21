@@ -4,12 +4,19 @@ import com.develotter.calendarview.calendars.chineseCompose.chineseAccessibility
 import com.develotter.calendarview.calendars.gregorian.compose.gregorianAccessibilityLabel
 import com.develotter.calendarview.calendars.hijri.compose.hijriAccessibilityLabel
 import com.develotter.calendarview.calendars.solarHijri.compose.solarHijriAccessibilityLabel
+import com.develotter.calendarview.calendars.solarHijriNative.SolarHijriDate
 import com.develotter.calendarview.calendars.solarHijriNative.compose.solarHijriNativeAccessibilityLabel
 import com.develotter.calendarview.locale.CalendarLocale
 import com.develotter.calendarview.selection.CalendarRangePolicy
 
 /** Demo range limit: a day may be selected within one month around today. */
 private val SampleRangePolicy = CalendarRangePolicy(minRangeLength = 1, maxRangeLength = 31)
+
+/**
+ * Local civil date of today as an epoch day. The Solar Hijri engine already reads the platform
+ * clock on Android, desktop and Wasm, so the sample reuses it instead of a second clock.
+ */
+internal fun sampleTodayEpochDay(): Long = SolarHijriDate.now().toEpochDay()
 
 /** Localized date of [todayEpochDay] in every supported calendar. */
 internal fun sampleTodayLabels(
