@@ -177,7 +177,7 @@ cd android-calendarview
 
 # Multiplatform unit tests
 ./gradlew jvmTest                                 # KMP JVM tests across all 7 modules
-./gradlew testAndroidHostTest                     # 278 tests on the Android host (+16 in :kmp-sample)
+./gradlew testAndroidHostTest                     # 278 tests on the Android host (+18 in :kmp-sample)
 ./gradlew :calendarviewsample:testDebugUnitTest   # Sample JVM unit tests
 ./gradlew :calendarwearsample:testDebugUnitTest   # Wear OS sample unit tests
 ./gradlew jsNodeTest jsBrowserTest                # Kotlin/JS Node.js and headless Chrome suites

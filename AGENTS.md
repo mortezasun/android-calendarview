@@ -121,14 +121,14 @@ These commands pass on Linux with OpenJDK `17.0.21`, Android SDK Platform `37.1`
 bash ./gradlew :calendarviewsample:assembleDebug       # builds library + all calendar modules
 bash ./gradlew :calendarwearsample:assembleDebug       # builds the Wear OS sample app
 bash ./gradlew jvmTest                                 # 294 KMP JVM tests across all 7 modules
-bash ./gradlew testAndroidHostTest                     # 278 tests on the Android host (+16 in :kmp-sample)
+bash ./gradlew testAndroidHostTest                     # 278 tests on the Android host (+18 in :kmp-sample)
 bash ./gradlew :calendarviewsample:testDebugUnitTest   # 89 sample unit tests
 bash ./gradlew :calendarwearsample:testDebugUnitTest   # 10 Wear sample unit tests
 bash ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 278)
 bash ./gradlew :calendar-glance:lint
 bash ./gradlew jsNodeTest jsBrowserTest                # 287 JS tests per runner across all 7 modules
 bash ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm tests on Node.js
-bash ./gradlew wasmJsBrowserTest                       # 287 Wasm tests in headless Chrome across all 7 modules (+16 in :kmp-sample)
+bash ./gradlew wasmJsBrowserTest                       # 287 Wasm tests in headless Chrome across all 7 modules (+18 in :kmp-sample)
 bash ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 bash ./gradlew lint                                    # Android Lint, all seven Android KMP modules + both samples
 bash ./gradlew :library:compileAndroidDeviceTest       # 33 instrumented tests (compile only, no emulator)

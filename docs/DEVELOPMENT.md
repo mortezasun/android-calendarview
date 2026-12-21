@@ -138,7 +138,7 @@ The library is deliberately small:
    ./gradlew :calendarviewsample:assembleDebug
    ```
 4. Run `./gradlew jvmTest` (294 KMP JVM tests), `./gradlew testAndroidHostTest` (278 tests on the
-   Android host runtime plus 16 in `:kmp-sample`),
+   Android host runtime plus 18 in `:kmp-sample`),
    `./gradlew :calendarviewsample:testDebugUnitTest :calendarwearsample:testDebugUnitTest`
    (99 sample tests),
    `./gradlew jsNodeTest jsBrowserTest :calendar-chinese-native:wasmJsNodeTest wasmJsBrowserTest`
