@@ -1,6 +1,6 @@
 # Benchmarks
 
-The `:benchmarks` module uses kotlinx-benchmark `0.5.0` on JMH `1.37` with Kotlin/JVM 17. It is a
+The `:benchmarks` module uses kotlinx-benchmark `0.6.0` on JMH `1.37` with Kotlin/JVM 17. It is a
 development tool, not a published artifact. Its benchmark tasks are deliberately **not** wired
 into `check`, `build` or CI, so the normal gate keeps its current runtime.
 

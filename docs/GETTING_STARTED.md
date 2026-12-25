@@ -162,7 +162,7 @@ Requirements:
   Chromium/Chrome for headless JS and Compose Wasm browser tests (`jsBrowserTest`, `wasmJsBrowserTest`)
 
 Toolchain (`3.2.0` multi-target release line): Kotlin `2.5.0`,
-Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`, Compose BOM `2026.12.00`,
+Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.4`, Compose BOM `2026.12.00`,
 `compileSdk` 37.1, `minSdk` 27 (`:calendarwearsample` 30). See [SETUP.md](SETUP.md) for detailed
 environment notes.
 

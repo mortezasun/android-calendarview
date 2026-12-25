@@ -214,7 +214,7 @@ CI runs both guards across the `assemble`, `native-engine`, and `klib-api` jobs.
 
 ## Documentation and benchmarks
 
-Public KDoc is rendered by Dokka `2.3.0` for all eight published modules:
+Public KDoc is rendered by Dokka `2.3.1` for all eight published modules:
 
 ```bash
 ./gradlew :dokkaGenerate
@@ -226,20 +226,20 @@ warnings, not build failures; keep the output free of them when touching those d
 `API documentation` workflow publishes the HTML to Pages when Pages uses workflow builds and
 always uploads the `dokka-html` artifact.
 
-The separate `:benchmarks` module uses kotlinx-benchmark `0.5.0` and is intentionally outside
+The separate `:benchmarks` module uses kotlinx-benchmark `0.6.0` and is intentionally outside
 `check`, `build` and CI. Run `./gradlew :benchmarks:mainBenchmark` for the JVM baseline; see
 [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Toolchain upgrades
 
-The wrapper is on Gradle `9.9.3`, and the current tree targets Kotlin `2.5.0` with Compose
+The wrapper is on Gradle `9.9.4`, and the current tree targets Kotlin `2.5.0` with Compose
 Multiplatform `1.13.0` against `platforms;android-37.1` (while tagged `3.0.0` used Kotlin `2.4.21`
 and Compose Multiplatform `1.12.2`). After any wrapper or plugin upgrade, rerun the full gate
 stack: JVM/Android-host/JS/Wasm/Linux tests, `lint`, sample release, instrumentation compile
 checks, `api-check.sh`, `klib-api-check.sh`, `check-commonmain-purity.sh`, and 62-directory
-`verify-publication.sh`. Gradle `9.9.3` still reports an upstream deprecation warning from Dokka
-`2.3.0` (`Configuration.setVisible`); record any new warning and the plugin that owns it rather
-than suppressing it.
+`verify-publication.sh`. Gradle `9.9.4` with Dokka `2.3.1` reports no upstream deprecation warning
+in the verified build; record any new warning and the plugin that owns it rather than suppressing
+it.
 
 ## Release and versioning notes
 

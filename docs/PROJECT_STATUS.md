@@ -1,8 +1,42 @@
 # Project status
 
-Last updated: 2026-12-21 (UTC)
-Version: `3.2.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.3`)
+Last updated: 2026-12-25 (UTC)
+Version: `3.2.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.4`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
+
+## Dependency update audit (`master`, 2026-12-25)
+
+- **Stable updates.** `activityCompose` `1.13.0` → `1.13.1` (patch; `ComponentActivity.reportFullyDrawn()`
+  catches a framework `SecurityException` while still updating `FullyDrawnReporter`) and
+  `kotlinx-benchmark` `0.5.0` → `0.6.0` (symmetric multithreaded benchmarks, explicit API mode for
+  the runtime and plugin, removal of the deprecated Gradle configuration API, JS/Wasm executor and
+  report formatting fixes). All other catalog entries, the Gradle wrapper `9.9.4`, foojay `1.0.0`
+  and JMH `1.37` were already the newest stable release; `glanceWear`, `composeRemote` and
+  `wearComposeRemote` were already the newest prerelease. No code adaptation was needed: the
+  library does not call `reportFullyDrawn()` and the benchmark annotations remain public under
+  explicit API mode. Benchmark version references in SETUP, DEVELOPMENT and BENCHMARKS were
+  updated, and the already-recorded Gradle `9.9.4` / Dokka `2.3.1` drift was corrected in the
+  current-state toolchain lines of AGENTS, GETTING_STARTED, SETUP, DEVELOPMENT, COMPATIBILITY and
+  this header.
+- **Checks (2026-12-25, Windows, Android Studio JBR 25, SDK 37.1):**
+  `./gradlew build --max-workers=2` passed (1,511 tasks, 10m 53s, 0 failed tasks) with Android lint
+  for all ten lint-enabled modules, JS/Wasm Node and browser suites,
+  `:calendar-chinese-native:mingwX64Test` and 1,612 tests in the host-suite results (0 failures,
+  errors or skipped; `:library:jvmTest`, `:kmp-sample:desktopTest` and
+  `:kmp-sample:wasmJsBrowserTest` were up-to-date from the previous verified runs).
+  `:benchmarks:mainBenchmark` completed all four JVM benchmarks on kotlinx-benchmark `0.6.0` and
+  JMH `1.37` (JMH prints its known `sun.misc.Unsafe` deprecation warning on JDK 25).
+  `:library:compileAndroidDeviceTest :calendarviewsample:compileDebugAndroidTestKotlin` compiled
+  (one pre-existing unused-return-value warning in `CalendarSampleUiTest.kt`). Dependency insight
+  resolved `androidx.activity:activity-compose:1.13.1`/`activity:1.13.1` and
+  `kotlinx-benchmark-runtime:0.6.0` with no resolved old versions. `scripts/check-commonmain-purity.sh`,
+  `scripts/api-check.sh` (after `:calendar-chinese-native:clean :calendar-chinese-native:jvmJar`
+  removed a stale `3.1.1` engine jar from an earlier build) and `scripts/check-docs.py` passed;
+  `:calendar-chinese-native:build` re-ran green in 37s after that clean.
+  `scripts/klib-api-check.sh` still reports the known Windows CRLF diffs, but all seven KLIB dumps
+  match after CRLF normalization.
+  Not run: device instrumentation execution, Apple/Linux ARM native runtime, Dokka and publication
+  consumers.
 
 ## Wasm demo date fix and KMP sample makeover (`master`, 2026-12-21)
 

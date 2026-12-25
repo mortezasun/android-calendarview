@@ -23,7 +23,7 @@ The `3.2.x` line is built and published with:
 | Kotlin | `2.5.0` |
 | Compose Multiplatform | `1.13.0` |
 | Android Gradle Plugin | `9.5.3` |
-| Gradle | `9.9.3` (wrapper) |
+| Gradle | `9.9.4` (wrapper) |
 | JDK | 17 |
 | `compileSdk` | `37.1` |
 | `minSdk` | 27 |

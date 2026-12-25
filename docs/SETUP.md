@@ -1,8 +1,9 @@
 # Setup
 
-Verified on 2026-12-07 on Linux against the Kotlin `2.5.0` / Compose Multiplatform `1.13.0` tree
-(`master`, using OpenJDK `17.0.21`, Android SDK Platform `37.1`, Build-Tools `36.0.0`, Gradle
-`9.9.3`). The GitHub workflows configure Temurin JDK 17; their historical `3.0.0` runs and the
+Verified on 2026-12-07 on Linux (OpenJDK `17.0.21`, Android SDK Platform `37.1`, Build-Tools
+`36.0.0`) and on 2026-12-25 on Windows (Android Studio JBR 25, Android SDK Platform `37.1`,
+Gradle `9.9.4`) against the Kotlin `2.5.0` / Compose Multiplatform `1.13.0` tree (`master`).
+The GitHub workflows configure Temurin JDK 17; their historical `3.0.0` runs and the
 post-release checks are recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Required tools
@@ -10,7 +11,7 @@ post-release checks are recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 | Tool | Version | Notes |
 |------|---------|-------|
 | JDK | 17 | Minimum and default for AGP 9.5 and Kotlin `2.5.0` compiler; local & CI verification use JDK 17 (`17.0.21`). |
-| Gradle | 9.9.3 | Provided by the wrapper; do not install a separate Gradle. |
+| Gradle | 9.9.4 | Provided by the wrapper; do not install a separate Gradle. |
 | Android Gradle Plugin | 9.5.3 | Resolved from `google()` via `gradle/libs.versions.toml`. |
 | Android SDK Platform | API 37.1 | SDK Manager package `platforms;android-37.1`. Required by `compileSdk` `37` (`minorApiLevel = 1`) for Compose Multiplatform `1.13.0`. |
 | Android SDK Build-Tools | 36.0.0 | Minimum and locally verified version for AGP 9.5. |
@@ -140,8 +141,8 @@ Dokka and performance checks are available without joining the normal test gate:
 ./gradlew :benchmarks:mainBenchmark # JVM performance smoke run; not part of check/build
 ```
 
-Dokka `2.3.0` documents all eight published modules. The `:benchmarks` module uses
-kotlinx-benchmark `0.5.0`; see [BENCHMARKS.md](BENCHMARKS.md).
+Dokka `2.3.1` documents all eight published modules. The `:benchmarks` module uses
+kotlinx-benchmark `0.6.0`; see [BENCHMARKS.md](BENCHMARKS.md).
 
 `src/androidTest` holds the 85 instrumentation tests (33 in `:library` covering selection,
 heatmaps, month header, week/agenda views, keyboard/focus, accessibility, scaffold/visible-window

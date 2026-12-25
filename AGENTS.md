@@ -7,7 +7,7 @@ documents before changing any code.
 
 `:library` and the calendar modules are on Kotlin Multiplatform `3.2.0` (`Android`, `JVM`, `iOS`,
 `macOS`, `JS`, `Wasm`, plus `Linux`/`Windows` targets on `:calendar-chinese-native`) built with
-**Kotlin `2.5.0`**, **Compose Multiplatform `1.13.0`**, **AGP `9.5.3`**, and **Gradle `9.9.3`**
+**Kotlin `2.5.0`**, **Compose Multiplatform `1.13.0`**, **AGP `9.5.3`**, and **Gradle `9.9.4`**
 against `compileSdk 37.1`. Distribution is via **JitPack** and GitHub Releases (Maven Central
 publishing is not configured). Read
 [ADR 0006](docs/decisions/0006-kotlin-multiplatform-calendar-modules.md) for the API design and
@@ -54,7 +54,7 @@ is not part of your task and never reset, stash or overwrite it without explicit
   JS/Wasm browser/Node formatters. `:calendar-glance` is Android-only and has no `commonMain` code.
 - Public API lives in `com.develotter.calendarview.*`; calendar-specific types live in
   `com.develotter.calendarview.calendars.*`.
-- Toolchain: Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.3`,
+- Toolchain: Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Gradle `9.9.4`,
   Compose BOM `2026.12.00`, `compileSdk 37.1` (`platforms;android-37.1`), `minSdk` 27 (`30` for
   `:calendarwearsample`), Java 17.
 - UI is **Jetpack Compose** (the Android-only `:calendar-glance` module uses Jetpack Glance).
@@ -115,7 +115,7 @@ is not part of your task and never reset, stash or overwrite it without explicit
 ## Verified commands
 
 These commands pass on Linux with OpenJDK `17.0.21`, Android SDK Platform `37.1`
-(`platforms;android-37.1`), headless Chrome, Node.js/Yarn, and Gradle `9.9.3`:
+(`platforms;android-37.1`), headless Chrome, Node.js/Yarn, and Gradle `9.9.4`:
 
 ```bash
 bash ./gradlew :calendarviewsample:assembleDebug       # builds library + all calendar modules
