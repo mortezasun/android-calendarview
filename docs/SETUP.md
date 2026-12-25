@@ -99,13 +99,13 @@ Building only the core library:
 
 ```bash
 ./gradlew jvmTest                                 # 294 KMP JVM tests across all 7 modules
-./gradlew testAndroidHostTest                     # 278 tests on the Android host (+16 in :kmp-sample)
+./gradlew testAndroidHostTest                     # 278 tests on the Android host (+21 in :kmp-sample)
 ./gradlew :calendarviewsample:testDebugUnitTest   # 89 sample JVM tests
 ./gradlew :calendarwearsample:testDebugUnitTest   # 10 Wear sample unit tests
 ./gradlew :calendar-glance:testAndroidHostTest    # 7 Android host tests (included in 278)
 ./gradlew jsNodeTest jsBrowserTest                # 287 JS tests per runner in Node & Chrome
 ./gradlew :calendar-chinese-native:wasmJsNodeTest # 16 Wasm engine tests on Node.js
-./gradlew wasmJsBrowserTest                       # 287 Wasm tests in Chrome across all 7 modules (+16 in :kmp-sample)
+./gradlew wasmJsBrowserTest                       # 287 Wasm tests in Chrome across all 7 modules (+21 in :kmp-sample)
 ./gradlew :calendar-chinese-native:linuxX64Test   # 16 Kotlin/Native Linux x64 tests
 ./gradlew :calendar-chinese-native:mingwX64Test   # 16 Kotlin/Native Windows tests (Windows host)
 ./gradlew lint                                    # Android Lint for the seven Android KMP modules and both sample apps
@@ -125,9 +125,9 @@ snapshots, month-cell and visible-window building, heatmap data and style valida
 date-provider mapping, and engine month/week builders. `jvmTest` runs 294 tests (`commonTest` 287 + 3
 `CalendarLocaleJavaTest` cases in `:library` + 1 `ChineseJvmBenchmarkTest` + 3 exhaustive
 range tests in `:calendar-chinese-native`, `:calendar-solarHijri-native` and `:calendar-hijri`).
-`testAndroidHostTest` runs 278 tests across the seven Android KMP modules (plus 16 in `:kmp-sample`).
+`testAndroidHostTest` runs 278 tests across the seven Android KMP modules (plus 21 in `:kmp-sample`).
 The seven shared KMP modules execute their `commonTest` suites on `jsNodeTest`, `jsBrowserTest`, and
-`wasmJsBrowserTest` (287 each; `wasmJsBrowserTest` at the root adds 16 `:kmp-sample` tests);
+`wasmJsBrowserTest` (287 each; `wasmJsBrowserTest` at the root adds 21 `:kmp-sample` tests);
 `:calendar-chinese-native` additionally runs 16 engine fixtures on `wasmJsNodeTest` and `linuxX64Test`.
 The Android sample apps keep 99 JVM tests in `src/test` in total (`:calendarviewsample` 89,
 `:calendarwearsample` 10), including one cross-engine epoch-day sweep. The

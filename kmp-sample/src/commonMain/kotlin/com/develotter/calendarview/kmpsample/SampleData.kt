@@ -13,8 +13,12 @@ import com.develotter.calendarview.selection.CalendarRangePolicy
 private val SampleRangePolicy = CalendarRangePolicy(minRangeLength = 1, maxRangeLength = 31)
 
 /**
- * Local civil date of today as an epoch day. The Solar Hijri engine already reads the platform
- * clock on Android, desktop and Wasm, so the sample reuses it instead of a second clock.
+ * Local civil date of today as an epoch day.
+ *
+ * No calendar module exposes its platform clock publicly except the Solar Hijri engine, so the
+ * sample reuses `SolarHijriDate.now()` instead of adding a second clock. That clock is the
+ * device-local date on every target: `LocalDate.now()` on Android and JVM, the local date fields
+ * of `Date` on JS/Wasm and the local `NSTimeZone` on Apple targets.
  */
 internal fun sampleTodayEpochDay(): Long = SolarHijriDate.now().toEpochDay()
 

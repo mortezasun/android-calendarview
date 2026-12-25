@@ -83,24 +83,32 @@ internal fun SampleAdaptiveGrid(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(verticalSpacing),
     ) {
-        var start = 0
-        while (start < itemCount) {
-            val end = minOf(start + columnCount, itemCount)
+        for (row in sampleGridRows(itemCount, columnCount)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
             ) {
-                for (index in start until end) {
+                for (index in row) {
                     Box(Modifier.weight(1f)) {
                         content(index)
                     }
                 }
-                repeat(columnCount - (end - start)) {
+                repeat(columnCount - row.count()) {
                     Spacer(Modifier.weight(1f))
                 }
             }
-            start = end
         }
+    }
+}
+
+/**
+ * Splits [itemCount] item indices into rows of at most [columns] items. Non-positive [columns]
+ * behave like one column and a non-positive [itemCount] yields no rows.
+ */
+internal fun sampleGridRows(itemCount: Int, columns: Int): List<IntRange> {
+    val columnCount = columns.coerceAtLeast(1)
+    return (0 until itemCount step columnCount).map { start ->
+        start until minOf(start + columnCount, itemCount)
     }
 }
 
