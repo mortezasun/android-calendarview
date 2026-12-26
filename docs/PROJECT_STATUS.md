@@ -4,6 +4,15 @@ Last updated: 2026-12-25 (UTC)
 Version: `3.2.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.4`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
 
+## KMP sample accessibility review (`master`, 2026-12-25)
+
+- **Heading semantics.** The `:kmp-sample` app bar page title, `SampleSectionTitle` and the
+  settings card titles now carry `semantics { heading() }`, so screen readers can navigate between
+  sections. The rest of the sample already had labels, roles and heatmap descriptions. No library
+  API changed.
+- **Checks (Windows):** `:kmp-sample:desktopTest :kmp-sample:compileAndroidMain` passed. Not run:
+  TalkBack/screen-reader acceptance on a device, Wasm and Android host suites for this change.
+
 ## Dependency update audit (`master`, 2026-12-25)
 
 - **Stable updates.** `activityCompose` `1.13.0` → `1.13.1` (patch; `ComponentActivity.reportFullyDrawn()`
