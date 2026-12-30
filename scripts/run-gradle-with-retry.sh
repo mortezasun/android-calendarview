@@ -28,5 +28,30 @@ while true; do
         continue
     fi
 
+    # Preserve the failing Gradle log for CI artifact uploads and emit a concise annotation so
+    # failures are diagnosable without downloading raw job logs.
+    if [[ -d .ci-diagnostics || "${GITHUB_ACTIONS:-}" == "true" ]]; then
+        mkdir -p .ci-diagnostics
+        cp "$log_file" .ci-diagnostics/gradle-failure.txt
+    fi
+    if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+        summary="$(awk '
+            /^\* What went wrong:/ { cap = 1; next }
+            cap && /^\* (Try|Exception is):/ { exit }
+            cap && NF { lines[++n] = $0; if (n >= 5) exit }
+            END {
+                for (i = 1; i <= n; i++) {
+                    printf "%s%s", (i > 1 ? " | " : ""), lines[i]
+                }
+            }
+        ' "$log_file" | sed 's/^[[:space:]]*//; s/%/%25/g; s/\r//g')"
+        if [[ -z "$summary" ]]; then
+            summary="$(grep -v '^[[:space:]]*$' "$log_file" | tail -n 5 | tr '\n' '|' | sed 's/|$//; s/|/ | /g; s/%/%25/g; s/\r//g')"
+        fi
+        if [[ -n "$summary" ]]; then
+            echo "::error::Gradle failed (exit ${status}): ${summary:0:600}"
+        fi
+    fi
+
     exit "$status"
 done

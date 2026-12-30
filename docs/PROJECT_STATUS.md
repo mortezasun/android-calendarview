@@ -6,7 +6,36 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
 
 ## Native runtime CI failure triage (`master`, 2026-12-30)
 
-- **Analysis of run `52524540039`.** The nightly `Native runtime` workflow has failed on every run
+- **Follow-up on runs `52655369810` and `52745875003` (`7b1bc65`).** Both root causes were
+  confirmed from the job logs via `gh`:
+  1. **`linux-arm64` (job `163250347177`):** Kotlin/Native `2.5.0` prints
+     `The Kotlin/Native compiler does not support your current host platform: linux-aarch64.`
+     Because of this host restriction, Gradle does not register
+     `:calendar-chinese-native:linuxArm64Test` on `ubuntu-24.04-arm` and fails with
+     `TaskSelectionException: Cannot locate tasks that match ':calendar-chinese-native:linuxArm64Test' as task 'linuxArm64Test' is ambiguous`.
+     In `.github/workflows/native-runtime.yml`, `linux-arm64` is now split into
+     `linux-arm64-build` (on `ubuntu-latest`, running
+     `:calendar-chinese-native:linkDebugTestLinuxArm64` and uploading `test.kexe`) and
+     `linux-arm64` (on `ubuntu-24.04-arm`, executing `test.kexe --ktest_logger=GTEST` natively with
+     zero-test failure enforcement and check-run failure annotations).
+  2. **`ios-simulator-arm64` (job `162950406294`):** 286 of 287 tests passed; the single failure
+     was `HijriMonthDataTest.titleAndSecondaryHelpersFormatAndGuardOutOfRangeEpochDays`
+     (`Expected <null>, actual <16>`). Apple's `NSCalendarIdentifierIslamicUmmAlQura` does not
+     throw for out-of-range epoch days like `-1_000_000L`. `HijriPlatform.apple.kt` now enforces
+     the Umm al-Qura range matching `java.time.chrono.HijrahChronology` (`-31_826L..74_838L` /
+     years `1300..1600`) in `fromEpochDay`, `toEpochDay`, `lengthOfMonth`, and
+     `formatShortDayMonthYear`, throwing `IllegalArgumentException` so `runCatching` helpers return
+     `null` as documented.
+  3. **Diagnostics:** `scripts/run-gradle-with-retry.sh` now saves the failing Gradle log to
+     `.ci-diagnostics/gradle-failure.txt` and emits a short `::error::` annotation in GitHub
+     Actions.
+  4. **Runner capacity:** `macos-arm64` and `ios-simulator-arm64` in run `52745875003` (and
+     `macos-arm64` in run `52655369810`) were cancelled with
+     `The job was not acquired by Runner of type hosted`. No workflow change was made for capacity.
+- **Unverified / open:** Changes have not yet been committed, pushed or observed in a new GitHub
+  Actions run. `macosArm64Test`, `iosSimulatorArm64Test` and native `ubuntu-24.04-arm` execution
+  cannot run on this Linux x86_64 host and remain unverified until observed green in CI.
+- **Earlier analysis of run `52524540039`.** The nightly `Native runtime` workflow has failed on every run
   since the non-Windows jobs were added; only `windows-mingw-x64` is green. Three causes were
   identified from the job steps, check annotations and source (the raw logs and artifacts need a
   signed-in GitHub account and could not be read): (1) `scripts/install-android-sdk.sh` never found
@@ -33,7 +62,7 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   `iosSimulatorArm64Test`) is still unknown; the `--continue` flag and the new annotations should
   surface it on the next nightly run. The 7 GB `macos-15` memory limit documented in `docs/CI.md`
   remains a suspected cause.
-- 
+
 ## KMP sample accessibility review (`master`, 2026-12-25)
 
 - **Heading semantics.** The `:kmp-sample` app bar page title, `SampleSectionTitle` and the

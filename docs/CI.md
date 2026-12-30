@@ -88,25 +88,22 @@ contributors. Add `push`/`pull_request` triggers once the matrix is green on `ma
 | `windows-mingw-x64` | `windows-latest` | `:calendar-chinese-native:mingwX64Test` | one engine directory |
 | `macos-arm64` | `macos-15` | `macosArm64Test` (all modules with the macOS target) | one directory per module |
 | `ios-simulator-arm64` | `macos-15` | `iosSimulatorArm64Test` (all modules with the iOS simulator target) | one directory per module |
-| `linux-arm64` | `ubuntu-24.04-arm` | `:calendar-chinese-native:linuxArm64Test` | one engine directory |
+| `linux-arm64-build` + `linux-arm64` | `ubuntu-latest` → `ubuntu-24.04-arm` | `:calendar-chinese-native:linkDebugTestLinuxArm64` → `test.kexe --ktest_logger=GTEST` | GTest log summary |
 
 `macos-15` is the arm64 label; `macos-15-intel` is the x64 image. The standard arm64 runner has
 3 cores and 7 GB RAM, so a cold seven-module Kotlin/Native build can run out of memory. The retry
 wrapper covers transient failures; if the job hits `OutOfMemoryError`, split the matrix per module
 before promoting it to a pull-request gate.
 
-All entries set up Temurin JDK 17 and install the documented Android SDK packages, because the
-multi-module build configures the Android modules even when only a native task runs. Windows uses
-`scripts/install-android-sdk.ps1` (which resolves `sdkmanager.bat` from the SDK root instead of
-PATH); macOS uses `scripts/install-android-sdk.sh` for the same packages. The Linux ARM runner has
-no Android SDK by default, so it runs `android-actions/setup-android` before that script; the
-script prefers a `sdkmanager` already on `PATH` (the action exposes a versioned
-`cmdline-tools/<version>/bin` directory there) and otherwise searches the SDK root, including
-versioned `cmdline-tools` folders, with an OS-specific default SDK location. The
+All Gradle matrix entries set up Temurin JDK 17 and install the documented Android SDK packages,
+because the multi-module build configures the Android modules even when only a native task runs.
+Windows uses `scripts/install-android-sdk.ps1` (which resolves `sdkmanager.bat` from the SDK root
+instead of PATH); macOS and Ubuntu use `scripts/install-android-sdk.sh` for the same packages. The
 Windows checkout disables Git CRLF conversion before checkout so `gradlew` and `scripts/*.sh` keep
-their LF endings. All entries cache `~/.konan` under a key derived from the runner OS, architecture
-and `gradle/libs.versions.toml`, and all reuse `scripts/run-gradle-with-retry.sh` for the transient
-`HTTP 429` case.
+their LF endings. All Gradle jobs cache `~/.konan` under a key derived from the runner OS,
+architecture and `gradle/libs.versions.toml`, and all reuse `scripts/run-gradle-with-retry.sh` for
+the transient `HTTP 429` case; on final failure the wrapper saves the Gradle output to
+`.ci-diagnostics/gradle-failure.txt` and emits a concise `::error::` annotation in GitHub Actions.
 
 The native test step (id `tests`) runs the Gradle task with `--continue`, so one failing module
 does not silently skip the remaining modules of the root lifecycle task. The job summary is written
@@ -123,11 +120,16 @@ the macOS target; Compose UI tests stay emulator/device-verified.
 
 The iOS simulator matrix entry runs on the same `macos-15` image. Before Gradle starts, it resolves
 the first available iPhone in `simctl`, boots that UDID, waits for `bootstatus`, and exports the
-UDID as `IOS_TEST_DEVICE`; the root build pins the `iosSimulatorArm64Test` task to it. The
-Linux ARM entry uses the free `ubuntu-24.04-arm` public runner. Neither has been observed green
-yet; until they are, iOS
-simulator and `linuxArm64` remain unverified at runtime, while the other iOS targets stay
-cross-compiled and KLIB-ABI-checked only.
+UDID as `IOS_TEST_DEVICE`; the root build pins the `iosSimulatorArm64Test` task to it.
+
+Kotlin/Native `2.5.0` does not support `linux-aarch64` as a host compiler, so
+`:calendar-chinese-native:linuxArm64Test` is not registered on `ubuntu-24.04-arm`. The
+`linux-arm64-build` job therefore cross-compiles `:calendar-chinese-native:linkDebugTestLinuxArm64`
+on `ubuntu-latest` (`linux-x86_64`) and uploads `test.kexe`; the `linux-arm64` job downloads and
+executes it natively on `ubuntu-24.04-arm` with `--ktest_logger=GTEST`, failing on non-zero exit
+or zero executed tests. Neither the macOS/iOS simulator jobs nor `linux-arm64` have been observed
+green yet; until they are, iOS simulator, macOS and `linuxArm64` remain unverified at runtime,
+while the other iOS targets stay cross-compiled and KLIB-ABI-checked only.
 
 ## Android instrumentation and tablet
 

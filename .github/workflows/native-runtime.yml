@@ -8,7 +8,9 @@ name: Native runtime
 #
 # Windows runs the pure engine only. macOS runs the root `macosArm64Test` and
 # `iosSimulatorArm64Test` tasks, which execute the commonTest logic suites of every module that
-# declares those targets; Compose UI tests stay device-verified. Linux ARM runs the pure engine.
+# declares those targets; Compose UI tests stay device-verified. Linux ARM64 cross-compiles the pure
+# engine test binary on `ubuntu-latest` (Kotlin/Native 2.5.0 does not support `linux-aarch64` as a
+# host compiler) and executes it natively on `ubuntu-24.04-arm`.
 
 on:
   schedule:
@@ -61,11 +63,6 @@ jobs:
               calendar-solarHijri-native
               calendar-chinese-native
               calendar-chinese-compose
-          - name: linux-arm64
-            os: ubuntu-24.04-arm
-            tasks: ':calendar-chinese-native:linuxArm64Test'
-            test_task: linuxArm64Test
-            expected_modules: 'calendar-chinese-native'
     steps:
       # The Windows runner image enables core.autocrlf, which would rewrite `gradlew` and
       # `scripts/*.sh` to CRLF during checkout and break their Bash execution. Disable it first.
@@ -97,17 +94,6 @@ jobs:
 
       - name: Install documented Android SDK packages (macOS)
         if: runner.os == 'macOS'
-        shell: bash
-        run: bash scripts/install-android-sdk.sh
-
-      - name: Set up Android command-line tools (Linux ARM)
-        if: runner.os == 'Linux'
-        uses: android-actions/setup-android@v4
-        with:
-          packages: ''
-
-      - name: Install documented Android SDK packages (Linux ARM)
-        if: runner.os == 'Linux'
         shell: bash
         run: bash scripts/install-android-sdk.sh
 
@@ -228,3 +214,119 @@ jobs:
             .ci-diagnostics/*.txt
             **/build/test-results/${{ matrix.test_task }}/**
             **/build/reports/tests/${{ matrix.test_task }}/**
+
+  # Kotlin/Native 2.5.0 does not support linux-aarch64 as a host compiler, so the test binary is
+  # cross-compiled on ubuntu-latest (x86_64) and executed natively on ubuntu-24.04-arm below.
+  linux-arm64-build:
+    name: linux-arm64-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Install documented Android SDK packages
+        shell: bash
+        run: bash scripts/install-android-sdk.sh
+
+      - name: Cache the Kotlin/Native toolchain
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: ${{ runner.os }}-${{ runner.arch }}-konan-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-konan-
+
+      - name: Record toolchain diagnostics
+        shell: bash
+        run: |
+          mkdir -p .ci-diagnostics
+          { java -version; bash ./gradlew --version; } 2>&1 | tee .ci-diagnostics/native-toolchain.txt
+
+      - name: Cross-compile linuxArm64 test binary
+        shell: bash
+        run: bash scripts/run-gradle-with-retry.sh :calendar-chinese-native:linkDebugTestLinuxArm64 --no-daemon --stacktrace --console=plain
+
+      - name: Upload linuxArm64 test binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-arm64-test-binary-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 1
+          path: calendar-chinese-native/build/bin/linuxArm64/debugTest/test.kexe
+
+      - name: Upload build diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-runtime-linux-arm64-build-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: .ci-diagnostics/*.txt
+
+  linux-arm64:
+    name: linux-arm64
+    needs: linux-arm64-build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Download linuxArm64 test binary
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-arm64-test-binary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .ci-bin
+
+      - name: Run linuxArm64 native tests
+        id: tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .ci-diagnostics
+          chmod +x .ci-bin/test.kexe
+          set +e
+          .ci-bin/test.kexe --ktest_logger=GTEST 2>&1 | tee .ci-diagnostics/linux-arm64-test.txt
+          test_status=${PIPESTATUS[0]}
+          set -e
+
+          # Surface failed test names as check annotations (raw logs require signing in).
+          grep -E '^\[  FAILED  \] ' .ci-diagnostics/linux-arm64-test.txt | while IFS= read -r line; do
+            echo "::error::linuxArm64Test: ${line#\[  FAILED  \] }"
+          done || true
+
+          ran_count="$(sed -nE 's/^\[==========\] ([0-9]+) tests? from .* ran\..*/\1/p' .ci-diagnostics/linux-arm64-test.txt | tail -n 1 || true)"
+          passed_count="$(sed -nE 's/^\[  PASSED  \] ([0-9]+) tests?.*/\1/p' .ci-diagnostics/linux-arm64-test.txt | tail -n 1 || true)"
+          failed_count="$(sed -nE 's/^\[  FAILED  \] ([0-9]+) tests?.*/\1/p' .ci-diagnostics/linux-arm64-test.txt | tail -n 1 || true)"
+          ran_count="${ran_count:-0}"
+          passed_count="${passed_count:-0}"
+          failed_count="${failed_count:-0}"
+
+          {
+            echo "| Native test task | Tests | Passed | Failed |"
+            echo "|------------------|-------|--------|--------|"
+            echo "| \`calendar-chinese-native:linuxArm64Test\` | ${ran_count} | ${passed_count} | ${failed_count} |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$ran_count" -le 0 ]]; then
+            echo "::error::No linuxArm64 tests executed; the native runtime claim is unverified."
+            exit 1
+          fi
+          exit "$test_status"
+
+      - name: Upload native test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-runtime-linux-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: .ci-diagnostics/*.txt

@@ -29,6 +29,32 @@ internal actual object HijriPlatform {
     private const val SECONDS_PER_DAY = 86_400.0
     private const val NOON_SECONDS = 43_200.0
 
+    // Matches java.time.chrono.HijrahChronology (Umm al-Qura AH 1300-01-01 to AH 1600-12-30,
+    // Gregorian 1882-11-12 to 2174-11-25). Foundation's NSCalendar does not throw for dates
+    // outside this range, so enforce the same bounds explicitly so runCatching helpers return null.
+    private const val MIN_UMM_AL_QURA_EPOCH_DAY = -31_826L
+    private const val MAX_UMM_AL_QURA_EPOCH_DAY = 74_838L
+    private const val MIN_UMM_AL_QURA_YEAR = 1300
+    private const val MAX_UMM_AL_QURA_YEAR = 1600
+
+    private fun requireSupportedEpochDay(epochDay: Long) {
+        if (epochDay !in MIN_UMM_AL_QURA_EPOCH_DAY..MAX_UMM_AL_QURA_EPOCH_DAY) {
+            throw IllegalArgumentException(
+                "Epoch day $epochDay is outside supported Umm al-Qura range " +
+                    "($MIN_UMM_AL_QURA_EPOCH_DAY..$MAX_UMM_AL_QURA_EPOCH_DAY).",
+            )
+        }
+    }
+
+    private fun requireSupportedYear(year: Int) {
+        if (year !in MIN_UMM_AL_QURA_YEAR..MAX_UMM_AL_QURA_YEAR) {
+            throw IllegalArgumentException(
+                "Hijri year $year is outside supported Umm al-Qura range " +
+                    "($MIN_UMM_AL_QURA_YEAR..$MAX_UMM_AL_QURA_YEAR).",
+            )
+        }
+    }
+
     private fun utcTimeZone(): NSTimeZone = NSTimeZone.timeZoneForSecondsFromGMT(0)
 
     private fun ummAlQuraUtcCalendar(): NSCalendar =
@@ -56,6 +82,7 @@ internal actual object HijriPlatform {
     }
 
     actual fun fromEpochDay(epochDay: Long): HijriDate {
+        requireSupportedEpochDay(epochDay)
         val comps = ummAlQuraUtcCalendar().components(
             NSCalendarUnitYear or NSCalendarUnitMonth or NSCalendarUnitDay,
             fromDate = utcNoonDate(epochDay),
@@ -68,6 +95,7 @@ internal actual object HijriPlatform {
     }
 
     actual fun toEpochDay(date: HijriDate): Long {
+        requireSupportedYear(date.year)
         val cal = ummAlQuraUtcCalendar()
         val comps = NSDateComponents().apply {
             timeZone = utcTimeZone()
@@ -83,6 +111,7 @@ internal actual object HijriPlatform {
 
     @OptIn(ExperimentalForeignApi::class)
     actual fun lengthOfMonth(year: Int, month: Int): Int {
+        requireSupportedYear(year)
         val cal = ummAlQuraUtcCalendar()
         val comps = NSDateComponents().apply {
             timeZone = utcTimeZone()
@@ -153,6 +182,7 @@ internal actual object HijriPlatform {
     }
 
     actual fun formatShortDayMonthYear(epochDay: Long): String {
+        requireSupportedEpochDay(epochDay)
         val formatter = NSDateFormatter().apply {
             calendar = ummAlQuraUtcCalendar()
             locale = NSLocale.currentLocale
