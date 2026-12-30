@@ -33,6 +33,15 @@ Distribution: JitPack + GitHub Releases (Maven Central publishing removed for no
   `iosSimulatorArm64Test`) is still unknown; the `--continue` flag and the new annotations should
   surface it on the next nightly run. The 7 GB `macos-15` memory limit documented in `docs/CI.md`
   remains a suspected cause.
+- 
+## KMP sample accessibility review (`master`, 2026-12-25)
+
+- **Heading semantics.** The `:kmp-sample` app bar page title, `SampleSectionTitle` and the
+  settings card titles now carry `semantics { heading() }`, so screen readers can navigate between
+  sections. The rest of the sample already had labels, roles and heatmap descriptions. No library
+  API changed.
+- **Checks (Windows):** `:kmp-sample:desktopTest :kmp-sample:compileAndroidMain` passed. Not run:
+  TalkBack/screen-reader acceptance on a device, Wasm and Android host suites for this change.
 
 ## Dependency update audit (`master`, 2026-12-25)
 

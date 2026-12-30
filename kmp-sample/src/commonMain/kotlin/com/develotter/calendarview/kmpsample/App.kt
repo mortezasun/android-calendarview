@@ -45,6 +45,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -303,7 +305,7 @@ private fun SampleScaffold(
                 title = {
                     Text(
                         text = SampleStrings.pageTitle(page, language),
-                        modifier = Modifier.padding(start = titleInset),
+                        modifier = Modifier.padding(start = titleInset).semantics { heading() },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
