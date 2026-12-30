@@ -99,14 +99,22 @@ All entries set up Temurin JDK 17 and install the documented Android SDK package
 multi-module build configures the Android modules even when only a native task runs. Windows uses
 `scripts/install-android-sdk.ps1` (which resolves `sdkmanager.bat` from the SDK root instead of
 PATH); macOS uses `scripts/install-android-sdk.sh` for the same packages. The Linux ARM runner has
-no Android SDK by default, so it runs `android-actions/setup-android` before that script. The
+no Android SDK by default, so it runs `android-actions/setup-android` before that script; the
+script prefers a `sdkmanager` already on `PATH` (the action exposes a versioned
+`cmdline-tools/<version>/bin` directory there) and otherwise searches the SDK root, including
+versioned `cmdline-tools` folders, with an OS-specific default SDK location. The
 Windows checkout disables Git CRLF conversion before checkout so `gradlew` and `scripts/*.sh` keep
 their LF endings. All entries cache `~/.konan` under a key derived from the runner OS, architecture
 and `gradle/libs.versions.toml`, and all reuse `scripts/run-gradle-with-retry.sh` for the transient
 `HTTP 429` case.
 
-The job summary is written by `scripts/summarize-native-test-results.sh`. The matrix declares the
-modules that must produce results; the workflow fails when any of those directories is missing, and
+The native test step (id `tests`) runs the Gradle task with `--continue`, so one failing module
+does not silently skip the remaining modules of the root lifecycle task. The job summary is written
+by `scripts/summarize-native-test-results.sh`; the summarize step runs only when the test step was
+not skipped, so its errors cannot mask an earlier failure. Failed tests are republished as check
+annotations, because raw job logs require a signed-in GitHub account. The matrix declares the
+modules that must produce results; the workflow fails when any of those directories is missing (the
+error names the test-step outcome), and
 the script accepts one directory per module, prints a row per module, and fails when any directory
 executed no test (empty results, or every test skipped). An empty or unexpectedly skipped native
 execution therefore cannot look green.

@@ -147,40 +147,74 @@ jobs:
           echo "IOS_TEST_DEVICE=$UDID" >> "$GITHUB_ENV"
           xcrun simctl list devices booted
 
+      # `--continue` keeps the root lifecycle tasks going after one module fails, so every other
+      # module still runs and produces its result directory instead of being silently skipped.
       - name: Run the native tests
+        id: tests
         shell: bash
-        run: bash scripts/run-gradle-with-retry.sh ${{ matrix.tasks }} --no-daemon --stacktrace --console=plain
+        run: bash scripts/run-gradle-with-retry.sh ${{ matrix.tasks }} --no-daemon --stacktrace --console=plain --continue
 
       # The root macOS task writes one result directory per module, while the Windows engine task
-      # writes one. Collect every directory so the summary covers the whole matrix entry.
+      # writes one. Collect every directory so the summary covers the whole matrix entry. The step
+      # is skipped when the test step never ran (an earlier step failed), so its errors cannot mask
+      # the real cause; when the test step failed, the summary still reports what did run.
       - name: Summarize native test results
-        if: always()
+        if: always() && steps.tests.outcome != 'skipped'
         shell: bash
         env:
           TEST_TASK: ${{ matrix.test_task }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
         run: |
           set -euo pipefail
+          # Surface failed test names as check annotations: the raw job logs are only readable
+          # with a signed-in GitHub account, annotations are not.
+          while IFS= read -r xml_file; do
+            awk -v RS='<' '
+              /^testcase / {
+                name = ""; classname = ""; in_case = 1;
+                if (match($0, / name="[^"]*"/)) name = substr($0, RSTART + 7, RLENGTH - 8);
+                if (match($0, / classname="[^"]*"/)) classname = substr($0, RSTART + 12, RLENGTH - 13);
+                next;
+              }
+              /^\/testcase/ { in_case = 0; next }
+              in_case && (/^failure/ || /^error/) {
+                message = "";
+                if (match($0, / message="[^"]*"/)) message = substr($0, RSTART + 10, RLENGTH - 11);
+                gsub(/[\r\n]+/, " ", message);
+                gsub(/%/, "%25", message);
+                print "::error::" classname ": " name " failed" (message == "" ? "" : ": " message);
+              }
+            ' "$xml_file"
+          done < <(find . -path "*/build/test-results/${TEST_TASK}/*.xml" -type f ! -path "./build/*" | sort)
+
           missing=0
+          failure_context=""
+          if [[ "$TEST_OUTCOME" == "failure" ]]; then
+            failure_context=" The '${TEST_TASK}' step failed, so this module's tests did not complete."
+          fi
           read -r -a expected_modules <<< "${{ matrix.expected_modules }}"
           for module in "${expected_modules[@]}"; do
             if [[ ! -d "$module/build/test-results/${TEST_TASK}" ]]; then
-              echo "::error::No ${TEST_TASK} result directory for :$module."
+              echo "::error::No ${TEST_TASK} result directory for :$module.${failure_context}"
               missing=1
             fi
           done
-          if [[ "$missing" -ne 0 ]]; then
-            exit 1
-          fi
+
           results_list="$(mktemp)"
           # The root lifecycle task can leave an empty ./build directory; the module directories
           # are the ones the summarizer must account for.
           find . -path "*/build/test-results/${TEST_TASK}" -type d ! -path "./build/*" | sort > "$results_list"
-          if [[ ! -s "$results_list" ]]; then
-            echo "::error::No ${TEST_TASK} result directories were produced."
+          if [[ -s "$results_list" ]]; then
+            xargs bash scripts/summarize-native-test-results.sh < "$results_list" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::No ${TEST_TASK} result directories were produced.${failure_context}"
+            missing=1
+          fi
+
+          if [[ "$missing" -ne 0 ]]; then
             exit 1
           fi
-          xargs bash scripts/summarize-native-test-results.sh < "$results_list" \
-            | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload native test reports
         if: always()

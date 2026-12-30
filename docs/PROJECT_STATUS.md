@@ -1,8 +1,38 @@
 # Project status
 
-Last updated: 2026-12-25 (UTC)
+Last updated: 2026-12-30 (UTC)
 Version: `3.2.0` (Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, AGP `9.5.3`, Compose BOM `2026.12.00`, Gradle `9.9.4`)
 Distribution: JitPack + GitHub Releases (Maven Central publishing removed for now).
+
+## Native runtime CI failure triage (`master`, 2026-12-30)
+
+- **Analysis of run `52524540039`.** The nightly `Native runtime` workflow has failed on every run
+  since the non-Windows jobs were added; only `windows-mingw-x64` is green. Three causes were
+  identified from the job steps, check annotations and source (the raw logs and artifacts need a
+  signed-in GitHub account and could not be read): (1) `scripts/install-android-sdk.sh` never found
+  the `sdkmanager` that `android-actions/setup-android@v4` unpacks into a versioned
+  `cmdline-tools/<version>/bin` directory, so `linux-arm64` failed before any test ran;
+  (2) the `Summarize native test results` step ran with `if: always()` even when the test step was
+  skipped or had failed, and its "missing result directory" errors masked the real cause;
+  (3) the Apple jobs ran the root lifecycle task without `--continue`, so the first failing module
+  (`:library` on both Apple jobs) silently skipped the remaining modules.
+- **Fixes applied.** `scripts/install-android-sdk.sh` now prefers a `sdkmanager` on `PATH` (deriving
+  the SDK root from its location), searches versioned `cmdline-tools/*/bin` folders, and falls back
+  to an OS-specific default SDK root (`~/.android/sdk` on Linux instead of the macOS-only path).
+  In `.github/workflows/native-runtime.yml` the test step got the id `tests` and `--continue`, the
+  summary step is gated on `steps.tests.outcome != 'skipped'`, its missing-directory errors name the
+  test-step outcome, and failed tests are republished as check annotations parsed from the JUnit XML
+  so they are visible without a signed-in account. `docs/CI.md` was updated accordingly.
+- **Checks (2026-12-30, Windows host, WSL bash).** `bash -n` passed for the edited script; the
+  sdkmanager resolution was exercised against fake SDK layouts (PATH-resolved versioned
+  `cmdline-tools/22.0/bin`, `ANDROID_SDK_ROOT` with versioned and `latest` layouts, and the
+  missing-SDK error path) and the summary-step logic against a fixture results tree (annotation
+  extraction with `%` escaping, missing-module error with failure context, step summary table,
+  exit code 1). Not run: the actual workflow, because it needs GitHub-hosted macOS/Linux ARM
+  runners. The underlying Apple test failure (which module/test fails in `macosArm64Test` /
+  `iosSimulatorArm64Test`) is still unknown; the `--continue` flag and the new annotations should
+  surface it on the next nightly run. The 7 GB `macos-15` memory limit documented in `docs/CI.md`
+  remains a suspected cause.
 
 ## Dependency update audit (`master`, 2026-12-25)
 
